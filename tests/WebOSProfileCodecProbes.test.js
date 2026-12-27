@@ -156,3 +156,23 @@ test('webOS profile: explicit channel settings still decide the transcoded chann
     const transcode = await loadProfile({ webosVersion: 25, answer: () => '', settings: { transcodeMaxAudioChannels: 2 } });
     assert.deepStrictEqual([...transcodingAudioChannels(transcode.buildJellyfinProfile())], [2]);
 });
+
+test('Luna CX webOS 5: explicit DTS permits MKV direct candidates without adding them to HLS', async () => {
+    for (const mode of ['auto', 'enable', 'disable']) {
+        const { buildJellyfinProfile } = await loadProfile({
+            webosVersion: 5,
+            answer: () => '',
+            settings: { enableDts: mode }
+        });
+        const profile = buildJellyfinProfile();
+        const mkv = profile.DirectPlayProfiles.filter((p) => p.Type === 'Video' && p.Container.split(',').includes('mkv'));
+        assert.ok(mkv.length);
+        const codecs = directPlayAudioCodecs({ DirectPlayProfiles: mkv });
+        for (const codec of ['dts', 'dca', 'dtshd', 'dts-hd', 'dts-ma']) {
+            assert.equal(codecs.has(codec), mode === 'enable', mode + ' ' + codec);
+        }
+        const hls = profile.TranscodingProfiles.filter((p) => p.Protocol === 'hls');
+        assert.ok(hls.length);
+        for (const entry of hls) assert.doesNotMatch(entry.AudioCodec || '', /dts|dca/i);
+    }
+});

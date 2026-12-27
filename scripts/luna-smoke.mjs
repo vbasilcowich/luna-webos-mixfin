@@ -1,0 +1,336 @@
+// MPL-2.0. Headless UI smoke test. All requests stay inside Playwright.
+import { createRequire } from 'node:module';
+import { resolve, sep } from 'node:path';
+import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = resolve(process.env.LUNA_ROOT || 'dist/normal');
+const userId = 'c'.repeat(32);
+const library = {
+    Id: 'b'.repeat(32),
+    Name: 'Películas',
+    Type: 'CollectionFolder',
+    CollectionType: 'movies',
+    ImageTags: { Primary: 'p' },
+    IsFolder: true
+};
+const direct = process.argv.includes('--aac');
+const noHero = process.argv.includes('--no-hero');
+const ticks = direct ? 100000000 : 64200000000;
+const libraries = [
+    library,
+    ...['Series', 'Documentales', 'Cortos'].map((Name, i) => ({ ...library, Id: String(i + 5).repeat(32), Name }))
+];
+const streams = [
+    { Index: 0, Type: 'Video', Codec: 'h264', Width: 1920, Height: 1080, VideoRange: 'SDR' },
+    {
+        Index: 1,
+        Type: 'Audio',
+        Language: 'spa',
+        DisplayTitle: 'Español · AAC',
+        Codec: 'aac',
+        Channels: 2,
+        IsDefault: true
+    },
+    {
+        Index: 2,
+        Type: 'Audio',
+        Language: 'eng',
+        DisplayTitle: 'English · DTS-HD',
+        Codec: 'dts',
+        Channels: 8,
+        Profile: 'DTS-HD MA'
+    },
+    {
+        Index: 3,
+        Type: 'Subtitle',
+        Language: 'spa',
+        DisplayTitle: 'Español · SRT',
+        Codec: 'srt',
+        IsExternal: true,
+        IsTextSubtitleStream: true
+    }
+];
+const movies = [
+    'Horizonte polar',
+    'La última órbita',
+    'Mirador',
+    'Luz del norte',
+    'El archipiélago',
+    'Altamar',
+    'Deshielo',
+    'Punto de fuga',
+    'Travesía',
+    'Niebla',
+    'Atardecer',
+    'La isla'
+].map((Name, i) => {
+    const Id = (i + 1).toString().padStart(32, '0');
+    return {
+        Name,
+        Id,
+        Type: 'Movie',
+        MediaType: 'Video',
+        LocationType: 'FileSystem',
+        ProductionYear: 2025 - i,
+        RunTimeTicks: ticks,
+        CommunityRating: 8.3,
+        OfficialRating: 'PG',
+        UserData: { Played: false },
+        Genres: ['Aventura', 'Drama'],
+        ImageTags: { Primary: 'p' },
+        BackdropImageTags: ['b'],
+        Overview:
+            'Una expedición cruza el océano helado en busca de la última señal de una estación perdida. A bordo, una cartógrafa descubre una ruta que no aparece en los mapas.',
+        MediaStreams: direct ? streams.slice(0, 2) : streams,
+        MediaSources: [
+            {
+                Id,
+                Name,
+                Protocol: 'File',
+                RunTimeTicks: ticks,
+                Container: direct ? 'mp4' : 'mkv',
+                MediaStreams: direct ? streams.slice(0, 2) : streams,
+                SupportsDirectPlay: true,
+                SupportsDirectStream: true,
+                DefaultAudioStreamIndex: 1
+            }
+        ]
+    };
+});
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+const page = await browser.newPage({
+    viewport: { width: 1920, height: 1080 },
+    userAgent:
+        'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/68.0.3440.106 Safari/537.36 WebAppManager'
+});
+const errors = [];
+const selections = [];
+const requests = [];
+const video = execFileSync('ffmpeg', [
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=navy:s=320x180:r=24',
+    '-f',
+    'lavfi',
+    '-i',
+    'anullsrc=r=48000:cl=stereo',
+    '-t',
+    '10',
+    '-c:v',
+    'libx264',
+    '-preset',
+    'ultrafast',
+    '-c:a',
+    'aac',
+    '-movflags',
+    'frag_keyframe+empty_moov',
+    '-f',
+    'mp4',
+    'pipe:1'
+]);
+page.on('pageerror', (err) => {
+    errors.push(err.message);
+    console.error(err.message.slice(0, 160));
+});
+await page.routeWebSocket('**/*', (ws) => ws.onMessage(() => {}));
+await page.addInitScript(
+    ({ userId, direct, noHero }) => {
+        const url = 'http://jellyfin.test';
+        if (noHero) localStorage.setItem('pref:heroCarousel', 'false');
+        if (!direct) localStorage.setItem('player:enableDts', 'enable');
+        localStorage.setItem('app_language', 'es');
+        localStorage.setItem('litefin:serverUrl', url);
+        localStorage.setItem('litefin:activeUserId', userId);
+        localStorage.setItem(
+            'litefin:serverSessions',
+            JSON.stringify({ [url]: [{ userId, accessToken: 'mock', userName: 'Luna' }] })
+        );
+    },
+    { userId, direct, noHero }
+);
+await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url()),
+        p = url.pathname;
+    if (url.host === 'luna.test') {
+        const path = resolve(root, '.' + p);
+        return path.startsWith(root + sep) && existsSync(path) ? route.fulfill({ path }) : route.abort();
+    }
+    if (url.host !== 'jellyfin.test') return route.abort();
+    const headers = {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': '*',
+        'Access-Control-Allow-Methods': '*'
+    };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ headers, status: 204 });
+    const movie = movies.find((item) => p.includes(item.Id));
+    if (p.includes('/Images/')) {
+        const lib = libraries.find((item) => p.includes(item.Id));
+        const i = lib ? libraries.indexOf(lib) * 3 : movies.indexOf(movie) + 1;
+        const hue = [214, 182, 250, 13, 195, 330, 229, 22, 157, 92, 253, 125, 344][i];
+        const label = p.includes('Primary') ? (movie || lib || library).Name : '';
+        return route.fulfill({
+            headers,
+            contentType: 'image/svg+xml',
+            body: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><linearGradient id="a" x2="0.35" y2="1"><stop stop-color="#081528"/><stop offset="1" stop-color="hsl(${hue},67%,55%)"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#a)"/><circle cx="${950 + i * 24}" cy="408" r="217" fill="#ffedce" opacity=".8"/><path fill="#183352" d="M0 400L360 563L550 350L1050 670L1220 427L1600 600V1000H0Z"/><path fill="#0c1a31" d="M0 660L700 790L1470 510L1600 600V1000H0Z"/><text x="800" y="730" text-anchor="middle" fill="white" font-family="sans-serif" font-size="66">${label}</text></svg>`
+        });
+    }
+    if (p.endsWith('/PlaybackInfo')) {
+        const data = route.request().postDataJSON() || {};
+        selections.push([data.AudioStreamIndex, data.SubtitleStreamIndex]);
+    }
+    if (p.includes('/stream.')) {
+        requests.push({ path: p, static: url.searchParams.get('Static') || url.searchParams.get('static') });
+        return route.fulfill({
+            headers,
+            contentType: direct ? 'video/mp4' : 'video/x-matroska',
+            body: direct ? video : Buffer.alloc(0)
+        });
+    }
+    if (p.includes('/Subtitles/'))
+        return route.fulfill({
+            headers,
+            contentType: 'text/vtt',
+            body: 'WEBVTT\n\n00:00:00.000 --> 00:00:08.000\nLuna\n'
+        });
+
+    let json = { Items: [], TotalRecordCount: 0 };
+    if (/System\/Info/i.test(p))
+        json = { Id: 'local', Version: '10.11.0', ServerName: 'Mock', ProductName: 'Jellyfin Server' };
+    else if (/\/Users\/(Me|[a-f0-9]{32})$/i.test(p)) json = { Id: userId, Name: 'Luna', Policy: {}, Configuration: {} };
+    else if (/\/Views$/i.test(p)) json = { Items: libraries, TotalRecordCount: libraries.length };
+    else if (/\/Items\/Latest$/i.test(p)) json = movies;
+    else if (/\/Items$/i.test(p)) json = { Items: movies, TotalRecordCount: movies.length };
+    else if (p.endsWith(library.Id)) json = library;
+    else if (movie && p.endsWith(movie.Id)) json = movie;
+    else if (p.includes('PlaybackInfo'))
+        json = { MediaSources: (movie || movies[0]).MediaSources, PlaySessionId: 'mock' };
+    else if (/Plugins|PublicUsers|\/Sessions$/.test(p)) json = [];
+    else if (p.includes('DisplayPreferences')) json = { CustomPrefs: {} };
+    return route.fulfill({ headers, json });
+});
+page.setDefaultTimeout(6000);
+const visible = (selector) => page.locator(selector).first().waitFor({ state: 'visible' });
+async function press(key) {
+    if (key === 'Back')
+        await page.evaluate(() =>
+            document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, keyCode: 461, cancelable: true }))
+        );
+    else await page.keyboard.press(key);
+    await page.waitForTimeout(200);
+    if (process.env.TRACE)
+        console.log(
+            key,
+            await page.evaluate(() => [
+                location.hash,
+                ...Array.from(document.querySelectorAll('.focused,.hero-focused')).map(
+                    (n) => n.dataset.luna || n.dataset.index || n.id || n.className
+                )
+            ])
+        );
+}
+async function capture(name) {
+    if (!process.env.CAPTURES) return;
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: resolve(process.env.CAPTURES, name + '.png') });
+}
+async function reach(selector, direction) {
+    for (let i = 0; i < 12; i++) {
+        if (await page.locator(selector + '.focused').isVisible()) return;
+        await press(direction);
+    }
+    throw new Error('D-pad could not reach ' + selector);
+}
+try {
+    await page.goto('http://luna.test/index.html');
+    await visible('.home-page .media-card.focused');
+    if (!noHero) await visible('.hero-item.active');
+    await page.waitForTimeout(1400);
+    assert.equal(await page.locator('html').getAttribute('data-platform'), 'webos');
+    if (noHero) {
+        await press('ArrowUp');
+        await visible('.luna-nav .focused');
+        await capture('SinCarrusel');
+        await press('ArrowDown');
+        await visible('.home-page .media-card.focused');
+        assert.deepEqual(errors, []);
+        console.log('OK: nav works without carousel');
+    } else if (direct) {
+        await press('ArrowUp');
+        await press('Enter');
+        await visible('.play-btn.focused');
+        await press('Enter');
+        await page.waitForFunction(() =>
+            Array.from(document.querySelectorAll('video')).some((v) => !v.paused && v.currentTime > 1)
+        );
+        assert.equal(requests[0]?.path, '/Videos/' + movies[0].Id + '/stream.mp4');
+        assert.equal(requests[0]?.static?.toLowerCase(), 'true');
+        assert.deepEqual(errors, []);
+        console.log('OK: static H.264/AAC playback advanced in Chromium');
+    } else {
+        await press('ArrowUp');
+        await visible('.hero-focused');
+        await press('ArrowUp');
+        await visible('.luna-nav .focused');
+        await press('ArrowLeft');
+        await press('ArrowRight');
+        await visible('[data-luna="libraries"].focused');
+        await capture('Inicio');
+        await press('Back');
+        await visible('.hero-focused');
+        await press('ArrowUp');
+        await press('Enter');
+        await visible('.media-card.focused[data-item-id="' + library.Id + '"]');
+        await press('Enter');
+        await visible('.grid-card.focused');
+        await press('ArrowRight');
+        const selected = movies[1];
+        await visible('.grid-card.focused[data-item-id="' + selected.Id + '"]');
+        await page.waitForFunction(
+            (name) => document.querySelector('.luna-selection')?.textContent.includes(name),
+            selected.Name
+        );
+        await visible('.luna-art');
+        await capture('Biblioteca');
+        await press('Enter');
+        await visible('.layout-backdrop-left .play-btn.focused');
+        await capture('Ficha');
+        await press('Back');
+        await visible('.grid-card.focused[data-item-id="' + selected.Id + '"]');
+        await press('Enter');
+        await visible('.play-btn.focused');
+        await reach('.audio-btn', 'ArrowRight');
+        await press('Enter');
+        await visible('.modal-option-btn.focused');
+        await reach('.modal-option-btn[data-index="2"]', 'ArrowDown');
+        await press('Enter');
+        await visible('.audio-btn.focused');
+        await press('ArrowRight');
+        await visible('.subtitle-btn.focused');
+        await press('Enter');
+        await visible('.modal-option-btn.focused');
+        await reach('.modal-option-btn[data-index="3"]', 'ArrowDown');
+        await press('Enter');
+        await visible('.subtitle-btn.focused');
+        await reach('.play-btn', 'ArrowLeft');
+        await press('Enter');
+        // The DTS fixture covers the negotiation only. No DTS media is supplied.
+        await page.waitForFunction(() => location.hash.startsWith('#/player/'));
+        await page.waitForTimeout(500);
+        console.log('PlaybackInfo', selections, 'Media', requests);
+        assert.ok(selections.some(([audio, subs]) => audio === 2 && subs === 3));
+        assert.equal(requests[0]?.path, '/Videos/' + selected.Id + '/stream.mkv');
+        assert.equal(requests[0]?.static?.toLowerCase(), 'true');
+        assert.deepEqual(errors, []);
+        console.log('OK: webOS navigation, focus restore, track selection, direct request');
+    }
+} catch (error) {
+    await capture('Error');
+    throw error;
+} finally {
+    await browser.close();
+}
