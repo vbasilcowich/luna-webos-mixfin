@@ -1,0 +1,225 @@
+/* Luna CX, MPL-2.0. Moonfin's floating controls and cinematic layouts
+   adapted for Chromium 68. No backdrop-filter, flex gap or continuous blur. */
+html[data-platform='webos'] {
+    --luna-ink: #071123;
+    --luna-text: #f5faff;
+    --luna-glass: rgba(15, 29, 49, 0.79);
+    --luna-line: rgba(220, 244, 255, 0.25);
+    --luna-cyan: #62ddff;
+    --luna-shadow: rgba(1, 7, 18, 0.9);
+}
+
+html[data-platform='webos'] .home-page #home-content {
+    position: relative;
+}
+
+.luna-nav {
+    display: flex;
+    position: absolute;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    border-radius: 48px;
+    padding: 6px;
+    background: var(--luna-glass);
+    border: 1px solid var(--luna-line);
+}
+
+.luna-nav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    font-size: 23px;
+    font-weight: 600;
+    height: 58px;
+    min-width: 68px;
+    padding: 0 18px;
+    border-radius: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--luna-text);
+}
+
+.luna-nav svg {
+    width: 30px;
+    height: 30px;
+}
+
+.luna-nav button span {
+    display: none;
+    margin: 0 10px;
+}
+
+.luna-nav button:first-child {
+    color: var(--luna-cyan);
+}
+
+.luna-nav button.focused,
+.luna-nav button:hover {
+    color: var(--luna-ink);
+    background: var(--luna-text);
+}
+
+.luna-nav button.focused span {
+    display: block;
+}
+
+.luna-nav + #home-hero-placeholder:empty {
+    min-height: 108px;
+}
+
+html[data-platform='webos'] .home-page .immersive-performance .hero-backdrop {
+    width: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+html[data-platform='webos'] .home-page .immersive-performance .hero-content {
+    padding: 0 60px;
+    width: 78%;
+    max-width: 1420px;
+}
+
+html[data-platform='webos'] .home-page .immersive-performance .hero-meta-row {
+    background: var(--luna-glass);
+    border: 2px solid transparent;
+    padding: 14px 26px 8px;
+    margin: 0;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    width: 100%;
+}
+
+html[data-platform='webos'] .home-page .immersive-performance .hero-description {
+    background: var(--luna-glass);
+    border: 2px solid transparent;
+    border-radius: 0 0 22px 22px;
+    border-top: 0;
+    padding: 0 26px;
+    margin: 0;
+    line-height: 36px;
+    height: 86px;
+    font-size: 26px;
+    max-width: none;
+    width: 100%;
+    -webkit-line-clamp: 2;
+}
+
+html[data-platform='webos'] .home-page .immersive-performance.hero-focused .hero-meta-row,
+html[data-platform='webos'] .home-page .immersive-performance.hero-focused .hero-description {
+    border-color: var(--luna-cyan);
+}
+
+html[data-platform='webos'] .home-page .immersive-performance .hero-item-title {
+    text-shadow: 0 3px 14px var(--luna-shadow);
+}
+
+html[data-platform='webos'] .home-page .hero-dot.active {
+    background: var(--luna-cyan);
+}
+
+html[data-platform='webos'] .library-page {
+    background: linear-gradient(155deg, var(--luna-ink), var(--jf-background) 85%);
+}
+
+.luna-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 86%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.28;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 68%);
+}
+
+.luna-art + .library-scroll-container {
+    position: relative;
+}
+
+.luna-selection {
+    font-size: 25px;
+    margin: 0 36px;
+    color: var(--luna-cyan);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 58%;
+}
+
+html[data-platform='webos'] .library-page .library-title {
+    font-size: 46px;
+}
+
+html[data-platform='webos'] .library-page .tab-btn,
+html[data-platform='webos'] .library-page .control-btn,
+html[data-platform='webos'] .details-page.layout-backdrop-left .details-actions .btn {
+    border-radius: 60px;
+    background: var(--luna-glass);
+    color: var(--luna-text);
+    border: 2px solid var(--luna-line);
+}
+
+html[data-platform='webos'] .library-page .tab-btn.active {
+    background: var(--luna-glass) !important;
+    color: var(--luna-cyan) !important;
+    border-color: currentColor !important;
+}
+
+html[data-platform='webos'] .library-page .tab-btn.focused,
+html[data-platform='webos'] .library-page .control-btn.focused,
+html[data-platform='webos'] .details-page.layout-backdrop-left .details-actions .btn.focused {
+    background: var(--luna-text) !important;
+    color: var(--luna-ink) !important;
+    box-shadow: 0 0 0 4px var(--luna-cyan);
+}
+
+html[data-platform='webos'] .library-page .media-card.focused .card-image,
+html[data-platform='webos'] .home-page .media-card.focused .card-image,
+html[data-platform='webos'] .details-page .media-card.focused .card-image {
+    box-shadow: 0 0 0 5px var(--luna-cyan) !important;
+}
+
+html[data-platform='webos'] .details-page.layout-backdrop-left .backdrop-gradient {
+    background: linear-gradient(to right, var(--luna-shadow), transparent 86%),
+        linear-gradient(to top, var(--jf-background), transparent 76%);
+}
+
+html[data-platform='webos'] .details-page.layout-backdrop-left .details-main-split {
+    padding-top: 10vh;
+}
+
+html[data-platform='webos'] .details-page.layout-backdrop-left .details-overview {
+    max-width: 64%;
+}
+
+html[data-platform='webos'] .details-page.layout-backdrop-left .details-actions .play-btn {
+    width: auto !important;
+    min-width: 230px !important;
+    border-radius: 48px !important;
+    padding: 0 30px !important;
+    background: var(--luna-cyan);
+    color: var(--luna-ink);
+}
+
+.luna-nav button .icon-filled,
+.luna-nav button.focused .icon-outline {
+    display: none;
+}
+
+.luna-nav button.focused .icon-filled {
+    display: block;
+}
+
+html[data-platform='webos'] .details-page.layout-backdrop-left .play-btn span {
+    display: block !important;
+    margin: 0 12px;
+}
+
+/* The expanded Play button already has a visible label. */
+html[data-platform='webos'] .layout-backdrop-left .play-btn.focused ~ .action-btn-tooltip-bar {
+    visibility: hidden;
+}

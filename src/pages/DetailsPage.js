@@ -59,7 +59,7 @@ import { storage } from '../utils/StorageService.js';
 import { languageManager } from '../utils/LanguageManager.js';
 import { formatDate } from '../utils/TimeUtils.js';
 import { themeSongPlayer } from '../utils/ThemeSongPlayer.js';
-import { detailsIcons, settingsIcons } from '../utils/Icons.js';
+import { detailsIcons } from '../utils/Icons.js';
 import {
     escapeHtml,
     getOverviewClampClass,
@@ -138,11 +138,11 @@ class DetailsPage extends Page {
             return (
                 storage.getItem('pref:seasonEpisodeDetailsLayout') ||
                 storage.getItem('pref:detailsLayout') ||
-                'posterLeft'
+                (platformInfo.isWebOS ? 'backdropLeft' : 'posterLeft')
             );
         }
         // General layout preference used for Movies, Series, BoxSets, etc.
-        return storage.getItem('pref:detailsLayout') || 'posterLeft';
+        return storage.getItem('pref:detailsLayout') || (platformInfo.isWebOS ? 'backdropLeft' : 'posterLeft');
     }
 
     /**

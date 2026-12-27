@@ -72,10 +72,11 @@ class Sidebar extends Component {
                 <!-- Kept as the first flex child so the brand logo always stays anchored to the top. -->
                 <div class="sidebar-header" id="sidebar-logo-header">
                     <div class="logo-icon">
-                        <img src="assets/icon-130.png" class="sidebar-logo-img" alt="Litefin Logo" />
-                        ${sidebarIcons.logo}
+                        ${platformInfo.isWebOS
+                            ? '<svg viewBox="0 0 130 130" aria-hidden="true"><path fill="var(--luna-cyan)" d="M75 15a51 51 0 1 0 40 66A44 44 0 0 1 75 15"/><path fill="currentColor" d="M60 36L100 60L60 84Z"/></svg>'
+                            : `<img src="assets/icon-130.png" class="sidebar-logo-img" alt="Litefin Logo" />${sidebarIcons.logo}`}
                     </div>
-                    <span class="logo-text">Litefin</span>
+                    <span class="logo-text">${platformInfo.isWebOS ? 'Luna CX' : 'Litefin'}</span>
                 </div>
 
                 <!-- Native Back Navigation Control (Web & Desktop) -->

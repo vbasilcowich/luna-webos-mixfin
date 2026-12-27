@@ -30,6 +30,8 @@
 // Page-scoped styles - loads with this module's chunk instead of the boot bundle
 import '../styles/home.css';
 import '../styles/hero-carousel.css';
+import { sidebarIcons } from '../utils/Icons.js';
+import { platformInfo } from '../utils/PlatformInfo.js';
 
 import Page from './Page.js';
 import { api, auth } from '../api/index.js';
@@ -421,11 +423,67 @@ class HomePage extends Page {
         eventBus.on('focus:trapPopped', this._onTrapPopped);
     }
 
+    // Moonfin-style top navigation. Keep Litefin's actual rows and router as
+    // destinations, so a hidden My Media row or an empty carousel is safe.
+    _renderLunaNav() {
+        if (!platformInfo.isWebOS) return '';
+        const entries = [
+            ['home', 'Home'],
+            ['search', 'Search'],
+            ['libraries', 'Libraries'],
+            ['favorites', 'Favorites'],
+            ['settings', 'Settings']
+        ];
+        return `<nav class="luna-nav">${entries.map(([key, label]) =>
+            `<button tabindex="0" data-luna="${key}" aria-label="${i18n.t(label)}">
+                ${sidebarIcons[key]}<span>${i18n.t(label)}</span>
+            </button>`
+        ).join('')}</nav>`;
+    }
+
+    _lunaContent() {
+        if (this.$('#hero-carousel-container') && focusManager.getSectionConfig('home-hero')) return 'home-hero';
+        return this._getFirstLiveRowSectionName();
+    }
+
+    _focusLunaContent() {
+        const target = this._lunaContent();
+        if (!target) return false;
+        this.setActiveSection(target, true);
+        return true;
+    }
+
+    _initLunaNav() {
+        const nav = this.$('.luna-nav');
+        if (!nav) return;
+        this.registerFocusSection('luna-nav', nav, {
+            orientation: 'horizontal',
+            selector: 'button',
+            leaveLeft: 'sidebar',
+            leaveDown: () => this._lunaContent()
+        });
+        nav.addEventListener('click', (event) => {
+            const action = event.target.closest('button')?.dataset.luna;
+            if (action === 'home') {
+                this._focusLunaContent();
+            } else if (action === 'libraries') {
+                if (focusManager.getSectionConfig('home-row-my-media')) {
+                    this.setActiveSection('home-row-my-media', true);
+                } else {
+                    this.setActiveSection('sidebar', true);
+                }
+            } else if (['search', 'favorites', 'settings'].includes(action)) {
+                router.navigate('/' + action);
+            }
+        });
+    }
+
     render() {
         return `
             <div class="page home-page">
                 <main class="page-content" id="home-content">
                     <div class="page-error" style="display: none;"></div>
+                    ${this._renderLunaNav()}
                     <div id="home-hero-placeholder"></div>
                     <div class="home-rows" id="home-rows">
                         <!-- Rows are progressively injected here by _loadAndRenderRow() -->
@@ -452,6 +510,7 @@ class HomePage extends Page {
 
         // Attach delegated event listeners once on the stable container
         this._attachDelegatedListeners();
+        this._initLunaNav();
 
         // Kick off the progressive render pipeline
         this._startRenderPipeline();
@@ -3993,7 +4052,7 @@ class HomePage extends Page {
 
             // Wire the topmost row to navigate Up into the hero section
             if (topRowConfig) {
-                topRowConfig.leaveUp = hasHero ? 'home-hero' : null;
+                topRowConfig.leaveUp = hasHero ? 'home-hero' : platformInfo.isWebOS ? 'luna-nav' : null;
             }
 
             // Wire the hero carousel to navigate Down into this topmost row
@@ -4093,6 +4152,7 @@ class HomePage extends Page {
             orientation: 'horizontal',
             selector: '#hero-carousel-container',
             defaultFocusSelector: '#hero-carousel-container',
+            leaveUp: platformInfo.isWebOS ? 'luna-nav' : null,
             leaveDown: () => this._getFirstLiveRowSectionName(),
             leaveLeft: 'sidebar'
         });
@@ -5573,6 +5633,8 @@ class HomePage extends Page {
     }
 
     onBack() {
+        if (focusManager.getActiveSection() === 'luna-nav' && this._focusLunaContent()) return true;
+
         // Emit exit request to display the ExitDialog (or exit immediately if confirmation is disabled)
         eventBus.emit('app:exitRequested');
 

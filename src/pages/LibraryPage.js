@@ -154,12 +154,14 @@ class LibraryPage extends Page {
     render() {
         return `
             <div class="page library-page">
+                ${platformInfo.isWebOS ? '<img class="luna-art" alt="" hidden>' : ''}
                 <!-- Scrollable Content Wrapper -->
                 <div class="library-scroll-container page-content" id="library-scroll-container">
                     <!-- Header Section -->
                     <header class="library-header" id="library-header">
                         <div class="library-title-row">
                             <h1 class="library-title" id="library-title">${i18n.t('Library')}</h1>
+                            ${platformInfo.isWebOS ? '<span class="luna-selection" dir="auto"></span>' : ''}
                         </div>
 
                         <!-- Dynamic Tabs -->
@@ -1364,12 +1366,44 @@ class LibraryPage extends Page {
         return !this._isDestroyed && storage.getItem('pref:disableLibraryCache') !== 'true';
     }
 
+    // Delay artwork until focus settles. Never move or resize the virtual
+    // grid, and keep only one bounded backdrop in the DOM.
+    _previewSelection(card) {
+        clearTimeout(this._artTimer);
+        const title = this.$('.luna-selection');
+        const art = this.$('.luna-art');
+        if (!title || !art) return;
+        const id = card?.dataset.itemId;
+        if (!id) {
+            title.textContent = '';
+            art.hidden = true;
+            art.removeAttribute('src');
+            return;
+        }
+        this._artTimer = setTimeout(() => {
+            if (this._suspended || !this.el?.contains(card) || card.dataset.itemId !== id) return;
+            const item = this.state.items.find((entry) => entry?.Id === id);
+            title.textContent = [item?.Name, item?.ProductionYear].filter(Boolean).join('  ·  ');
+            const tag = item?.BackdropImageTags?.[0];
+            art.hidden = true;
+            if (!tag) {
+                art.removeAttribute('src');
+                return;
+            }
+            art.onload = () => {
+                art.hidden = false;
+            };
+            art.src = api.getImageUrl(id, 'Backdrop', { tag, maxWidth: 960, quality: 72 });
+        }, 180);
+    }
+
     /**
      * Leaving for a sub-page ends fast-scroll mode: its image hold is app-wide and
      * would keep the page opened on top from loading its first images.
      */
     onSuspend() {
         this._cancelPosterResume();
+        clearTimeout(this._artTimer);
         this._cancelFastScroll();
         if (this._cancelDeferredRowLoad) {
             this._cancelDeferredRowLoad();
@@ -1688,6 +1722,7 @@ class LibraryPage extends Page {
     }
 
     destroy() {
+        clearTimeout(this._artTimer);
         super.destroy();
 
         // ANDROID PORTRAIT: viewport rotation handler
@@ -4131,9 +4166,12 @@ class LibraryPage extends Page {
         if (this._onGridFocusChanged) {
             eventBus.off('focus:changed', this._onGridFocusChanged);
         }
+        if (platformInfo.isWebOS) this._previewSelection(null);
         this._onGridFocusChanged = (element) => {
             if (this._suspended || !element || !grid.contains(element)) return;
             if (!element.classList.contains('media-card')) return;
+
+            if (platformInfo.isWebOS) this._previewSelection(element);
 
             // Direct D-pad focus takes precedence over manual scroll tracking
             this._isManualScroll = false;

@@ -346,19 +346,17 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
     await del(tizenOnlyFiles.filter((f) => existsSync(f)));
 
     // Keep the launcher and notices independent of the upstream installation.
-    const webosAssets = ['assets/luna-80.png', 'assets/luna-130.png', 'LICENSE', 'NOTICE.txt',
-        'licenses/Moonfin-MPL-2.0.txt'].map((src) => ({ src, dest: path.join(stagingDir, src) }));
-    mkdirSync(path.join(stagingDir, 'licenses'), { recursive: true });
-
+    const webosAssets = [
+        'assets/luna-80.png',
+        'assets/luna-130.png',
+        'LICENSE',
+        'NOTICE.txt',
+        'licenses/Moonfin-MPL-2.0.txt'
+    ];
     for (const asset of webosAssets) {
-        if (existsSync(asset.src)) {
-            // Ensure asset sub-directory exists (e.g. assets/ for splash)
-            mkdirSync(path.dirname(asset.dest), { recursive: true });
-            copyFileSync(asset.src, asset.dest);
-            console.info(`Copied WebOS asset: ${asset.src} → ${asset.dest}`);
-        } else {
-            console.warn(`WebOS asset not found (skipping): ${asset.src}`);
-        }
+        const dest = path.join(stagingDir, asset);
+        mkdirSync(path.dirname(dest), { recursive: true });
+        copyFileSync(asset, dest);
     }
 
     console.info(`Running ares-package on ${stagingDir}...`);

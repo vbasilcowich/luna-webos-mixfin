@@ -656,7 +656,7 @@ class SettingsPage extends Page {
         const container = this.$('#details-title-style-container');
         if (container) {
             // Retrieve both movie and season/episode layout preferences
-            const movieLayout = storage.getItem('pref:detailsLayout') || 'posterLeft';
+            const movieLayout = storage.getItem('pref:detailsLayout') || (platformInfo.isWebOS ? 'backdropLeft' : 'posterLeft');
             const seasonLayout = storage.getItem('pref:seasonEpisodeDetailsLayout') || movieLayout;
 
             // Check if both media types use full backdrop cinematic layouts

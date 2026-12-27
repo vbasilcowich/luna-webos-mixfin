@@ -747,6 +747,7 @@ class HeroCarousel {
             selector: '#hero-carousel-container',
             defaultFocusSelector: '#hero-carousel-container',
             onMove: (direction) => this._onMove(direction),
+            leaveUp: platformInfo.isWebOS ? 'luna-nav' : null,
             leaveDown: dynamicLeaveDown,
             leaveLeft: 'sidebar'
         });

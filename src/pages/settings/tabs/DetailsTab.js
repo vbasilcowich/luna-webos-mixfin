@@ -10,6 +10,7 @@
  * ============================================================================
  */
 
+import { platformInfo } from '../../../utils/PlatformInfo.js';
 import { i18n } from '../../../utils/i18n.js';
 import { storage } from '../../../utils/StorageService.js';
 import { seerr } from '../../../api/seerrClient.js';
@@ -78,7 +79,7 @@ export class DetailsTab {
      * @returns {string} Serialized HTML template
      */
     render() {
-        const movieLayout = storage.getItem('pref:detailsLayout') || 'posterLeft';
+        const movieLayout = storage.getItem('pref:detailsLayout') || (platformInfo.isWebOS ? 'backdropLeft' : 'posterLeft');
         const seasonLayout = storage.getItem('pref:seasonEpisodeDetailsLayout') || movieLayout;
         const hideTitleStyle =
             (movieLayout === 'backdropMinimal' || movieLayout === 'backdropLeft') &&
