@@ -1,9 +1,9 @@
 {
-    "id": "org.litefin.app.service",
-    "description": "Litefin Jellyfin Discovery Service",
+    "id": "io.github.vbasilcowich.luna.service",
+    "description": "Luna Jellyfin Discovery Service",
     "services": [
         {
-            "name": "org.litefin.app.service"
+            "name": "io.github.vbasilcowich.luna.service"
         }
     ]
 }

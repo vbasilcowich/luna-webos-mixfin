@@ -1,7 +1,7 @@
 {
-    "name": "org.litefin.app.service",
+    "name": "io.github.vbasilcowich.luna.service",
     "version": "1.0.0",
-    "description": "Litefin Jellyfin Discovery Background Service",
+    "description": "Luna Jellyfin Discovery Background Service",
     "main": "service.js",
     "scripts": {},
     "dependencies": {}

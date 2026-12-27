@@ -522,7 +522,7 @@ class WebOSAdapter {
      * @private
      */
     static get SCREENSAVER_CLIENT() {
-        return 'org.litefin.app';
+        return 'io.github.vbasilcowich.luna';
     }
 
     /**
@@ -759,7 +759,7 @@ class WebOSAdapter {
         try {
             const params = {
                 activity: {
-                    name: 'org.litefin.app-playback-keepalive',
+                    name: 'io.github.vbasilcowich.luna-playback-keepalive',
                     description: 'Keep screen awake during active video playback',
                     type: {
                         foreground: true,

@@ -5,7 +5,7 @@
  * Opens a title when another app launches Litefin on LG webOS with params:
  *
  *   luna://com.webos.applicationManager/launch
- *   { id: 'org.litefin.app', params: { tmdbId: 603, mediaType: 'movie', title?: 'The Matrix' } }
+ *   { id: 'io.github.vbasilcowich.luna', params: { tmdbId: 603, mediaType: 'movie', title?: 'The Matrix' } }
  *
  * mediaType is 'movie' or 'tv'. The title opens on the Jellyfin details page of
  * the library item with that TMDB provider id, otherwise on the Seerr details
@@ -15,7 +15,7 @@
  * A launcher that knows the server's own item id (a "continue watching" row
  * built from /UserItems/Resume) can pass it instead of, or beside, the TMDB id:
  *
- *   { id: 'org.litefin.app', params: { itemId: '<item id>', play: true, tmdbId?: 1399, mediaType?: 'tv' } }
+ *   { id: 'io.github.vbasilcowich.luna', params: { itemId: '<item id>', play: true, tmdbId?: 1399, mediaType?: 'tv' } }
  *
  * With play the item plays at once from its saved position, the way the Play
  * key does on a card (QuickPlay): an episode resumes where it stopped, a series

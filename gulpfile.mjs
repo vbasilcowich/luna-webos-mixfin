@@ -345,13 +345,10 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
     ];
     await del(tizenOnlyFiles.filter((f) => existsSync(f)));
 
-    /*
-     * Copy WebOS-specific splash assets from the project root.
-     * The icon-80.png and icon-130.png are already compiled into assets/ by webpack,
-     * and appinfo.json has been updated to point to assets/icon-80.png and assets/icon-130.png.
-     * Therefore, we only need to copy splash.png from the project root assets/ folder.
-     */
-    const webosAssets = [{ src: 'assets/splash.png', dest: path.join(stagingDir, 'assets', 'splash.png') }];
+    // Keep the launcher and notices independent of the upstream installation.
+    const webosAssets = ['assets/luna-80.png', 'assets/luna-130.png', 'LICENSE', 'NOTICE.txt',
+        'licenses/Moonfin-MPL-2.0.txt'].map((src) => ({ src, dest: path.join(stagingDir, src) }));
+    mkdirSync(path.join(stagingDir, 'licenses'), { recursive: true });
 
     for (const asset of webosAssets) {
         if (existsSync(asset.src)) {
@@ -415,7 +412,7 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
             renameSync(generatedName, targetName);
             console.info(`Renamed IPK → ${path.basename(targetName)}`);
         } else {
-            console.warn(`Expected IPK not found: ${generatedName}`);
+            throw new Error(`Expected IPK not found: ${generatedName}`);
         }
 
         // Clean up the unique IPK output dir
@@ -487,7 +484,7 @@ async function packageDebug() {
 async function packageWebos() {
     // Default normal build shipped as WebOS IPK
     const buildDir = 'dist/normal';
-    const ipkName = `Litefin-${version}-webOS-Normal.ipk`;
+    const ipkName = `Luna-CX-${version}-webOS-Normal.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName);
@@ -496,7 +493,7 @@ async function packageWebos() {
 async function packageWebosModern() {
     // Generate the modern target package for WebOS 6.0+ devices
     const buildDir = 'dist/modern';
-    const ipkName = `Litefin-${version}-webOS-Modern.ipk`;
+    const ipkName = `Luna-CX-${version}-webOS-Modern.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName);
@@ -504,7 +501,7 @@ async function packageWebosModern() {
 
 async function packageWebosLegacy() {
     const buildDir = 'dist/legacy';
-    const ipkName = `Litefin-${version}-webOS-Legacy.ipk`;
+    const ipkName = `Luna-CX-${version}-webOS-Legacy.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName);
@@ -512,7 +509,7 @@ async function packageWebosLegacy() {
 
 async function packageWebosUltraLegacy() {
     const buildDir = 'dist/ultra-legacy';
-    const ipkName = `Litefin-${version}-webOS-Ultra-Legacy.ipk`;
+    const ipkName = `Luna-CX-${version}-webOS-Ultra-Legacy.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName, /* includeServices */ true);
@@ -520,7 +517,7 @@ async function packageWebosUltraLegacy() {
 
 async function packageWebosUltraLegacyNoService() {
     const buildDir = 'dist/ultra-legacy';
-    const ipkName = `Litefin-${version}-webOS-Ultra-Legacy-NoService.ipk`;
+    const ipkName = `Luna-CX-${version}-webOS-Ultra-Legacy-NoService.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName, /* includeServices */ false);

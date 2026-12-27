@@ -1,0 +1,15 @@
+Luna CX Test • unofficial client for Jellyfin on webOS
+This is a modified version of Litefin. Source Code Form is subject to the
+Mozilla Public License, v. 2.0 (see LICENSE, https://mozilla.org/MPL/2.0/).
+Litefin and contributors, https://github.com/MoazSalem/litefin
+Base 4393e0c7af01b5dc1467c954eb3832bda5963684
+
+Navigation, home, library and details design adapted from Moonfin Smart TV
+(Moonfin contributors, MPL 2.0, see licenses/Moonfin-MPL-2.0.txt).
+https://github.com/Moonfin-Client/Smart-TV
+Reference a678aa24e5939cba70d5d9571fe0dee322d38838
+Moonfin notes that some parts incorporate Apache 2.0 content and images
+are licensed as in https://github.com/jellyfin/jellyfin-ux.
+No Moonfin images, fonts, third-party libraries or player are bundled here.
+Original notices and third-party licenses remain applicable.
+The matching source accompanies the test package in the Luna Git bundle.
