@@ -1,0 +1,66 @@
+diff --git a/src/pages/Details/Details.jsx b/src/pages/Details/Details.jsx
+index c9e0873..2b2d654 100644
+--- a/src/pages/Details/Details.jsx
++++ b/src/pages/Details/Details.jsx
+@@ -592,7 +592,7 @@ export default function Details(props) {
+     const t = it.Type
+     const L = m.lists
+     const tok = untrack(tokens)
+-    const shown = sectionVisibility(s.hiddenDetailSectionsTv)
++    const shown = sectionVisibility(s.hiddenDetailSectionsTv, t)
+     // A collection only Seerr knows has nothing to play in order.
+     const showsSection = isSeerrOnlyItem(it) ? (id) => id !== 'playlistOrder' && shown(id) : shown
+     const isPerson = t === 'Person'
+diff --git a/src/pages/Details/spotlight/cards.js b/src/pages/Details/spotlight/cards.js
+index ab716f2..c2636a8 100644
+--- a/src/pages/Details/spotlight/cards.js
++++ b/src/pages/Details/spotlight/cards.js
+@@ -190,7 +190,7 @@ class CardBuilder {
+     const chapters = this.shows('chapters') ? (item && item.Chapters) || [] : []
+     if (!chapters.length && !extras.length) return null
+     return {
+-      id: 'chapters_extras', title: $L('Chapters and Extras'),
++      id: 'chapters_extras', title: chapters.length ? $L('Chapters and Extras') : $L('Extras'),
+       subtitle: joinSubtitle([
+         chapters.length ? countLabel(chapters.length, $L('1 chapter'), $L('{count} chapters')) : null,
+         extras.length ? countLabel(extras.length, $L('1 extra'), $L('{count} extras')) : null,
+diff --git a/src/ui/components/previews/detailLayout.js b/src/ui/components/previews/detailLayout.js
+index 2fec180..a6747e2 100644
+--- a/src/ui/components/previews/detailLayout.js
++++ b/src/ui/components/previews/detailLayout.js
+@@ -411,7 +411,8 @@ const modernHero = (o, ctx) => {
+     y += 28
+     const cards = [
+       (shows('cast') || shows('studios')) && [$L('Cast, Crew, and Studios'), $L('{count} people').replace('{count}', 24)],
+-      (shows('chapters') || shows('extras')) && [$L('Chapters and Extras'), $L('{count} chapters').replace('{count}', 18)],
++      shows('chapters') ? [$L('Chapters and Extras'), $L('{count} chapters').replace('{count}', 18)]
++        : shows('extras') && [$L('Extras'), $L('{count} extras').replace('{count}', 3)],
+       shows('moreLikeThis') && [$L('Recommendations'), $L('{count} titles').replace('{count}', 12)],
+     ].filter(Boolean)
+     cards.forEach(([label, count], i) => {
+@@ -941,7 +942,7 @@ const VARIANTS = { v1: classic, v2: modernHero, v3: modernHero, v4: nouveau, v5:
+ export const detailScene = (ctx) => {
+   const o = newOut()
+   const draw = VARIANTS[ctx.variant] || modernHero
+-  draw(o, { ...ctx, variant: VARIANTS[ctx.variant] ? ctx.variant : 'v2', shows: sectionVisibility(ctx.s.hiddenDetailSectionsTv) })
++  draw(o, { ...ctx, variant: VARIANTS[ctx.variant] ? ctx.variant : 'v2', shows: sectionVisibility(ctx.s.hiddenDetailSectionsTv, ctx.item.type) })
+   // Nothing below the screen's foot shows.
+   o.boxes = o.boxes.filter((b) => b.y < 540)
+   o.texts = o.texts.filter((b) => b.y < 540)
+diff --git a/src/utils/detailSectionLayout.js b/src/utils/detailSectionLayout.js
+index 967ed7f..3340d77 100644
+--- a/src/utils/detailSectionLayout.js
++++ b/src/utils/detailSectionLayout.js
+@@ -95,8 +95,11 @@ export const offeredSections = (style, seerrAvailable, tree = false) =>
+ // Reads the stored list once and answers for every section, so one render agrees with itself
+ // on what's hidden. Other clients store ids this app has no switch for, and those pass
+ // through untouched since a toggle only ever adds or removes its own id.
+-export const sectionVisibility = (stored) => {
++export const sectionVisibility = (stored, itemType) => {
+ 	const off = hiddenSet(stored);
++	// Keep video chapters on TV series pages only. Settings without an item and
++	// audiobook navigation keep their existing behavior. Never edit the media record.
++	if (itemType && !['Series', 'Season', 'Episode', 'AudioBook'].includes(itemType)) off.add('chapters');
+ 	return (id) => !off.has(id);
+ };
+ 

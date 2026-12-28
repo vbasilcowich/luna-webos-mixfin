@@ -104,6 +104,25 @@ const movies = [
         ]
     };
 });
+const checkChapters = process.argv.includes('--chapters');
+if (checkChapters) {
+    const Chapters = [
+        { Name: 'Inicio', StartPositionTicks: 0 },
+        { Name: 'Final', StartPositionTicks: 50000000 }
+    ];
+    movies[1].Chapters = Chapters;
+    Object.assign(movies[2], {
+        Type: 'Episode',
+        SeriesId: movies[3].Id,
+        SeasonId: movies[4].Id,
+        SeriesName: 'Serie de prueba',
+        IndexNumber: 1,
+        ParentIndexNumber: 1,
+        Chapters
+    });
+    Object.assign(movies[3], { Type: 'Series', Name: 'Serie de prueba' });
+    Object.assign(movies[4], { Type: 'Season', IndexNumber: 1, SeriesId: movies[3].Id });
+}
 const browser = await chromium.launch({
     args: [...(shell ? ['--enable-unsafe-swiftshader'] : []), ...(fromDisk ? ['--allow-file-access-from-files'] : [])],
     executablePath: process.env.CHROMIUM || '/usr/bin/chromium'
@@ -276,6 +295,8 @@ await page.route('**/*', async (route) => {
         json = { Id: 'local', Version: '10.11.0', ServerName: 'Mock', ProductName: 'Jellyfin Server' };
     else if (/\/Users\/(Me|[a-f0-9]{32})$/i.test(p)) json = { Id: userId, Name: 'Luna', Policy: {}, Configuration: {} };
     else if (/\/(User)?Views$/i.test(p)) json = { Items: libraries, TotalRecordCount: libraries.length };
+    else if (checkChapters && /\/Episodes$/i.test(p)) json = { Items: [movies[2]], TotalRecordCount: 1 };
+    else if (checkChapters && /\/Seasons$/i.test(p)) json = { Items: [movies[4]], TotalRecordCount: 1 };
     else if (/\/Items\/Latest$/i.test(p)) json = movies;
     else if (/\/Items$/i.test(p)) json = { Items: movies, TotalRecordCount: movies.length };
     else if (p.endsWith(library.Id)) json = library;
@@ -340,7 +361,10 @@ try {
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
-        if (process.argv.includes('--boot') || process.argv.includes('--discovery')) {
+        if (checkChapters) {
+            const { chapters } = await import('./mixfin-gallery.mjs');
+            await chapters({ page, entry, movies, capture, errors });
+        } else if (process.argv.includes('--boot') || process.argv.includes('--discovery')) {
             const { boot, discovery } = await import('./mixfin-identity.mjs');
             const check = process.argv.includes('--boot') ? boot : discovery;
             await check({ page, entry, capture, errors });
