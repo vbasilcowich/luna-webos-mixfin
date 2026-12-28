@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "সেগমেন্ট দৈর্ঘ্য",
     "TranscodingSegmentLengthDesc": "সার্ভার দ্বারা তৈরি HLS সেগমেন্টের দৈর্ঘ্য। শুধুমাত্র ভিডিও ট্রান্সকোড করা হলে প্রযোজ্য।",
     "TrueHDPassthrough": "TrueHD পাসথ্রু ফোর্স স্ট্যাটাস",
+    "WebOSDirectTrial": "সরাসরি চালানোর পরীক্ষা",
+    "WebOSTrueHdUnverified": "ডিফল্ট সেটিংয়ে TrueHD রূপান্তর করা যায়। জোর করে চালু করলে Full-rate দিয়ে মূল ট্র্যাকটি পরীক্ষা করা যায়, তবে শব্দ নাও শোনা যেতে পারে। eARC আউটপুট যাচাই করা যায় না।",
     "TrueHDPassthroughDescription": "⚠ বাহ্যিক অডিও রিসিভার সহ WebOS-এ কাজ করে না। শুধুমাত্র eARC HDMI এর মাধ্যমে বাহ্যিক অডিও রিসিভার সহ Tizen-এ কখনও কখনও কাজ করে।",
     "TryRefiningSearch": "শিরোনাম, বছর বা প্রোভাইডার আইডি পরিশোধন করার চেষ্টা করুন।",
     "Type": "ধরন",

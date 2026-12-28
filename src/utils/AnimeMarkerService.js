@@ -676,7 +676,6 @@ class AnimeMarkerService {
 
         const showContent = options.showContentBadges !== false;
         const showAudio = options.showAudioBadges !== false;
-        const includeCanon = Boolean(options.includeCanon);
 
         // Resolve episode classification marker from preloaded series marker dataset
         const marker = seriesMarkers ? this.getEpisodeMarker(seriesMarkers, episode.Id, episode) : null;

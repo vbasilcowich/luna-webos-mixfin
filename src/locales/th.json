@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "ความยาวเซกเมนต์",
     "TranscodingSegmentLengthDesc": "ความยาวของเซกเมนต์ HLS ที่สร้างโดยเซิร์ฟเวอร์ มีผลเฉพาะเมื่อวิดีโอถูก Transcode เท่านั้น",
     "TrueHDPassthrough": "บังคับสถานะ TrueHD Passthrough",
+    "WebOSDirectTrial": "ทดสอบการเล่นโดยตรง",
+    "WebOSTrueHdUnverified": "ค่าเริ่มต้นอนุญาตให้แปลงเสียง TrueHD การบังคับเปิดให้คุณทดสอบแทร็กต้นฉบับด้วย Full-rate แต่อาจไม่มีเสียง ไม่สามารถตรวจสอบสัญญาณออกทาง eARC ได้",
     "TrueHDPassthroughDescription": "⚠ ไม่สามารถใช้งานได้บน WebOS แม้จะเชื่อมต่อกับ Audio Receiver ภายนอก และใช้งานได้บน Tizen บางครั้งเมื่อเชื่อมต่อ Audio Receiver ภายนอกผ่าน HDMI eARC เท่านั้น",
     "TryRefiningSearch": "ลองปรับการค้นหาตามชื่อเรื่อง ปี หรือ ID ผู้ให้บริการ",
     "Type": "ประเภท",

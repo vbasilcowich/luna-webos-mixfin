@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "セグメント長",
     "TranscodingSegmentLengthDesc": "サーバーによって生成される HLS セグメントの長さ。ビデオがトランスコードされる場合にのみ適用されます。",
     "TrueHDPassthrough": "TrueHDパススルー強制状態",
+    "WebOSDirectTrial": "直接再生のテスト",
+    "WebOSTrueHdUnverified": "既定では TrueHD の変換を許可します。強制的に有効にすると Full-rate で元の音声を試せますが、音が出ない場合があります。eARC の出力は確認できません。",
     "TrueHDPassthroughDescription": "⚠ 外部オーディオレシーバーがあってもWebOSでは動作しません。eARC HDMIを介した外部オーディオレシーバーとのTizenでのみ時々動作します。",
     "TryRefiningSearch": "タイトル、公開年、またはプロバイダーIDを絞り込んでみてください。",
     "Type": "タイプ",

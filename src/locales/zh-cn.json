@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "切片长度",
     "TranscodingSegmentLengthDesc": "服务器生成的 HLS 切片长度。仅在视频转码时应用。",
     "TrueHDPassthrough": "TrueHD直通强制状态",
+    "WebOSDirectTrial": "直接播放测试",
+    "WebOSTrueHdUnverified": "默认允许转换 TrueHD。强制启用后可以使用 Full-rate 测试原始音轨，但可能没有声音。无法验证 eARC 输出。",
     "TrueHDPassthroughDescription": "⚠ 即使使用外部音频接收器，在WebOS上也无法工作。仅在通过eARC HDMI连接外部音频接收器的Tizen上有时有效。",
     "TryRefiningSearch": "尝试修改标题、年份或提供商 ID。",
     "Type": "类型",

@@ -4325,7 +4325,6 @@ class PlayerPage extends Page {
 
         // Refresh primary overlay
         const overlay = document.getElementById('subtitle-overlay');
-        const topOverlay = document.getElementById('subtitle-top-overlay');
         if (overlay) {
             const isPrimBottom = SubtitleStyles.isPrimarySubtitleInBottomHalf();
             overlay.classList.toggle('pos-bottom', isPrimBottom);

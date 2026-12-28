@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "Duljina segmenta",
     "TranscodingSegmentLengthDesc": "Duljina HLS segmenata koje generira poslužitelj. Primjenjuje se samo kada se video transkodira.",
     "TrueHDPassthrough": "Prisilno stanje TrueHD Passthrough",
+    "WebOSDirectTrial": "Proba izravne reprodukcije",
+    "WebOSTrueHdUnverified": "Zadana postavka dopušta pretvorbu zvuka TrueHD. Prisilno uključivanje omogućuje isprobavanje izvornog zapisa uz Full-rate, ali zvuk može izostati. Izlaz eARC nije moguće provjeriti.",
     "TrueHDPassthroughDescription": "⚠ Ne radi na WebOS-u čak ni s vanjskim audio prijemnikom. Radi samo ponekad na Tizenu s vanjskim audio prijemnikom putem eARC HDMI.",
     "TryRefiningSearch": "Pokušajte precizirati naslov, godinu ili ID pružatelja.",
     "Type": "Vrsta",

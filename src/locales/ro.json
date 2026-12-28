@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "Lungime segment",
     "TranscodingSegmentLengthDesc": "Lungimea segmentelor HLS generate de server. Se aplică doar când videoclipul este transcodat.",
     "TrueHDPassthrough": "Forțează TrueHD Passthrough",
+    "WebOSDirectTrial": "Test de redare directă",
+    "WebOSTrueHdUnverified": "Setarea implicită permite conversia TrueHD. Activarea forțată permite testarea pistei originale cu Full-rate, dar este posibil să nu se audă nimic. Ieșirea eARC nu poate fi verificată.",
     "TrueHDPassthroughDescription": "⚠ Nu funcționează pe webOS nici chiar cu un receptor audio extern. Funcționează uneori doar pe Tizen cu un receptor audio extern conectat prin eARC HDMI.",
     "TryRefiningSearch": "Încercați să rafinați titlul, anul sau ID-ul furnizorului.",
     "Type": "Tip",

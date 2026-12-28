@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "Segment Uzunluğu",
     "TranscodingSegmentLengthDesc": "Sunucu tarafından oluşturulan HLS segmentlerinin uzunluğu. Yalnızca video dönüştürüldüğünde uygulanır.",
     "TrueHDPassthrough": "TrueHD Geçiş Zorla Durumu",
+    "WebOSDirectTrial": "Doğrudan oynatma denemesi",
+    "WebOSTrueHdUnverified": "Varsayılan ayar TrueHD dönüşümüne izin verir. Zorla etkinleştirme ile özgün parça Full-rate kullanılarak denenebilir ancak ses gelmeyebilir. eARC çıkışı doğrulanamaz.",
     "TrueHDPassthroughDescription": "⚠ Harici ses alıcısı olsa bile WebOS'ta çalışmaz. Yalnızca eARC HDMI üzerinden harici ses alıcısı ile Tizen'de bazen çalışır.",
     "TryRefiningSearch": "Başlığı, yılı veya sağlayıcı kimliğini daraltmayı deneyin.",
     "Type": "Tür",

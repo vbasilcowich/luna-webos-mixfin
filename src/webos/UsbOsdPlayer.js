@@ -4,6 +4,8 @@ function decodeTrackTitle(hex) {
     if (typeof hex!=='string' || !hex.length || hex.length>384 || hex.length%2 || /[^0-9a-f]/i.test(hex)) return '';
     try {
         return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(hex.match(/../g).map(x=>parseInt(x,16))))
+            // Metadata can contain control characters and bidi overrides that distort the track label.
+            // eslint-disable-next-line no-control-regex
             .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim();
     } catch (_) { return ''; }
 }

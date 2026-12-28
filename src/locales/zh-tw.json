@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "片段長度",
     "TranscodingSegmentLengthDesc": "伺服器產生的 HLS 片段長度。僅在影片轉碼時套用。",
     "TrueHDPassthrough": "TrueHD 直通強制狀態",
+    "WebOSDirectTrial": "直接播放測試",
+    "WebOSTrueHdUnverified": "預設允許轉換 TrueHD。強制啟用後可使用 Full-rate 測試原始音軌，但可能沒有聲音。無法驗證 eARC 輸出。",
     "TrueHDPassthroughDescription": "⚠ 即使接上外部音訊接收器，在 webOS 上也無法使用。僅在 Tizen 透過 eARC HDMI 連接外部音訊接收器時，有時可以使用。",
     "TryRefiningSearch": "請嘗試調整標題、年份或提供者 ID。",
     "Type": "類型",

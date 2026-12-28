@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "אורך המקטע",
     "TranscodingSegmentLengthDesc": "האורך של מקטעי HLS שהשרת יוצר. חל רק כשהווידאו מומר.",
     "TrueHDPassthrough": "כפיית העברה ישירה של TrueHD",
+    "WebOSDirectTrial": "בדיקת ניגון ישיר",
+    "WebOSTrueHdUnverified": "ברירת המחדל מאפשרת המרת TrueHD. הפעלה כפויה מאפשרת לבדוק את הרצועה המקורית עם Full-rate, אך ייתכן שלא יישמע קול. אין אפשרות לאמת את פלט eARC.",
     "TrueHDPassthroughDescription": "⚠ לא עובד ב־WebOS, גם עם מקלט שמע חיצוני. ב־Tizen עובד לפעמים, רק עם מקלט שמע חיצוני דרך eARC HDMI.",
     "TryRefiningSearch": "כדאי לחדד את השם, השנה או המזהה אצל הספק.",
     "Type": "סוג",

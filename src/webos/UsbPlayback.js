@@ -32,7 +32,8 @@ export async function openUsbPlayback(){
     let resumeReady=false,lastSavedAt=0,resumeChoice=false;
     let localStorage;try{localStorage=window.localStorage;}catch(_){}
     const bookmarks=new UsbResumeStore(localStorage);
-    let closed=false,playing=false,working=false,token='',history=[],generation=0,audio=-1,deviceStatus='',browseNote='';
+    const history=[];
+    let closed=false,playing=false,working=false,token='',generation=0,audio=-1,deviceStatus='',browseNote='';
     const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n;};
     const panel=node('div','','phase4-usb-panel');
     const title=node('h2','USB — Starfish');

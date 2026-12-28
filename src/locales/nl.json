@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "Segmentlengte",
     "TranscodingSegmentLengthDesc": "Lengte van HLS-segmenten gegenereerd door de server. Alleen toegepast bij transcodering.",
     "TrueHDPassthrough": "TrueHD Passthrough Forceer Status",
+    "WebOSDirectTrial": "Direct afspelen testen",
+    "WebOSTrueHdUnverified": "Standaard mag TrueHD worden omgezet. Door inschakelen af te dwingen kun je het originele spoor met Full-rate testen, maar het geluid kan wegvallen. De eARC-uitvoer kan niet worden gecontroleerd.",
     "TrueHDPassthroughDescription": "⚠ Werkt niet op WebOS, zelfs niet met externe audio-ontvanger. Werkt alleen op Tizen met externe audio-ontvanger via eARC HDMI soms.",
     "TryRefiningSearch": "Probeer de titel, het jaar of de provider-ID te verfijnen.",
     "Type": "Type",

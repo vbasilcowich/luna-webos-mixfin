@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "Độ dài phân đoạn",
     "TranscodingSegmentLengthDesc": "Độ dài của các phân đoạn HLS do máy chủ tạo ra. Chỉ áp dụng khi video được chuyển mã.",
     "TrueHDPassthrough": "Trạng thái buộc TrueHD Passthrough",
+    "WebOSDirectTrial": "Thử phát trực tiếp",
+    "WebOSTrueHdUnverified": "Mặc định cho phép chuyển đổi TrueHD. Buộc bật cho phép thử bản âm thanh gốc với Full-rate nhưng có thể mất tiếng. Không thể xác minh đầu ra eARC.",
     "TrueHDPassthroughDescription": "⚠ Không hoạt động trên WebOS ngay cả với bộ thu âm thanh ngoài. Chỉ hoạt động trên Tizen với bộ thu âm thanh ngoài qua eARC HDMI đôi khi.",
     "TryRefiningSearch": "Thử tinh chỉnh tiêu đề, năm hoặc ID nhà cung cấp.",
     "Type": "Loại",

@@ -28,5 +28,5 @@ export function buildStarfishSourceUrl(api, item) {
 // Strict header-safe token syntax; no quotes, controls, escapes or arbitrary headers.
 export function validStarfishAuthToken(token) {
     return typeof token === 'string' && token.length > 0 && token.length <= 512 &&
-        !/[^A-Za-z0-9._~+\/=\-]/.test(token);
+        !/[^A-Za-z0-9._~+/=-]/.test(token);
 }

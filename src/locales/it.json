@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "Lunghezza segmento",
     "TranscodingSegmentLengthDesc": "Lunghezza dei segmenti HLS generati dal server. Applicata solo quando il video è transcodificato.",
     "TrueHDPassthrough": "Stato forzato TrueHD Passthrough",
+    "WebOSDirectTrial": "Prova di riproduzione diretta",
+    "WebOSTrueHdUnverified": "Per impostazione predefinita è consentita la conversione di TrueHD. Forzando l’attivazione puoi provare la traccia originale con Full-rate, ma l’audio potrebbe mancare. Non è possibile verificare l’uscita eARC.",
     "TrueHDPassthroughDescription": "⚠ Non funziona su WebOS anche con ricevitore audio esterno. Funziona solo su Tizen con ricevitore audio esterno tramite eARC HDMI a volte.",
     "TryRefiningSearch": "Prova a perfezionare il titolo, l'anno o l'ID provider.",
     "Type": "Tipo",

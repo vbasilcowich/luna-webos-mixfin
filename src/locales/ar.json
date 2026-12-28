@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "طول الجزء",
     "TranscodingSegmentLengthDesc": "طول أجزاء HLS التي يتم إنشاؤها بواسطة الخادم. يتم تطبيقه فقط عند تحويل ترميز الفيديو.",
     "TrueHDPassthrough": "حالة تمرير TrueHD الإجبارية",
+    "WebOSDirectTrial": "تجربة التشغيل المباشر",
+    "WebOSTrueHdUnverified": "يسمح الإعداد الافتراضي بتحويل TrueHD. يتيح فرض التفعيل تجربة المسار الأصلي مع Full-rate وقد ينقطع الصوت. يتعذر التحقق من خرج eARC.",
     "TrueHDPassthroughDescription": "⚠ لا يعمل على WebOS حتى مع مستقبل صوت خارجي. يعمل فقط على Tizen مع مستقبل صوت خارجي عبر eARC HDMI أحياناً.",
     "TryRefiningSearch": "جرب تحسين العنوان، السنة، أو معرف المزود.",
     "Type": "النوع",

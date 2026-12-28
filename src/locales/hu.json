@@ -1784,6 +1784,8 @@
     "TranscodingSegmentLength": "Szakasz hossza",
     "TranscodingSegmentLengthDesc": "A kiszolgáló által létrehozott HLS-szakaszok hossza. Csak átkódolt videónál érvényes.",
     "TrueHDPassthrough": "TrueHD áteresztés kényszerített állapota",
+    "WebOSDirectTrial": "Közvetlen lejátszás próbája",
+    "WebOSTrueHdUnverified": "Alapértelmezés szerint a TrueHD átalakítható. Kényszerített bekapcsolással az eredeti hangsáv Full-rate módban tesztelhető, de előfordulhat, hogy nem lesz hang. Az eARC kimenet nem ellenőrizhető.",
     "TrueHDPassthroughDescription": "⚠ WebOS-en külső hangerősítővel sem működik. Tizenen néha működik, ha a hang külső erősítőre megy eARC HDMI-n keresztül.",
     "TryRefiningSearch": "Próbáld pontosítani a címet, az évet vagy a szolgáltató azonosítóját.",
     "Type": "Típus",
