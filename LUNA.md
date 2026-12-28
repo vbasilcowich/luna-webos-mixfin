@@ -46,7 +46,7 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Luna-CX-2.13.1-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Luna-CX-2.13.2-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
@@ -63,7 +63,7 @@ node scripts/luna-smoke.mjs
 
 The [TrueHD investigation and LG test plan](documentations/mixfin/TRUEHD-WEBOS.es.md) covers the experimental audio changes. See [settings and profile recovery](documentations/mixfin/PERSISTENCIA.es.md) for update behavior on both branches. The published Alpha 1 predates these changes.
 
-For the [Alpha 2 prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.1-alpha.2), follow the [in-place update guide](documentations/mixfin/PRUEBAS-LG.es.md).
+For the [Alpha 3 prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.2-alpha.3), follow the [in-place update guide](documentations/mixfin/PRUEBAS-LG.es.md).
 
 See the [experimental webOS report](documentations/mixfin/REPRODUCCION-EXPERIMENTAL.es.md) for the playback fixes, chapter visibility comparison and package checks.
 

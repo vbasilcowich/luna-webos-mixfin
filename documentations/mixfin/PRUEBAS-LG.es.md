@@ -1,16 +1,16 @@
-# Mixfin Alpha 2 para LG webOS 5
+# Mixfin Alpha 3 para LG webOS 5
 
-[Descargar el IPK de prueba](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.1-alpha.2/Mixfin-2.13.1-Alpha-2-webOS5.ipk) · [Versión y sumas de comprobación](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.1-alpha.2) · [Código fuente](https://github.com/vbasilcowich/luna-webos-mixfin/tree/v2.13.1-alpha.2)
+[Descargar el IPK de prueba](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.2-alpha.3/Mixfin-2.13.2-Alpha-3-webOS5.ipk) · [Versión y sumas de comprobación](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.2-alpha.3) · [Código fuente](https://github.com/vbasilcowich/luna-webos-mixfin/tree/v2.13.2-alpha.3)
 
-Alpha 2 combina la interfaz de Moonfin con el reproductor de vídeo de Litefin. Se ha probado en la nube con una biblioteca simulada. La actualización física y la señal de audio en el receptor siguen pendientes de comprobar.
+Alpha 3 combina la interfaz de Moonfin con el reproductor de vídeo de Litefin. Se ha probado en la nube con una biblioteca simulada. La actualización física y la señal de audio en el receptor siguen pendientes de comprobar.
 
-## 1. Actualizar sobre Alpha 1
+## 1. Actualizar sobre Alpha 1 o Alpha 2
 
-Descarga `Mixfin-2.13.1-Alpha-2-webOS5.ipk` en el ordenador. En Windows puedes obtener la suma con `Get-FileHash .\Mixfin-2.13.1-Alpha-2-webOS5.ipk -Algorithm SHA256`. En Linux usa `sha256sum Mixfin-2.13.1-Alpha-2-webOS5.ipk` y en macOS, `shasum -a 256 Mixfin-2.13.1-Alpha-2-webOS5.ipk`. Compárala con el archivo SHA256SUMS de la versión y descarta la descarga si difiere.
+Descarga `Mixfin-2.13.2-Alpha-3-webOS5.ipk` en el ordenador. En Windows puedes obtener la suma con `Get-FileHash .\Mixfin-2.13.2-Alpha-3-webOS5.ipk -Algorithm SHA256`. En Linux usa `sha256sum Mixfin-2.13.2-Alpha-3-webOS5.ipk` y en macOS, `shasum -a 256 Mixfin-2.13.2-Alpha-3-webOS5.ipk`. Compárala con el archivo SHA256SUMS de la versión y descarta la descarga si difiere.
 
-**No desinstales Alpha 1 ni borres sus datos.** Cierra Mixfin y anota el tema, la posición del menú, el servidor y las preferencias de pistas. Instala el IPK encima con el mismo gestor y el mismo método que usaste antes. Confirma el identificador `io.github.vbasilcowich.luna` y la subida de versión de 2.13.0 a 2.13.1. Litefin usa otro identificador. Si el gestor exige desinstalar o borrar datos, cancela y guarda el mensaje.
+**No desinstales Mixfin ni borres sus datos.** Cierra Mixfin y anota el tema, la posición del menú, el servidor y las preferencias de pistas. Instala el IPK encima con el mismo gestor y el mismo método que usaste antes. Confirma el identificador `io.github.vbasilcowich.luna` y la subida de versión de 2.13.0 o 2.13.1 a 2.13.2. Litefin usa otro identificador. Si el gestor exige desinstalar o borrar datos, cancela y guarda el mensaje.
 
-Abre Mixfin y comprueba los perfiles y preferencias tras volver a iniciarlo. La app recupera la copia local si DB8 está vacío. El sistema debe conservar al menos una copia. Si Jellyfin revocó la sesión, tendrás que volver a identificarte. [Persistencia y límites](https://github.com/vbasilcowich/luna-webos-mixfin/blob/v2.13.1-alpha.2/documentations/mixfin/PERSISTENCIA.es.md).
+Abre Mixfin y comprueba los perfiles y preferencias tras volver a iniciarlo. La app recupera la copia local si DB8 está vacío. El sistema debe conservar al menos una copia. Si Jellyfin revocó la sesión, tendrás que volver a identificarte. [Persistencia y límites](https://github.com/vbasilcowich/luna-webos-mixfin/blob/v2.13.2-alpha.3/documentations/mixfin/PERSISTENCIA.es.md).
 
 ## 2. Instalar desde el ordenador
 
@@ -52,6 +52,21 @@ Si la interfaz se queda en negro, espera hasta 45 segundos. Si no responde, vuel
 | Direct Stream | El vídeo puede copiarse mientras se convierte el audio. Revisa las pistas de salida. |
 | Transcoding | Se convierte contenido. Registra el motivo y qué pistas cambian, incluido el posible quemado de subtítulos. |
 
+### Qué falta validar en la LG
+
+En el panel busca la ficha cuyo tiempo avanza durante la reproducción. El reproductor integrado de Alpha 3 se identifica como `Litefin 2.13.2`. La interfaz puede aparecer por separado como `Mixfin for webOS`. Confirma la versión instalada en el gestor.
+
+| Prioridad | Muestras | Qué comprobar |
+| --- | --- | --- |
+| Referencia | H.264/AVC 1080p con AAC estéreo, AC-3 5.1 y E-AC-3 (DD+) | Audio, sincronía, cambio de idioma, reanudación y método de entrega |
+| Audio por eARC | TrueHD 7.1 con Atmos y DD+ con Atmos | Compara el mismo pasaje, el índice de pista y la información de entrada de la barra |
+| Audio por eARC | DTS 5.1, DTS-HD MA y HRA, DTS:X | Distingue el núcleo DTS de la extensión HD. Prueba 48 y 96 kHz si dispones de muestras |
+| Vídeo 4K | HEVC Main y Main 10, SDR, HDR10 y HLG | Revisa fluidez, color, activación de HDR y saltos con audio conocido |
+| Dolby Vision | HEVC con perfiles 5, 7 y 8.1 en los contenedores disponibles | Anota Dolby Vision, HDR10 de base, conversión, color incorrecto o fallo. No presupongas que se procesa la capa de mejora |
+| Otras muestras | VP9, AV1, MPEG-2 y VC-1. FLAC, Opus, MP3 y PCM | Anota por separado Direct Play, remux, conversión o error |
+
+Esta lista propone pruebas. No implica soporte de todos los formatos. Para aislar la causa cambia una sola variable cada vez. Si el mismo contenido está disponible en MKV y MP4, compara ambos. Anota cualquier cambio del método al activar subtítulos.
+
 ## 5. Comparar DTS y DTS-HD
 
 Empieza con volumen bajo. Anota la conexión de la barra, el estado de eARC, la salida de sonido digital de la LG y si DTS Restore Plus está activo. Mantén esos ajustes fijos durante la comparación. Identifica las pistas en la información multimedia del servidor. Usa, si están disponibles, una pista DTS convencional, otra DTS-HD MA o HRA y una alternativa AAC o AC-3. Deja los subtítulos apagados.
@@ -65,13 +80,13 @@ En **Ajustes → Reproducción → Reproductor → Ajustes avanzados de códec �
 | C | La misma DTS-HD | Forzar activar | Si Jellyfin conserva el audio original, si se oye y qué indica la barra |
 | D | La misma DTS-HD | Forzar desactivar | Si el servidor ofrece una conversión compatible y recupera el sonido |
 
-Prueba cambiar de DTS-HD a AAC o AC-3 y volver desde los controles durante la reproducción. Anota cortes, desfase y si se mantiene la posición. Si hay silencio o ruido, detén la prueba y usa la pista compatible. Al terminar restablece **Predeterminado (capacidad del dispositivo)**.
+Prueba cambiar de DTS-HD a AAC o AC-3 y volver desde los controles durante la reproducción. Anota cortes, desfase y si se mantiene la posición. Si hay silencio o ruido, detén la prueba y usa la pista compatible. Al terminar recupera el ajuste que tenías antes de probar.
 
 **Separa tres observaciones** — pista seleccionada, audio entregado por Jellyfin y señal indicada por la barra. Una pista DTS-HD MA con Direct Play y una barra que indica «DTS» puede estar reproduciendo solo el núcleo DTS. El sonido audible, eARC o Direct Play por sí solos no confirman DTS-HD MA ni passthrough. Si el equipo no identifica el formato recibido con precisión, registra «sin confirmar».
 
 ### Dolby TrueHD
 
-Usa el reproductor webOS en automático, sin forzar Direct Play. Elige la pista TrueHD explícitamente. Comprueba en Jellyfin el índice de pista, si el vídeo se copia, el audio de salida y el motivo de conversión. Compara después una pista DD+ del mismo vídeo. Una indicación de Atmos o Direct Play por sí sola no acredita TrueHD por eARC. La opción manual de la app es experimental y podría causar silencio. Mantén el volumen bajo y detén la prueba si hay ruido. [Guía de diagnóstico](https://github.com/vbasilcowich/luna-webos-mixfin/blob/v2.13.1-alpha.2/documentations/mixfin/TRUEHD-WEBOS.es.md).
+Mantén fijos la TV, la barra y DTS Enabler. Anota primero la preferencia TrueHD de Mixfin. Si ya está activa, conserva ese ajuste en la primera pasada. Usa el reproductor nativo en modo automático, sin forzar Direct Play globalmente. Elige la pista TrueHD explícitamente. En Alpha 3, volver a elegir el MKV original después de una conversión debe permitir que se negocie otra vez cuando lo admita la configuración. Comprueba en Jellyfin el índice de pista, si el vídeo se copia, el audio de salida y el motivo de conversión. Compara después una pista DD+ del mismo vídeo. Una indicación de Atmos o Direct Play por sí sola no acredita TrueHD por eARC. La opción manual de la app es experimental y podría causar silencio. Mantén el volumen bajo y detén la prueba si hay ruido. [Guía de diagnóstico](https://github.com/vbasilcowich/luna-webos-mixfin/blob/v2.13.2-alpha.3/documentations/mixfin/TRUEHD-WEBOS.es.md).
 
 ## 6. Subtítulos
 
@@ -87,7 +102,7 @@ Usa el mismo vídeo y una pista de audio ya comprobada. Elige una escena con di�
 Usa la incidencia de [navegación](https://github.com/vbasilcowich/luna-webos-mixfin/issues/1), [reproducción y subtítulos](https://github.com/vbasilcowich/luna-webos-mixfin/issues/2) o [DTS](https://github.com/vbasilcowich/luna-webos-mixfin/issues/3). Copia este bloque una vez por caso. Oculta nombres, direcciones de red, credenciales, códigos de emparejamiento, enlaces de reproducción y tokens. Evita adjuntar registros completos.
 
 ```text
-Mixfin 2.13.1 Alpha 2
+Mixfin 2.13.2 Alpha 3
 LG, webOS, firmware y versión de Jellyfin =
 Interfaz principal o alternativa / mando o puntero =
 Pasos, resultado esperado y observado =

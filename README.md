@@ -8,9 +8,9 @@
 
 Mixfin is an experimental Jellyfin client for LG TVs. The webOS Normal package combines the [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV) interface with the [Litefin](https://github.com/MoazSalem/litefin) video player. This independent project targets the LG CX generation running webOS 5. Physical device testing is pending.
 
-**[Download Alpha 2 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.1-alpha.2/Mixfin-2.13.1-Alpha-2-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
+**[Download Alpha 3 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.2-alpha.3/Mixfin-2.13.2-Alpha-3-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
 
-Install experimental version 2.13.1 over Alpha 1 without removing it first. Both use `io.github.vbasilcowich.luna`. Settings recovery depends on webOS retaining app data. Litefin remains separate.
+Install experimental version 2.13.2 over Alpha 1 or Alpha 2 without uninstalling Mixfin. All three use `io.github.vbasilcowich.luna`. Settings recovery depends on webOS retaining app data. Litefin remains separate.
 
 ## Mixfin identity
 
@@ -40,7 +40,7 @@ npm ci
 npm run package:webos-normal
 ```
 
-The output is `Luna-CX-2.13.1-webOS-Normal.ipk`. The launcher shows **Mixfin**. Its ID is `io.github.vbasilcowich.luna`, shared with the earlier Luna CX Test build. Litefin uses a separate ID. Packaging never installs the app.
+The output is `Luna-CX-2.13.2-webOS-Normal.ipk`. The launcher shows **Mixfin**. Its ID is `io.github.vbasilcowich.luna`, shared with the earlier Luna CX Test build. Litefin uses a separate ID. Packaging never installs the app.
 
 ## Using the remote
 
