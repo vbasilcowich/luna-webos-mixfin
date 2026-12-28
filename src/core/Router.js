@@ -152,7 +152,8 @@ class Router {
     /**
      * Initialize the router - call once on app start
      */
-    init() {
+    init(embedded = null) {
+        this._embedded = embedded;
         window.addEventListener('hashchange', this._onHashChange);
 
         // Handle initial route
@@ -200,15 +201,15 @@ class Router {
      * @param {Object} [options.state] - Additional state to pass to the page
      */
     navigate(path, options = {}) {
-        if (storage.mixfin) {
+        if (this._embedded) {
             // The outer router owns history. A player exit must never open the
             // standalone client's profile selector or previous user's library.
-            if (path.startsWith('/player/') && storage.mixfin.request.path.startsWith('/player/')) {
-                storage.mixfin.request.path = path;
+            if (path.startsWith('/player/') && this._embedded.request.path.startsWith('/player/')) {
+                this._embedded.request.path = path;
                 this._onHashChange();
             } else {
                 storage.flush();
-                storage.mixfin.finish(path.startsWith('/offline') || path.startsWith('/login'));
+                this._embedded.finish(path.startsWith('/offline') || path.startsWith('/login'));
             }
             return;
         }
@@ -331,9 +332,9 @@ class Router {
      * @returns {boolean} True if back navigation was successfully triggered.
      */
     back() {
-        if (storage.mixfin) {
+        if (this._embedded) {
             storage.flush();
-            storage.mixfin.finish(false);
+            this._embedded.finish(false);
             return true;
         }
         // Multi-entry history stack: pop current entry and restore preceding route
@@ -399,7 +400,7 @@ class Router {
      * @returns {string} Current path without the hash
      */
     getCurrentPath() {
-        if (storage.mixfin) return storage.mixfin.request.path;
+        if (this._embedded) return this._embedded.request.path;
         return window.location.hash.slice(1) || '/';
     }
 

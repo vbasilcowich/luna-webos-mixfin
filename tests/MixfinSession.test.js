@@ -5,8 +5,12 @@ import { playbackRequest, sessionFor } from '../integration/moonfin/request.mjs'
 
 test('Mixfin passes ticks, source, queue, zero audio and explicit subtitles off', () => {
     const start = playbackRequest({
-        id: 'm1', startPositionTicks: 150000000, queue: ['m1', 'e2', 'e3'],
-        audioStreamIndex: 0, subtitleStreamIndex: -1, mediaSourceId: 'v-2'
+        id: 'm1',
+        startPositionTicks: 150000000,
+        queue: ['m1', 'e2', 'e3'],
+        audioStreamIndex: 0,
+        subtitleStreamIndex: -1,
+        mediaSourceId: 'v-2'
     });
     assert.equal(start.path, '/player/m1/true?fromBrowse=true&startPositionTicks=150000000');
     assert.deepEqual([start.source, start.audio, start.subtitle], ['v-2', 0, -1]);

@@ -1,4 +1,5 @@
 // MPL-2.0. Headless UI smoke test. All requests stay inside Playwright.
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -15,6 +16,8 @@ const library = {
     ImageTags: { Primary: 'p' },
     IsFolder: true
 };
+const fromDisk = process.argv.includes('--file');
+const shell = process.argv.includes('--shell');
 const direct = process.argv.includes('--aac');
 const noHero = process.argv.includes('--no-hero');
 const ticks = direct ? 100000000 : 64200000000;
@@ -99,7 +102,10 @@ const movies = [
         ]
     };
 });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+const browser = await chromium.launch({
+    args: [...(shell ? ['--enable-unsafe-swiftshader'] : []), ...(fromDisk ? ['--allow-file-access-from-files'] : [])],
+    executablePath: process.env.CHROMIUM || '/usr/bin/chromium'
+});
 const page = await browser.newPage({
     viewport: { width: 1920, height: 1080 },
     userAgent:
@@ -139,8 +145,33 @@ page.on('pageerror', (err) => {
 });
 await page.routeWebSocket('**/*', (ws) => ws.onMessage(() => {}));
 await page.addInitScript(
-    ({ userId, direct, noHero }) => {
+    ({ userId, direct, noHero, shell }) => {
         const url = 'http://jellyfin.test';
+        if (shell) {
+            if (window !== window.top) return;
+            const save = (k, v) => localStorage.setItem('mixfin_' + k, JSON.stringify(v));
+            save('jellyfin_servers', {
+                local: {
+                    name: 'Mock',
+                    url,
+                    serverType: 'jellyfin',
+                    users: { [userId]: { username: 'Luna', accessToken: 'mock', connected: true } }
+                }
+            });
+            save('jellyfin_active_server', 'local');
+            save('jellyfin_active_user', userId);
+            const profile = JSON.parse(new URL(location.href).searchParams.get('profile') || '{}');
+            save('settings', {
+                ...profile,
+                uiLanguage: 'es',
+                autoLoginBehavior: 'lastUser',
+                updateNotificationsEnabled: false,
+                screensaverEnabled: false
+            });
+            save('setupWizard', { ['local_' + userId]: 1 });
+            if (!direct) localStorage.setItem('player:enableDts', 'enable');
+            return;
+        }
         if (noHero) localStorage.setItem('pref:heroCarousel', 'false');
         if (!direct) localStorage.setItem('player:enableDts', 'enable');
         localStorage.setItem('app_language', 'es');
@@ -151,11 +182,40 @@ await page.addInitScript(
             JSON.stringify({ [url]: [{ userId, accessToken: 'mock', userName: 'Luna' }] })
         );
     },
-    { userId, direct, noHero }
+    { userId, direct, noHero, shell }
 );
+// The canvas renderer decodes bitmaps. Use raster fixtures in that mode.
+const art = shell
+    ? await page.evaluate(() =>
+          Array.from({ length: 16 }, (_, i) => {
+              const canvas = document.createElement('canvas');
+              canvas.width = 1200;
+              canvas.height = 760;
+              const c = canvas.getContext('2d');
+              const g = c.createLinearGradient(0, 0, 300, 660);
+              g.addColorStop(0, '#081528');
+              g.addColorStop(1, 'hsl(' + (195 + i * 41) + ',66%,60%)');
+              c.fillStyle = g;
+              c.fillRect(0, 0, 1200, 760);
+              c.fillStyle = '#ffedce';
+              c.beginPath();
+              c.arc(770 + i * 10, 300, 152, 0, 2 * Math.PI);
+              c.fill();
+              c.fillStyle = '#183352';
+              c.beginPath();
+              c.moveTo(0, 760);
+              for (let x = 0; x < 1300; x += 95) c.lineTo(x, 430 + Math.sin(x / 79 + i) * 112);
+              c.lineTo(1200, 760);
+              c.fill();
+              return canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+          })
+      )
+    : [];
 await page.route('**/*', async (route) => {
     const url = new URL(route.request().url()),
         p = url.pathname;
+    if (fromDisk && url.protocol === 'file:' && url.href.startsWith(pathToFileURL(root + sep).href))
+        return route.continue();
     if (url.host === 'luna.test') {
         const path = resolve(root, '.' + p);
         return path.startsWith(root + sep) && existsSync(path) ? route.fulfill({ path }) : route.abort();
@@ -172,6 +232,8 @@ await page.route('**/*', async (route) => {
         const lib = libraries.find((item) => p.includes(item.Id));
         const i = lib ? libraries.indexOf(lib) * 3 : movies.indexOf(movie) + 1;
         const hue = [214, 182, 250, 13, 195, 330, 229, 22, 157, 92, 253, 125, 344][i];
+        if (shell)
+            return route.fulfill({ headers, contentType: 'image/jpeg', body: Buffer.from(art[i] || art[0], 'base64') });
         const label = p.includes('Primary') ? (movie || lib || library).Name : '';
         return route.fulfill({
             headers,
@@ -202,7 +264,7 @@ await page.route('**/*', async (route) => {
     if (/System\/Info/i.test(p))
         json = { Id: 'local', Version: '10.11.0', ServerName: 'Mock', ProductName: 'Jellyfin Server' };
     else if (/\/Users\/(Me|[a-f0-9]{32})$/i.test(p)) json = { Id: userId, Name: 'Luna', Policy: {}, Configuration: {} };
-    else if (/\/Views$/i.test(p)) json = { Items: libraries, TotalRecordCount: libraries.length };
+    else if (/\/(User)?Views$/i.test(p)) json = { Items: libraries, TotalRecordCount: libraries.length };
     else if (/\/Items\/Latest$/i.test(p)) json = movies;
     else if (/\/Items$/i.test(p)) json = { Items: movies, TotalRecordCount: movies.length };
     else if (p.endsWith(library.Id)) json = library;
@@ -213,7 +275,12 @@ await page.route('**/*', async (route) => {
     else if (p.includes('DisplayPreferences')) json = { CustomPrefs: {} };
     return route.fulfill({ headers, json });
 });
-page.setDefaultTimeout(6000);
+if (process.env.TRACE) page.on('requestfailed', (r) => console.log('failed', new URL(r.url()).pathname.slice(0, 95)));
+if (process.env.TRACE)
+    page.on('console', (msg) => {
+        if (['error', 'warning'].includes(msg.type())) console.log(msg.text().slice(0, 170));
+    });
+page.setDefaultTimeout(shell ? 25000 : 6000);
 const visible = (selector) => page.locator(selector).first().waitFor({ state: 'visible' });
 async function press(key) {
     if (key === 'Back')
@@ -235,7 +302,7 @@ async function press(key) {
 }
 async function capture(name) {
     if (!process.env.CAPTURES) return;
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(shell ? 2300 : 700);
     await page.screenshot({ path: resolve(process.env.CAPTURES, name + '.png') });
 }
 async function reach(selector, direction) {
@@ -246,89 +313,100 @@ async function reach(selector, direction) {
     throw new Error('D-pad could not reach ' + selector);
 }
 try {
-    await page.goto('http://luna.test/index.html');
-    await visible('.home-page .media-card.focused');
-    if (!noHero) await visible('.hero-item.active');
-    await page.waitForTimeout(1400);
-    assert.equal(await page.locator('html').getAttribute('data-platform'), 'webos');
-    if (noHero) {
-        await press('ArrowUp');
-        await visible('.luna-nav .focused');
-        await capture('SinCarrusel');
-        await press('ArrowDown');
-        await visible('.home-page .media-card.focused');
-        assert.deepEqual(errors, []);
-        console.log('OK: nav works without carousel');
-    } else if (direct) {
-        await press('ArrowUp');
-        await press('Enter');
-        await visible('.play-btn.focused');
-        await press('Enter');
-        await page.waitForFunction(() =>
-            Array.from(document.querySelectorAll('video')).some((v) => !v.paused && v.currentTime > 1)
-        );
-        assert.equal(requests[0]?.path, '/Videos/' + movies[0].Id + '/stream.mp4');
-        assert.equal(requests[0]?.static?.toLowerCase(), 'true');
-        assert.deepEqual(errors, []);
-        console.log('OK: static H.264/AAC playback advanced in Chromium');
+    if (shell) {
+        const exercise = process.argv.includes('--gallery')
+            ? (await import('./mixfin-gallery.mjs')).gallery
+            : (await import('./mixfin-check.mjs')).exercise;
+        const entry = fromDisk
+            ? pathToFileURL(resolve(root, 'interface/index.html')).href
+            : 'http://luna.test/interface/index.html';
+        await exercise({ page, entry, movies, direct, press, capture, requests, selections, errors, library });
     } else {
-        await press('ArrowUp');
-        await visible('.hero-focused');
-        await press('ArrowUp');
-        await visible('.luna-nav .focused');
-        await press('ArrowLeft');
-        await press('ArrowRight');
-        await visible('[data-luna="libraries"].focused');
-        await capture('Inicio');
-        await press('Back');
-        await visible('.hero-focused');
-        await press('ArrowUp');
-        await press('Enter');
-        await visible('.media-card.focused[data-item-id="' + library.Id + '"]');
-        await press('Enter');
-        await visible('.grid-card.focused');
-        await press('ArrowRight');
-        const selected = movies[1];
-        await visible('.grid-card.focused[data-item-id="' + selected.Id + '"]');
-        await page.waitForFunction(
-            (name) => document.querySelector('.luna-selection')?.textContent.includes(name),
-            selected.Name
-        );
-        await visible('.luna-art');
-        await capture('Biblioteca');
-        await press('Enter');
-        await visible('.layout-backdrop-left .play-btn.focused');
-        await capture('Ficha');
-        await press('Back');
-        await visible('.grid-card.focused[data-item-id="' + selected.Id + '"]');
-        await press('Enter');
-        await visible('.play-btn.focused');
-        await reach('.audio-btn', 'ArrowRight');
-        await press('Enter');
-        await visible('.modal-option-btn.focused');
-        await reach('.modal-option-btn[data-index="2"]', 'ArrowDown');
-        await press('Enter');
-        await visible('.audio-btn.focused');
-        await press('ArrowRight');
-        await visible('.subtitle-btn.focused');
-        await press('Enter');
-        await visible('.modal-option-btn.focused');
-        await reach('.modal-option-btn[data-index="3"]', 'ArrowDown');
-        await press('Enter');
-        await visible('.subtitle-btn.focused');
-        await reach('.play-btn', 'ArrowLeft');
-        await press('Enter');
-        // The DTS fixture covers the negotiation only. No DTS media is supplied.
-        await page.waitForFunction(() => location.hash.startsWith('#/player/'));
-        await page.waitForTimeout(500);
-        console.log('PlaybackInfo', selections, 'Media', requests);
-        assert.ok(selections.some(([audio, subs]) => audio === 2 && subs === 3));
-        assert.equal(requests[0]?.path, '/Videos/' + selected.Id + '/stream.mkv');
-        assert.equal(requests[0]?.static?.toLowerCase(), 'true');
-        assert.deepEqual(errors, []);
-        console.log('OK: webOS navigation, focus restore, track selection, direct request');
+        await page.goto('http://luna.test/index.html');
+        await visible('.home-page .media-card.focused');
+        if (!noHero) await visible('.hero-item.active');
+        await page.waitForTimeout(1400);
+        assert.equal(await page.locator('html').getAttribute('data-platform'), 'webos');
+        if (noHero) {
+            await press('ArrowUp');
+            await visible('.luna-nav .focused');
+            await capture('SinCarrusel');
+            await press('ArrowDown');
+            await visible('.home-page .media-card.focused');
+            assert.deepEqual(errors, []);
+            console.log('OK: nav works without carousel');
+        } else if (direct) {
+            await press('ArrowUp');
+            await press('Enter');
+            await visible('.play-btn.focused');
+            await press('Enter');
+            await page.waitForFunction(() =>
+                Array.from(document.querySelectorAll('video')).some((v) => !v.paused && v.currentTime > 1)
+            );
+            assert.equal(requests[0]?.path, '/Videos/' + movies[0].Id + '/stream.mp4');
+            assert.equal(requests[0]?.static?.toLowerCase(), 'true');
+            assert.deepEqual(errors, []);
+            console.log('OK: static H.264/AAC playback advanced in Chromium');
+        } else {
+            await press('ArrowUp');
+            await visible('.hero-focused');
+            await press('ArrowUp');
+            await visible('.luna-nav .focused');
+            await press('ArrowLeft');
+            await press('ArrowRight');
+            await visible('[data-luna="libraries"].focused');
+            await capture('Inicio');
+            await press('Back');
+            await visible('.hero-focused');
+            await press('ArrowUp');
+            await press('Enter');
+            await visible('.media-card.focused[data-item-id="' + library.Id + '"]');
+            await press('Enter');
+            await visible('.grid-card.focused');
+            await press('ArrowRight');
+            const selected = movies[1];
+            await visible('.grid-card.focused[data-item-id="' + selected.Id + '"]');
+            await page.waitForFunction(
+                (name) => document.querySelector('.luna-selection')?.textContent.includes(name),
+                selected.Name
+            );
+            await visible('.luna-art');
+            await capture('Biblioteca');
+            await press('Enter');
+            await visible('.layout-backdrop-left .play-btn.focused');
+            await capture('Ficha');
+            await press('Back');
+            await visible('.grid-card.focused[data-item-id="' + selected.Id + '"]');
+            await press('Enter');
+            await visible('.play-btn.focused');
+            await reach('.audio-btn', 'ArrowRight');
+            await press('Enter');
+            await visible('.modal-option-btn.focused');
+            await reach('.modal-option-btn[data-index="2"]', 'ArrowDown');
+            await press('Enter');
+            await visible('.audio-btn.focused');
+            await press('ArrowRight');
+            await visible('.subtitle-btn.focused');
+            await press('Enter');
+            await visible('.modal-option-btn.focused');
+            await reach('.modal-option-btn[data-index="3"]', 'ArrowDown');
+            await press('Enter');
+            await visible('.subtitle-btn.focused');
+            await reach('.play-btn', 'ArrowLeft');
+            await press('Enter');
+            // The DTS fixture covers the negotiation only. No DTS media is supplied.
+            await page.waitForFunction(() => location.hash.startsWith('#/player/'));
+            await page.waitForTimeout(500);
+            console.log('PlaybackInfo', selections, 'Media', requests);
+            assert.ok(selections.some(([audio, subs]) => audio === 2 && subs === 3));
+            assert.equal(requests[0]?.path, '/Videos/' + selected.Id + '/stream.mkv');
+            assert.equal(requests[0]?.static?.toLowerCase(), 'true');
+            assert.deepEqual(errors, []);
+            console.log('OK: webOS navigation, focus restore, track selection, direct request');
+        }
     }
 } catch (error) {
+    console.log('Route', new URL(page.url()).hash, selections, requests);
     await capture('Error');
     throw error;
 } finally {

@@ -1636,7 +1636,7 @@ class App {
             if (request.queue?.length) playQueue.launchQueue = request.queue;
             storage.mixfin.ready();
         }
-        router.init();
+        router.init(storage.mixfin);
 
         // 3. Initial Sidebar visibility check
         this._updateSidebarVisibility(router.getCurrentPath());
