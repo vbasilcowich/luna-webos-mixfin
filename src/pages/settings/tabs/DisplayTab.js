@@ -250,10 +250,7 @@ export class DisplayTab {
                             { value: 'smallcaps', label: i18n.t('SmallCaps') },
                             { value: 'silkscreen', label: i18n.t('FontSilkscreen') || 'Silkscreen' },
                             { value: 'space-grotesk', label: i18n.t('FontSpaceGrotesk') || 'Space Grotesk' },
-                            { value: 'retrotech', label: i18n.t('FontRetrotech') || 'RETROTECH' },
-                            { value: 'kitty', label: i18n.t('FontKitty') || 'Kitty' },
                             { value: 'inter', label: i18n.t('FontInter') || 'Inter' },
-                            { value: 'proxima', label: i18n.t('FontProxima') || 'Proxima Nova' },
                             { value: 'baloo', label: i18n.t('FontBaloo') || 'Baloo Bhaijaan 2' },
                             { value: 'poiret-one', label: i18n.t('FontPoiretOne') || 'Poiret One' },
                             {

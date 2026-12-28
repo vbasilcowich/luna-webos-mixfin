@@ -28,39 +28,14 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 
 // ============================================================================
-// Comment & Legal-Notice Stripping
-// ============================================================================
-// Every build tier ships with ALL comments removed - source annotations in
-// first-party modules, legal banner comments importing with "!" in
-// third-party code, and the per-chunk *.js.LICENSE.txt sidecar files Terser
-// normally emits. This is a deliberate licensing tradeoff: the upstream
-// projects remain MIT/BSD/Apache licensed and their full license texts are
-// available at their source repositories (see package.json dependencies);
-// they are just no longer duplicated into every distribution package.
-// Tradeoff chosen for storage-constrained Smart TV flash memory.
-//
-// Note: copied plain-script vendor/worker files (webOSTV.js, libpgs.worker.js,
-// subtitles-octopus-worker.js, ...) need no special handling - in webpack 5
-// TerserPlugin's processAssets pass also walks CopyPlugin-emitted assets.
+// Minified webOS output is accompanied by standalone dependency and font
+// notices copied by the IPK task. Keep legal banners in JavaScript as well.
 //
 // Minimizer configuration shared by the tier configs. Fresh plugin instances
 // per call - webpack does not support sharing plugin instances between
 // concurrently-applied configurations.
 // ============================================================================
 
-/**
- * Builds the [JavaScript, CSS] minimizer pair used by every tier config.
- * - TerserPlugin replaces webpack's implicit default ('...' entry) so the
- *   options are explicit: no comment survives and no *.js.LICENSE.txt
- *   sidecars are emitted. Compression parameters mirror webpack's built-in
- *   TerserPlugin defaults exactly so output stays byte-comparable with the
- *   previous configuration; only the comment-facing options differ.
- * - CssMinimizerPlugin runs the cssnano 'default' preset with ALL comments
- *   discarded, matching the css-minify-loader pipeline legacy/ultra-legacy
- *   already use for inlined CSS.
- *
- * @returns {Array} minimizer plugin list (fresh instances)
- */
 /**
  * Safe cssnano preset configuration for extracted and inlined stylesheets.
  * Discards comments and compresses whitespace while disabling destructive
@@ -91,7 +66,7 @@ function getMinimizers() {
             terserOptions: {
                 compress: { passes: 2 },
                 mangle: { safari10: false },
-                format: { comments: false, safari10: false }
+                format: { comments: /^!|@preserve|@license|@cc_on|@copyright/i, safari10: false }
             }
         }),
         new CssMinimizerPlugin({

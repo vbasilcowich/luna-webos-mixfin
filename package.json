@@ -1,7 +1,8 @@
 {
-    "name": "litefin-tizen",
+    "name": "luna-webos-mixfin",
     "version": "2.13.0",
-    "description": "Native Jellyfin client for Samsung Tizen TVs",
+    "private": true,
+    "description": "Experimental Jellyfin client for LG webOS, based on Litefin",
     "main": "src/index.js",
     "type": "module",
     "scripts": {
@@ -89,7 +90,7 @@
         "tv"
     ],
     "author": "",
-    "license": "GPL-2.0",
+    "license": "MPL-2.0",
     "devDependencies": {
         "@babel/core": "^7.23.0",
         "@babel/preset-env": "^7.23.0",

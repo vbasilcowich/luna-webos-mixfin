@@ -1,15 +1,35 @@
-Luna CX Test • unofficial client for Jellyfin on webOS
-This is a modified version of Litefin. Source Code Form is subject to the
-Mozilla Public License, v. 2.0 (see LICENSE, https://mozilla.org/MPL/2.0/).
-Litefin and contributors, https://github.com/MoazSalem/litefin
-Base 4393e0c7af01b5dc1467c954eb3832bda5963684
+Mixfin for LG webOS (launcher name Luna CX Test)
+https://github.com/vbasilcowich/luna-webos-mixfin
 
-Navigation, home, library and details design adapted from Moonfin Smart TV
-(Moonfin contributors, MPL 2.0, see licenses/Moonfin-MPL-2.0.txt).
-https://github.com/Moonfin-Client/Smart-TV
-Reference a678aa24e5939cba70d5d9571fe0dee322d38838
-Moonfin notes that some parts incorporate Apache 2.0 content and images
-are licensed as in https://github.com/jellyfin/jellyfin-ux.
-No Moonfin images, fonts, third-party libraries or player are bundled here.
-Original notices and third-party licenses remain applicable.
-The matching source accompanies the test package in the Luna Git bundle.
+Mixfin changes are made available under the Mozilla Public License, v. 2.0.
+The license is in LICENSE and at https://mozilla.org/MPL/2.0/. Obtain the
+corresponding source from this repository at the revision used to build
+the package. The package also includes SOURCE.txt with that revision when
+built from a Git checkout. If distributing a modified build, provide its
+actual corresponding source and preserve all applicable notices.
+
+Litefin by Moaz Salem and contributors
+https://github.com/MoazSalem/litefin/tree/4393e0c7af01b5dc1467c954eb3832bda5963684
+The application, player, remote handling, service and build system derive
+from Litefin. Changes include webOS package identity, interface, navigation,
+font choices, notices, documentation and tests. The original LICENSE and
+README state MPL 2.0. Litefin's npm manifest declared GPL-2.0 before the
+MPL license was added in commit 665dacc9. Mixfin's root npm metadata follows
+the project's explicit LICENSE and README. The separate inherited Tauri
+manifest retains its own declaration. Existing individual notices and
+third-party licenses continue to apply. See licenses/README.md for scope.
+
+Moonfin Smart TV by the Moonfin contributors
+https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838
+The floating navigation, featured panel, library backgrounds and details
+composition are design adaptations implemented in Litefin. The Moonfin
+MPL 2.0 text is in licenses/Moonfin-MPL-2.0.txt. Moonfin also identifies
+Apache 2.0 material and images under the terms of jellyfin/jellyfin-ux.
+Mixfin does not import Moonfin code, artwork, fonts or its player.
+
+The webOS package includes licenses/Fonts.txt for font credits and terms,
+licenses/Dependencies.txt for JavaScript notices, and licenses/Octopus.txt
+for the native dependencies of the subtitle worker. These components have
+their own terms. See licenses/README.md for corresponding source links.
+Product and project names are used for identification. This is an independent
+community project with no endorsement by the upstream projects or LG.

@@ -351,13 +351,28 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
         'assets/luna-130.png',
         'LICENSE',
         'NOTICE.txt',
-        'licenses/Moonfin-MPL-2.0.txt'
+        'licenses/Moonfin-MPL-2.0.txt',
+        'licenses/README.md',
+        'licenses/Fonts.txt',
+        'licenses/Dependencies.txt',
+        'licenses/Octopus.txt'
     ];
     for (const asset of webosAssets) {
         const dest = path.join(stagingDir, asset);
         mkdirSync(path.dirname(dest), { recursive: true });
         copyFileSync(asset, dest);
     }
+
+    // A source archive may lack Git metadata. Never include a local path or remote credentials.
+    const sourceUrl = 'https://github.com/vbasilcowich/luna-webos-mixfin';
+    let source = sourceUrl + '\nSource archive. Supply the matching sources with this build.';
+    if (existsSync('.git')) {
+        const { stdout } = await execAsync('git rev-parse --verify HEAD');
+        const status = await execAsync('git status --porcelain --untracked-files=no');
+        source = sourceUrl + '/tree/' + stdout.trim();
+        if (status.stdout.trim()) source += '\nModified checkout. Supply the matching sources with this build.';
+    }
+    writeFileSync(path.join(stagingDir, 'SOURCE.txt'), source + '\n');
 
     console.info(`Running ares-package on ${stagingDir}...`);
     try {
