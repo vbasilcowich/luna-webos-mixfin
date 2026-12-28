@@ -2,7 +2,7 @@
 
 Consulta la [pantalla de carga y las mediciones de la versión 2.13.7](CARGA.es.md).
 
-El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Falta medir la [2.13.6](#segunda-ronda-con-jellyfin-sin-complemento) en ese equipo.
+El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Falta medir la [2.13.8](#almacenamiento-lento-en-2138) en ese equipo.
 
 ## Primera ronda con la 2.13.5
 
@@ -100,6 +100,48 @@ Se simuló Jellyfin sin el complemento y se usó Canvas 2D. La primera condició
 En estas seis aperturas de 2.13.6, el primer movimiento llegó antes de diez segundos. La mejora se concentró en el tiempo hasta Inicio. En la condición más lenta, el tramo posterior fue más largo en 2.13.6 (mediana de 4,081 s frente a 3,382 s). Con tres muestras por condición no se puede atribuir esa diferencia a un cambio concreto. La prueba excluye el tiempo que webOS tarda en iniciar la aplicación desde el icono.
 
 En la prueba anterior de 10,306 s sin identificador guardado, el foco de Inicio apareció a los 5,984 s. El primer movimiento visible tardó otros 4,322 s. En los otros dos intentos esa segunda parte duró 4,129 y 4,293 s. La mayor variación se produjo antes de aparecer Inicio. La prueba no identifica el origen de la espera de más de 30 s en la LG.
+
+## Almacenamiento lento en 2.13.8
+
+Al simular una operación de DB8 de 1.150 ms con un perfil antiguo, el primer movimiento en 2.13.7 tardó 10,35 s en la exploración inicial. El registro de peticiones mostró dos esperas que se podían evitar.
+
+- La lectura de los temas locales coincidía con el guardado que programa la migración de ajustes antiguos. La restauración de la sesión volvía a consultar los ajustes y podía quedar en cola detrás de esa escritura. La [corrección](https://github.com/vbasilcowich/luna-webos-mixfin/tree/0ccfec1a2962b80769b8ad094d693444a8b342a9) espera a tener los temas locales antes de iniciar la migración, sin cambiar los valores guardados.
+- Si no había una portada reciente disponible, Inicio volvía a leer la misma caché para saber qué filas habían estado vacías. La segunda lectura repetía también tres limpiezas de versiones antiguas. Ahora se reutiliza el resultado dentro de la misma carga. Una nueva carga vuelve a comprobar el servidor y el usuario.
+
+### Comparación de la lectura de datos
+
+Se alternaron los IPK de 2.13.7 y la [compilación de 2.13.8 anterior al cambio de recuperación gráfica](https://github.com/vbasilcowich/luna-webos-mixfin/tree/0e8030eded665a30014fe2004a708955242030ec). Cada apertura usa un proceso nuevo de Chromium, Canvas 2D y un perfil sintético con servidor, sesión e identificador guardados. Se simuló Jellyfin sin el complemento opcional, con 60 ms por petición. Los [comandos de medición](../../LUNA.md#slow-storage-and-settings-migration) permiten repetir las condiciones. La espera en serie es una simulación de saturación, sin presuponer que la LG procese las peticiones de ese modo.
+
+Los tiempos en segundos van desde la apertura del documento hasta el primer movimiento visible con ↓. La prueba también comprueba la vuelta con ↑. En estas 30 aperturas, sin filas guardadas, la consulta de la caché pasó de dos lecturas a una. En los perfiles migrados a 150 ms, la diferencia entre medianas es menor que la variación entre intentos.
+
+| Tiempo por operación de DB8 | 2.13.7 | 2.13.8 antes del ajuste gráfico | Mediana 2.13.7 | Mediana 2.13.8 |
+| --- | --- | --- | ---: | ---: |
+| 1.150 ms con ajustes pendientes de migrar | 10,830 / 10,475 / 10,673 | 7,945 / 7,819 / 7,707 | 10,673 | 7,819 |
+| 1.150 ms con ajustes migrados | 7,908 / 8,058 / 7,894 | 7,653 / 7,792 / 7,869 | 7,908 | 7,792 |
+| 250 ms en serie con ajustes migrados | 6,994 / 6,502 / 6,674 | 6,205 / 6,170 / 6,256 | 6,674 | 6,205 |
+| 150 ms con ajustes migrados | 1,930 / 1,841 / 2,501 | 1,717 / 2,267 / 1,922 | 1,930 | 1,922 |
+| 150 ms con ajustes pendientes de migrar | 2,108 / 2,306 / 1,690 | 1,799 / 2,160 / 1,953 | 2,108 | 1,953 |
+
+La prueba con una caché reciente de la misma cuenta evitó volver a pedir los títulos en curso. Al caducar la caché, cambiar el usuario o cambiar el servidor, se volvió a consultar Jellyfin. No se modificaron los plazos del PIN, las validaciones del perfil ni el reproductor.
+
+### IPK experimental entregado
+
+El [IPK de prueba](https://github.com/vbasilcowich/luna-webos-mixfin/tree/b0783fb018e54d60bcac5ebcf295ad9e14a77996) incluye también la [recuperación por pérdida de WebGL](ARRANQUE.es.md#pantalla-negra-al-abrir-la-2134). En los 1.609 archivos extraídos de la aplicación y el servicio solo cambiaron el HTML de arranque y la referencia al código fuente respecto al paquete de la tabla. El identificador sigue siendo `io.github.vbasilcowich.luna`. El paquete ocupa 16.341.478 bytes y su SHA-256 es `3a1947f45d2b86b1c184f2e0dd25354558d226280c7b54f94fc04651a6f797ff`.
+
+Se repitieron seis aperturas con ese IPK. El cronómetro de la nube no incluye el tiempo que webOS tarda en abrir el documento desde el icono. La prueba vuelve a pulsar ↓ si la primera pulsación llega antes de que haya una fila disponible.
+
+| Condición | Tiempo hasta el primer movimiento |
+| --- | ---: |
+| DB8 a 150 ms, servidor a 60 ms, ajustes migrados | 1,810 / 1,929 / 2,318 s |
+| DB8 a 1.150 ms, servidor a 60 ms, ajustes antiguos | 7,873 s |
+| DB8 a 1.150 ms, servidor a 60 ms, ajustes migrados | 7,717 s |
+| CPU ralentizada 4×, DB8 a 250 ms, servidor a 1.000 ms, ajustes antiguos | 7,628 s |
+
+Pasaron 1.649 pruebas de cliente y 261 comprobaciones de interfaz. Se comprobó el reintento con OK, la recuperación de sesión y preferencias desde la 2.13.4 y la 2.13.7 y el bloqueo de acceso con PIN mientras la respuesta estaba pendiente. La prueba de selección de pistas y las solicitudes de reproducción directa se hicieron con datos simulados. No se midió la salida de audio del equipo.
+
+**Primera pulsación con filas vacías.** En dos de cuatro ensayos con Canvas 2D y una única pulsación inmediata no se movió el foco. La portada ya se veía. Al retener las cuatro respuestas de novedades con las filas de progreso vacías, la primera pulsación se ignoró y la siguiente funcionó al llegar los títulos. En un ensayo que condicionaba las respuestas a una pulsación se agotó el plazo de las consultas. Aquel escenario bloqueaba parte de la propia carga y se sustituyó por una demora independiente.
+
+El ensayo de una sola pulsación ahora entrega una fila de «Seguir viendo» al liberar su respuesta. Pasó tres veces con Canvas 2D y una con WebGL. La medición de tiempo mantiene las filas de progreso vacías. Con 1,2 s extra para las novedades y almacenamiento local, Inicio apareció a los 1,147 s y el movimiento a los 2,643 s. Con DB8 a 150 ms fueron 3,016 y 3,098 s. La aplicación conserva el comportamiento de navegación original. Puede ser necesario volver a pulsar ↓ si aún no hay filas.
 
 ## Prueba pendiente en la LG
 

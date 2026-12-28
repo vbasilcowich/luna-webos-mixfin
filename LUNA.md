@@ -54,12 +54,12 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Mixfin-2.13.7-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Mixfin-2.13.8-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
 node scripts/luna-smoke.mjs --shell --boot --slow
-for flag in --splash --canvas --startup-errors --about --discovery --chapters --tracks --aac --setup --identity --tour --gallery; do
+for flag in --splash --canvas --startup-context --startup-errors --about --discovery --chapters --tracks --aac --setup --identity --tour --gallery; do
     mkdir -p "$tools_dir/$flag"
     CAPTURES="$tools_dir/$flag" node scripts/luna-smoke.mjs --shell "$flag" || exit 1
 done
@@ -108,6 +108,38 @@ done
 ```
 
 All times are in milliseconds. `home` records the first visible focusable element on Home with the libraries loaded. `afterHome` measures the additional wait for a visible move with Down, including the two animation frames. Use `ready` for the total. `MIXFIN_LIMIT_MS=10000` checks the total in either mode.
+
+### WebGL loss during startup
+
+Run `node scripts/luna-smoke.mjs --shell --startup-context` on the extracted package with WebGL enabled. The [context check](scripts/mixfin-context-check.mjs) holds the synthetic user response, dispatches a relaunch and counts main frame navigations. It then uses `WEBGL_lose_context` on the app canvas. The failure must stay visible after Home data arrives. Only OK should reload the page. See the [black screen investigation](documentations/mixfin/ARRANQUE.es.md#pantalla-negra-al-abrir-la-2134).
+
+The single-key `--splash` check releases a nonempty Resume row. Use `--launch-time` with `--slow-latest` to leave Resume empty and add 1,200 ms to each request for the latest titles. The timer includes unsuccessful Down presses. The output shows their total including the successful press in `attempts`.
+
+```bash
+for db in local 150; do
+    MIXFIN_DB="$db" MIXFIN_SERVER_MS=60 MIXFIN_LIMIT_MS=10000 \
+        node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin --saved-device --migrated-settings --slow-latest
+done
+```
+
+### Slow storage and settings migration
+
+The [2.13.8 comparison](documentations/mixfin/TIEMPO-ARRANQUE.es.md#almacenamiento-lento-en-2138) uses the same server and user as above. The default mock settings omit `blurScale`, which triggers migration and a delayed write. Pass `--migrated-settings` to seed the current scale. With `--serial-db` the fake DB8 bridge finishes one request before serving the next one. This models contention without assuming a specific TV schedules its requests this way.
+
+```bash
+export MIXFIN_SERVER_MS=60 MIXFIN_CPU=1 MIXFIN_INDEX_READS=1
+export MIXFIN_BROWSE_READS=1 MIXFIN_LIMIT_MS=10000
+for run in 1 2 3; do
+    for delay in 150 1150; do
+        MIXFIN_DB="$delay" node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin --saved-device
+        MIXFIN_DB="$delay" node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin --saved-device --migrated-settings
+    done
+    MIXFIN_DB=250 node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin --saved-device --migrated-settings --serial-db
+done
+unset MIXFIN_SERVER_MS MIXFIN_CPU MIXFIN_INDEX_READS MIXFIN_BROWSE_READS MIXFIN_LIMIT_MS
+```
+
+For baseline timings on 2.13.7, omit the two limits `MIXFIN_BROWSE_READS` and `MIXFIN_LIMIT_MS`. The `browseReads` count covers queries for the Home rows before navigation succeeds with the synthetic profile. It excludes media bar reads. A later reload or a change of account has its own cache check.
 
 ## Validation scope
 

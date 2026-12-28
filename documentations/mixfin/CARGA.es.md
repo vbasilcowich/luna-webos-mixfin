@@ -4,6 +4,8 @@
 
 La versión [experimental 2.13.7](https://github.com/vbasilcowich/luna-webos-mixfin/tree/adbc456d5482fac46f2730eae4e10459c7f04b6e) usa el mismo identificador `io.github.vbasilcowich.luna`. Para probarla desde la 2.13.4 o la 2.13.6, actualiza sobre la instalación existente y conserva los datos.
 
+La [investigación de la pantalla negra](ARRANQUE.es.md#pantalla-negra-al-abrir-la-2134) explica la recuperación añadida en la 2.13.8.
+
 ## Qué aparece al abrir la aplicación
 
 1. **Antes de ejecutar JavaScript**, webOS puede mostrar la imagen fija indicada en `splashBackground`. El IPK incluye un PNG RGB de 1920 × 1080 que cumple la [especificación de LG](https://webostv.developer.lge.com/develop/references/appinfo-json#splashbackground). El sistema decide cuándo se muestra y cuánto dura. Falta comprobar el comportamiento de webOS 5 en la CX.

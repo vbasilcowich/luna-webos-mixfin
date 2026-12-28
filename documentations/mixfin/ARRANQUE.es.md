@@ -1,8 +1,6 @@
 # Arranque de Mixfin para webOS 5
 
-Consulta la [pantalla de carga y las mediciones de la versión 2.13.7](CARGA.es.md).
-
-Consulta las [mediciones de arranque de 2.13.5 y 2.13.6](TIEMPO-ARRANQUE.es.md) para el seguimiento de rendimiento.
+Ver el [diagnóstico de la pantalla negra](#pantalla-negra-al-abrir-la-2134), la [pantalla de carga](CARGA.es.md) y las [mediciones desde la 2.13.5](TIEMPO-ARRANQUE.es.md).
 
 La versión experimental **2.13.4** abre siempre la interfaz personalizable de Mixfin. Sin sesión, se muestran el logotipo centrado, las tarjetas de servidores y la opción **Añadir servidor**. Con una sesión válida, se respeta la preferencia del perfil. El inicio automático puede llevarte directamente a Inicio.
 
@@ -55,3 +53,29 @@ Se mantuvieron el ID `io.github.vbasilcowich.luna` y la entrada del manifiesto. 
 En una futura prueba autorizada, actualizar encima sin desinstalar ni borrar datos. Comprobar el primer inicio en frío y una reapertura. Verificar el perfil, las tarjetas de acceso cuando proceda, el movimiento del foco, el selector de temas, la vista previa y la vuelta desde el vídeo. Comparar las preferencias antes y después. Si algo falla, anotar la versión, la última pantalla visible y el tiempo de espera, sin incluir servidores, direcciones ni credenciales.
 
 Quedan por validar la carga local de archivos, la memoria disponible, la fluidez, el mando físico, la persistencia real de webOS y la señal de audio recibida por la barra. Ninguna prueba en la nube instaló software ni modificó ajustes de la TV.
+
+## Pantalla negra al abrir la 2.13.4
+
+La última versión confirmada en la LG CX antes de optimizar el arranque era la 2.13.4. Tras volver al menú de LG y abrir la aplicación otra vez, se pudo entrar. Sin una traza de ese momento, quedan dos posibilidades. La aplicación pudo terminar de cargar en segundo plano o webOS pudo crear una página nueva.
+
+### Qué se pudo reproducir
+
+Se extrajo el [IPK de la 2.13.4](https://github.com/vbasilcowich/luna-webos-mixfin/tree/a4e946f6d213573c81f3ead094239e4d7c54c0bb), con SHA-256 `77b99309862b61f8d105cd776d1bdb03f5f7e377f042b17cbf95cd704752f01f`. Se usaron Chromium, WebGL por software y una cuenta ficticia. Para distinguir una reanudación de una recarga se contaron las navegaciones del documento principal y se comparó `performance.timeOrigin`. Se simularon los eventos de visibilidad y `webOSRelaunch`. El sistema real de gestión de memoria y procesos de la LG queda fuera de esta prueba.
+
+| Condición provocada | Resultado observado |
+| --- | --- |
+| Retener el primer script local, `mixfin-player.js`, antes de ejecutarlo | La 2.13.4 dejó los 2.073.600 píxeles de la captura en negro. Al soltarlo apareció Inicio en el mismo documento. En esta fase todavía no se había consultado Jellyfin. |
+| Retener la respuesta del usuario de Jellyfin y volver al primer plano | Con la respuesta pendiente seguía la espera, con un pequeño indicador sobre fondo oscuro. Cuando la respuesta llegó en segundo plano apareció Inicio al volver. Hubo una única navegación y una petición del usuario. |
+| Perder el contexto WebGL de la interfaz durante el acceso | El motor de dibujo se detuvo. La ruta interna pasó a `/home` cuando llegaron los datos, pero la captura quedó de un único color azul muy oscuro (`#081328`) y sin aviso. Simular la vuelta al primer plano no lo resolvió. Una recarga explícita creó un segundo documento y recuperó la imagen. |
+
+En la 2.13.4 el [documento de entrada](https://github.com/vbasilcowich/luna-webos-mixfin/blob/a4e946f6d213573c81f3ead094239e4d7c54c0bb/scripts/mixfin-ui.mjs) esperaba un script antes de crear la bienvenida y daba por terminado el arranque al montar la aplicación. La primera espera podía ser completamente negra. El nombre del archivo se refiere a la plantilla del reproductor. No se estaba reproduciendo vídeo.
+
+### Qué cambia en la experimental
+
+Desde la 2.13.7 el logotipo está antes del primer script, con una imagen nativa para webOS y una [animación en la página](CARGA.es.md). Se comprobó que la imagen siguiera visible al retrasar el script. La hora en que webOS presenta el primer fotograma sigue dependiendo del sistema.
+
+La [2.13.8](https://github.com/vbasilcowich/luna-webos-mixfin/tree/b0783fb018e54d60bcac5ebcf295ad9e14a77996) también detecta `webglcontextlost` en el lienzo principal durante la carga. El [código de arranque](../../integration/launch.js) conserva el aviso aunque después lleguen los datos de Inicio. **Pulsa OK si aparece el aviso de reintento.** Se vuelve a abrir la misma aplicación. Una consulta lenta no provoca reinicios y no hay cambio de interfaz. La vigilancia acaba al abrir la primera pantalla y no interviene durante la reproducción.
+
+La [prueba de integración](../../scripts/mixfin-context-check.mjs) utiliza la extensión de prueba de WebGL mientras la respuesta de la cuenta está retenida. Confirmó que la aplicación esperó cuando el contexto seguía sano, conservó el aviso cuando se perdió y recargó una sola vez al pulsar OK. La prueba no acredita que el televisor perdiera el contexto. Una pantalla negra antes de que el sistema entregue el control a la aplicación o un bloqueo completo del proceso tampoco pueden resolverse desde este código.
+
+Para identificar el tramo si vuelve a ocurrir, basta con anotar si apareció el logo, si los puntos seguían moviéndose y si al volver se repitió la presentación o apareció Inicio directamente. El primer fotograma y el tiempo hasta poder mover el foco en la LG siguen pendientes. Consulta las [mediciones en la nube](TIEMPO-ARRANQUE.es.md#almacenamiento-lento-en-2138).
