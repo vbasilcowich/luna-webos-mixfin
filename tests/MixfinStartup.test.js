@@ -25,6 +25,10 @@ function start() {
         }
     };
     const document = {
+        querySelector(selector) {
+            assert.equal(selector, '#app canvas');
+            return state.canvas;
+        },
         baseURI: 'file:///apps/mixfin/interface/index.html',
         body: {
             appendChild(el) {
@@ -74,6 +78,8 @@ function start() {
             assert.fail('startup must not time out');
         }
     });
+    state.canvas = {};
+    state.loseContext = (target = state.canvas) => listeners.webglcontextlost?.({ target });
     state.key = (keyCode) => listeners.keydown?.({ keyCode, preventDefault() {}, stopImmediatePropagation() {} });
     return Object.assign(state, { window });
 }
@@ -98,6 +104,33 @@ test('a slow launch has no timer, menu or remote shortcut to another interface',
     assert.equal(app.reloads, 0);
     app.window.mixfinStarted();
     assert.equal(app.welcome, false);
+});
+
+test('a stopped WebGL loop cannot dismiss the retry when Home data arrives late', () => {
+    const app = start();
+    app.window.mixfinLoad();
+    app.loseContext();
+    const alert = app.alert;
+    assert.equal(alert.role, 'alert');
+    app.loseContext();
+    app.window.mixfinStarted();
+    assert.equal(app.welcome, true);
+    assert.equal(app.alert, alert);
+    assert.equal(app.reloads, 0);
+    app.key(13);
+    assert.equal(app.reloads, 1);
+});
+
+test('ignore probes and stop watching the main canvas after startup', () => {
+    const app = start();
+    app.window.mixfinLoad();
+    app.loseContext({});
+    assert.equal(app.alert, null);
+    app.window.mixfinStarted();
+    app.loseContext();
+    app.key(13);
+    assert.equal(app.alert, null);
+    assert.equal(app.reloads, 0);
 });
 
 test('missing boot dependencies allow only a retry of the same URL', () => {

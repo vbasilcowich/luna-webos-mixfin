@@ -2,14 +2,23 @@
 /* eslint-disable no-var -- This inline loader must parse as ES5 before the polyfills load. */
 (function () {
     var started = false;
+    var lostDisplay = false;
     var failure;
     window.__moonfinBundle = 'legacy';
 
     function retry(event) {
-        if (event.keyCode !== 13) return;
+        if (!failure || event.keyCode !== 13) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         location.reload();
+    }
+
+    // SolidTV stops its draw loop on context loss. A subsequent route change
+    // can still report Home ready even though that canvas cannot draw it.
+    function displayLost(event) {
+        if (started || event.target !== document.querySelector('#app canvas')) return;
+        lostDisplay = true;
+        window.mixfinStartupFailed();
     }
 
     // Only an actual startup failure gets a retry. Slow launches keep loading.
@@ -25,16 +34,21 @@
             ? 'Mixfin no ha podido iniciarse. Pulsa OK para reintentar.'
             : 'Mixfin could not start. Press OK to retry.';
         document.body.appendChild(failure);
-        window.addEventListener('keydown', retry, true);
     };
 
     window.mixfinStarted = function () {
+        if (lostDisplay) return;
         started = true;
+        window.removeEventListener('webglcontextlost', displayLost, true);
         var welcome = document.getElementById('mixfin-welcome');
         if (welcome) welcome.remove();
         if (failure) failure.remove();
         window.removeEventListener('keydown', retry, true);
     };
+
+    // Reserve OK for an explicit failure before the canvas installs its own keys.
+    window.addEventListener('keydown', retry, true);
+    window.addEventListener('webglcontextlost', displayLost, true);
 
     window.mixfinLoad = function () {
         try {
