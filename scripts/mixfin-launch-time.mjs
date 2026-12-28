@@ -23,13 +23,18 @@ export async function launchTime({ page, entry, errors }) {
     const serial = process.argv.includes('--serial-db');
     const migrated = process.argv.includes('--migrated-settings');
     const slowLatest = process.argv.includes('--slow-latest');
+    const singleDown = process.argv.includes('--single-down');
+    const cancelDown = process.argv.includes('--cancel-down');
+    if (cancelDown) assert.ok(singleDown && slowLatest, 'Exercise cancellation with --single-down --slow-latest');
     let latestRequests = 0;
+    let latestDelivered = 0;
     if (slowLatest) {
         // Titles may also feed the featured bar. Never condition their delivery on a key press.
         await page.route('http://jellyfin.test/Items/Latest*', async (route) => {
             if (route.request().method() === 'GET') {
                 latestRequests++;
                 await new Promise((resolve) => setTimeout(resolve, 1200));
+                latestDelivered++;
             }
             await route.fallback();
         });
@@ -127,9 +132,32 @@ export async function launchTime({ page, entry, errors }) {
     });
     let ready;
     let attempts = 0;
-    while (attempts < (hangGames ? 350 : 75) && !ready) {
-        attempts++;
-        await page.keyboard.press('ArrowDown');
+    if (singleDown && slowLatest) {
+        assert.ok(latestRequests && !latestDelivered, 'Press while Latest is still pending');
+    }
+    for (let poll = 0; poll < (hangGames ? 350 : 75) && !ready; poll++) {
+        if (!singleDown || !attempts) {
+            attempts++;
+            await page.keyboard.press('ArrowDown');
+            if (cancelDown) {
+                await page.keyboard.press('ArrowUp');
+                await page.waitForFunction(() => {
+                    const node = window.__moonfin.activeElement();
+                    if (!node || node === window.mixfinBench.hero) return false;
+                    window.mixfinBench.nav = node;
+                    return true;
+                });
+                await page.waitForTimeout(1700);
+                assert.ok(latestDelivered > 0);
+                assert.ok(
+                    await page.evaluate(() => window.__moonfin.activeElement() === window.mixfinBench.nav),
+                    'Late rows must not steal focus from navigation'
+                );
+                assert.deepEqual(errors, []);
+                console.log('OK: Down followed by Up keeps navigation focus when the first row arrives');
+                return;
+            }
+        }
         ready = await page.evaluate(async () => {
             // Let the renderer present the changed selection.
             const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
@@ -152,6 +180,7 @@ export async function launchTime({ page, entry, errors }) {
         return { renderer, home, calls, finds, cancels, browseReads };
     });
     const afterHome = ready - result.home;
+    if (singleDown && slowLatest) assert.ok(latestDelivered > 0, 'Only real titles should receive focus');
     if (slowLatest) assert.ok(latestRequests > 0, 'Expected Latest to supply the first titles');
     console.log(
         JSON.stringify({

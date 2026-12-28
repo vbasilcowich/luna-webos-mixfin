@@ -200,6 +200,8 @@ await page.addInitScript(
             if (window !== window.top || !location.pathname.endsWith('/interface/index.html')) return;
             const save = (k, v) => localStorage.setItem('mixfin_' + k, JSON.stringify(v));
             const options = new URL(location.href).searchParams;
+            // A second launch must use the previous installation's data untouched.
+            if (options.has('existing')) return;
             if (options.has('welcome')) {
                 localStorage.clear();
                 save('settings', { uiLanguage: 'es', updateNotificationsEnabled: false });
@@ -408,7 +410,11 @@ try {
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
-        if (process.argv.includes('--launch-time')) {
+        if (process.argv.includes('--upgrade') || process.argv.includes('--access')) {
+            const { upgrade, access } = await import('./mixfin-account-check.mjs');
+            const check = process.argv.includes('--upgrade') ? upgrade : access;
+            await check({ page, entry, errors, root, userId });
+        } else if (process.argv.includes('--launch-time')) {
             const { launchTime } = await import('./mixfin-launch-time.mjs');
             await launchTime({ page, entry, errors });
         } else if (process.argv.includes('--splash')) {

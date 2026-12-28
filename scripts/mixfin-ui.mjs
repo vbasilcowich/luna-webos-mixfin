@@ -30,6 +30,8 @@ export function prepare() {
         'integration/branding.patch',
         'integration/startup.patch',
         'integration/launch-performance.patch',
+        'integration/home-down.patch',
+        'integration/moonfin/homeDown.js',
         'integration/moonfin/startupReads.js',
         'integration/moonfin/firstScreen.js',
         'integration/moonfin/renderer.js',
@@ -84,6 +86,7 @@ export function prepare() {
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/branding.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/startup.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/launch-performance.patch')]);
+    run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/home-down.patch')]);
     cpSync('integration/moonfin', join(scratch, 'src/mixfin'), { recursive: true });
     cpSync('src/utils/Mixfin.js', join(scratch, 'src/mixfin/Mixfin.js'));
     localizeInterface(join(scratch, 'public/resources'));

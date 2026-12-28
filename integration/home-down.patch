@@ -1,0 +1,70 @@
+diff --git a/src/pages/Home.jsx b/src/pages/Home.jsx
+--- a/src/pages/Home.jsx
++++ b/src/pages/Home.jsx
+@@ -1,5 +1,6 @@
+ import $L from '../services/i18n.js'
+ import { Show, batch, createEffect, createMemo, createSignal, lazy, on, onCleanup, onMount, untrack } from 'solid-js'
+-import { Dynamic, getRenderer } from '@solidtv/solid'
++import { Dynamic, activeElement, getRenderer } from '@solidtv/solid'
++import { homeDown } from '../mixfin/homeDown.js'
+ import { barComponent } from '../ui/components/home/bars.js'
+ import StackBackdrop from '../ui/components/home/StackBackdrop.jsx'
+@@ -225,4 +226,16 @@
+   }
+
++  const down = homeDown({
++    selection: () => active() && !loading() && mode() === 'bar' && !document.hidden &&
++      !shellApp()?.overlay && !shell.offline && !shell.timesUp && !shell.saver && activeElement(),
++    ready: () => !starting && anyLoaded(),
++    move: () => {
++      touched = true
++      setMode('rows')
++      if (list) list.focusRow(0)
++    },
++  })
++  onCleanup(down.cancel)
++
+   const showBar = (items) => {
+     batch(() => {
+@@ -395,4 +408,5 @@
+     })
+     setRows(out)
++    down.rowsChanged()
+     // Focus follows its row as others land above it, but stays on the first row until the viewer moves.
+     if (list && before && touched) {
+@@ -517,4 +531,5 @@
+   // hides them all shows without waiting for them.
+   const load = async () => {
++    down.cancel()
+     const run = ++loadRun
+     starting = true
+@@ -566,4 +581,5 @@
+     if (run !== loadRun) return
+     starting = false
++    down.rowsChanged()
+     markHomeReady()
+     // The bar was switched off before there were rows to take focus.
+@@ -716,4 +732,5 @@
+   createEffect(
+     on(active, (now, was) => {
++      if (!now) down.cancel()
+       syncTrailer()
+       party.setActive(now)
+@@ -887,4 +904,5 @@
+       // The bar or the rows, whichever the Magic Remote's cursor focuses (app/pointer.js).
+       onPointerFocus={(n) => {
++        down.cancel()
+         for (let p = n; p; p = p.parent) {
+           if (bar && p === bar) {
+@@ -912,10 +930,5 @@
+       }}
+       onDown={() => {
+-        // Until the launch's first rows are in, a row that came from storage could take focus ahead of
+-        // the one above it.
+-        if (mode() !== 'bar' || starting || !anyLoaded()) return true
+-        touched = true
+-        setMode('rows')
+-        if (list) list.focusRow(0)
++        down.press()
+         return true
+       }}

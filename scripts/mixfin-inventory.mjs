@@ -1,7 +1,8 @@
 // MPL-2.0. Compare declarations, not lines of code or assumed screen similarity.
 import process from 'node:process';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { registerHooks } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -129,8 +130,8 @@ for (const file of [
         .replaceAll("$L('Moonfin ", "$L('Mixfin ");
     assert.equal(built(file), expected, file);
 }
-// Check every line of Home against the pinned source, allowing only the
-// per-load cache lookup. Keep layout, row selection and focus code identical.
+// Check every line of Home against the pinned source plus the cache lookup
+// and the explicit one-press navigation patch. Keep the layouts unchanged.
 const home = 'src/pages/Home.jsx';
 const expectedHome = source(home)
     .replace(
@@ -148,7 +149,16 @@ const expectedHome = source(home)
         '      const stored = isSiloServer(serverUrl) ? null : await readStoredRows()'
     )
     .replace('cache.loadBrowseCache(owner().serverUrl, owner().userId)', 'readStoredRows()');
-assert.equal(built(home), expectedHome, home);
+const scratch = mkdtempSync(join(tmpdir(), 'mixfin-home-'));
+try {
+    mkdirSync(join(scratch, 'src/pages'), { recursive: true });
+    writeFileSync(join(scratch, home), expectedHome);
+    execFileSync('git', ['apply', '--no-index', resolve('integration/home-down.patch')], { cwd: scratch });
+    assert.equal(built(home), readFileSync(join(scratch, home), 'utf8'), home);
+    assert.equal(built('src/mixfin/homeDown.js'), readFileSync('integration/moonfin/homeDown.js', 'utf8'));
+} finally {
+    rmSync(scratch, { recursive: true, force: true });
+}
 // The detail page only passes the media type to the section visibility filter.
 const details = 'src/pages/Details/Details.jsx';
 assert.equal(

@@ -1,6 +1,6 @@
 {
     "name": "luna-webos-mixfin",
-    "version": "2.13.8",
+    "version": "2.13.9",
     "private": true,
     "description": "Mixfin for LG webOS, an independent Litefin fork with visual integrations from Moonfin",
     "main": "src/index.js",
