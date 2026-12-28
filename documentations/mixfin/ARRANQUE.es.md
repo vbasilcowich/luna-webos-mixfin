@@ -1,5 +1,7 @@
 # Arranque de Mixfin para webOS 5
 
+[English](STARTUP.md) · [Guía de Alpha 5](PRUEBAS-LG.es.md) · [Pruebas para beta](BETA.es.md)
+
 Ver el [diagnóstico de la pantalla negra](#pantalla-negra-al-abrir-la-2134), la [pantalla de carga](CARGA.es.md) y las [mediciones desde la 2.13.5](TIEMPO-ARRANQUE.es.md).
 
 La versión experimental **2.13.4** abre siempre la interfaz personalizable de Mixfin. Sin sesión, se muestran el logotipo centrado, las tarjetas de servidores y la opción **Añadir servidor**. Con una sesión válida, se respeta la preferencia del perfil. El inicio automático puede llevarte directamente a Inicio.

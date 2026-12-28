@@ -1,6 +1,14 @@
 # Actualización, servidores y perfiles en webOS
 
+[English](STORAGE.md) · [Guía de Alpha 5](PRUEBAS-LG.es.md) · [Pruebas para beta](BETA.es.md)
+
 Mixfin usa el ID `io.github.vbasilcowich.luna`, el tipo DB8 `io.github.vbasilcowich.luna:1` y el prefijo local `mixfin_`. La versión del paquete no interviene en las claves. No encontré un borrado ligado a un cambio de versión. Actualizar sobre la instalación existente permite reutilizar los datos si webOS conserva el almacenamiento de la app. Falta comprobarlo en el LG OLED55CX6LA con webOS 5 y firmware 04.63.25. Desinstalar, borrar datos, cambiar de ID u origen o perder la instalación de Developer Mode puede eliminar el acceso a los datos. No hay recuperación si se pierden ambas copias.
+
+## Actualización a Alpha 5
+
+En Chromium, se abrió el IPK extraído de Alpha 4 (2.13.3) con una cuenta ficticia. Tras cerrarlo, se abrió el de Alpha 5 (2.13.8) dos veces en el mismo origen. Se recuperaron el servidor, la sesión, el tema, el idioma, la posición del menú y las preferencias de DTS y TrueHD. El cliente se identificó como `Mixfin for webOS 2.13.8` y solicitó el MKV original al seleccionar TrueHD. También se habían simulado las actualizaciones desde 2.13.4 y 2.13.7.
+
+El propietario de la LG había confirmado que la 2.13.4 recordaba los servidores y la configuración. La prueba de 2.13.8 confirmó arranque y reproducción. Falta comparar todos los datos antes y después de una actualización concreta en webOS. Si ya tienes la 2.13.8 experimental probada, Alpha 5 contiene el mismo IPK.
 
 ## Actualización directa de 2.13.0 a Alpha 4
 
@@ -37,7 +45,7 @@ En un primer ensayo se escribieron preferencias directamente en el almacenamient
 - Para ajustes, asistente, identificador del dispositivo, servidores y perfil activo, una consulta DB8 vacía ya no oculta la copia local de Alpha 1. Se actualiza el registro existente por ID y revisión. Una operación local pendiente prevalece al recuperar DB8, también al cerrar sesión. Sin marca pendiente se prefiere DB8. No se puede deducir cuál era la copia más nueva si ya diferían antes de migrar.
 - Se intenta guardar al ocultar o cerrar la interfaz. Una interrupción brusca, la falta de espacio o la denegación de ambos almacenes aún pueden impedir el guardado. La sincronización de ajustes del servidor puede cambiar preferencias después de arrancar.
 - Antes, los NAS encontrados sin iniciar sesión se perdían al salir. Ahora se recuerdan hasta ocho direcciones Jellyfin recientes durante siete días desde su detección. El reloj ◷ indica una dirección pendiente de confirmar. La lista local solo contiene dirección HTTP(S) raíz o /jellyfin, nombre público, tipo y fecha. No se conserva una URL con usuario, contraseña, parámetros o fragmento. Los proxies con otros prefijos siguen disponibles mediante alta manual. La caché no autentica, ni sustituye al descubrimiento en red. Comprueba la dirección antes de identificarte.
-- En la pantalla principal de acceso, mantén pulsado OK sobre un reciente para olvidarlo. El descubrimiento en vivo puede encontrarlo de nuevo. En el acceso alternativo de Mixfin, borrar servidores guardados limpia también los recientes. La eliminación de la cuenta y el cierre de sesión tienen alcance distinto de olvidar una dirección.
+- En la pantalla principal de acceso, mantén pulsado OK sobre un reciente para olvidarlo. El descubrimiento en vivo puede encontrarlo de nuevo. En el acceso alternativo disponible hasta Alpha 4, borrar servidores guardados limpia también los recientes. La eliminación de la cuenta y el cierre de sesión tienen alcance distinto de olvidar una dirección.
 
 ## Seguridad
 

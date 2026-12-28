@@ -1,5 +1,7 @@
 # Tiempo de arranque de Mixfin en webOS
 
+[English](STARTUP-TIMES.md) · [Guía de Alpha 5](PRUEBAS-LG.es.md) · [Pruebas para beta](BETA.es.md)
+
 Consulta la [pantalla de carga y las mediciones de la versión 2.13.7](CARGA.es.md).
 
 El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Con la 2.13.8, el usuario informó de [menos de diez segundos en la misma LG CX](#resultado-en-la-lg-cx).
@@ -126,7 +128,7 @@ La prueba con una caché reciente de la misma cuenta evitó volver a pedir los t
 
 ### IPK experimental entregado
 
-El [IPK de prueba](https://github.com/vbasilcowich/luna-webos-mixfin/tree/b0783fb018e54d60bcac5ebcf295ad9e14a77996) incluye también la [recuperación por pérdida de WebGL](ARRANQUE.es.md#pantalla-negra-al-abrir-la-2134). En los 1.609 archivos extraídos de la aplicación y el servicio solo cambiaron el HTML de arranque y la referencia al código fuente respecto al paquete de la tabla. El identificador sigue siendo `io.github.vbasilcowich.luna`. El paquete ocupa 16.341.478 bytes y su SHA-256 es `3a1947f45d2b86b1c184f2e0dd25354558d226280c7b54f94fc04651a6f797ff`.
+El [IPK de Alpha 5](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5) se publica sin cambios respecto al paquete probado en la LG. La [revisión de origen](https://github.com/vbasilcowich/luna-webos-mixfin/tree/b0783fb018e54d60bcac5ebcf295ad9e14a77996) incluye también la [recuperación por pérdida de WebGL](ARRANQUE.es.md#pantalla-negra-al-abrir-la-2134). En los 1.609 archivos extraídos de la aplicación y el servicio solo cambiaron el HTML de arranque y la referencia al código fuente respecto al paquete de la tabla. El identificador sigue siendo `io.github.vbasilcowich.luna`. El paquete ocupa 16.341.478 bytes y su SHA-256 es `3a1947f45d2b86b1c184f2e0dd25354558d226280c7b54f94fc04651a6f797ff`.
 
 Se repitieron seis aperturas con ese IPK. El cronómetro de la nube no incluye el tiempo que webOS tarda en abrir el documento desde el icono. La prueba vuelve a pulsar ↓ si la primera pulsación llega antes de que haya una fila disponible.
 

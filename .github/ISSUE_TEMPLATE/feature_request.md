@@ -1,5 +1,5 @@
 ---
-name: Feature request / Proponer una mejora
+name: Feature request
 about: Suggest a change for Mixfin on webOS
 title: ''
 labels: enhancement

@@ -8,21 +8,23 @@
 
 Mixfin es un fork independiente de [Litefin](https://github.com/MoazSalem/litefin) con integraciones visuales de [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV). Es un cliente experimental de Jellyfin para televisores LG, orientado a la serie CX con webOS 5.
 
-**[Descargar Alpha 4 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.3-alpha.4/Mixfin-2.13.3-Alpha-4-webOS5.ipk)** · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
+**[Descargar Alpha 5 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/Mixfin-2.13.8-Alpha-5-webOS5.ipk)** · [Notas de la versión](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5) · [SHA-256](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/SHA256SUMS) · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
 
-**En desarrollo · 2.13.8**. En una [prueba en la LG CX](documentations/mixfin/TIEMPO-ARRANQUE.es.md#resultado-en-la-lg-cx), el usuario confirmó que la [pantalla de carga](documentations/mixfin/CARGA.es.md) se mostró correctamente y la aplicación cargó en menos de diez segundos. La actualización conserva el mismo ID.
+## Alpha 5 · 2.13.8
 
-**Si tienes la versión 2.13.0**, puedes actualizar directamente a Alpha 4 (2.13.3) con el mismo ID `io.github.vbasilcowich.luna`. Actualiza encima sin desinstalar ni borrar datos. El salto directo se simuló en Chromium con los dos IPK publicados de Alpha 1. La recuperación depende de que webOS conserve los datos y Jellyfin acepte la sesión guardada. Consulta las [sumas de comprobación](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) y las [pruebas de persistencia](documentations/mixfin/PERSISTENCIA.es.md).
+El [propietario de una LG CX](documentations/mixfin/TIEMPO-ARRANQUE.es.md#resultado-en-la-lg-cx) confirmó que la pantalla de carga aparece correctamente, la aplicación carga **en menos de diez segundos** y Dolby Vision y Dolby Atmos funcionan sin retraso perceptible. El [formato recibido por la barra](documentations/mixfin/TRUEHD-WEBOS.es.md) sigue sin confirmar. Consulta la [propuesta para Beta 1](documentations/mixfin/BETA.es.md).
 
-**Novedades de Alpha 4**
+<img src="assets/mixfin/splash.png" alt="Pantalla de carga con el logo de Mixfin y tres puntos" width="640">
 
-En Ajustes → Acerca de encontrarás el repositorio de Mixfin, las incidencias, las licencias y el [aviso de privacidad](PRIVACY.md). En Alpha 4, la interfaz y el reproductor se identifican en Jellyfin como `Mixfin for webOS 2.13.3`. Las sesiones anteriores pueden conservar el nombre antiguo.
+- En cada arranque se abre la [misma interfaz personalizable](documentations/mixfin/ARRANQUE.es.md). La [pantalla de carga](documentations/mixfin/CARGA.es.md) aparece antes de ejecutar los scripts externos. Si falla un script esencial o se pierde el contexto principal de WebGL durante la carga, OK permite reintentar.
+- La lectura en paralelo del perfil, la reducción de consultas repetidas al servidor y una sola lectura de la caché de Inicio acortan la espera. El reproductor y los códecs de audio y vídeo se mantienen como en Alpha 4.
+- **Actualiza sin desinstalar**, con el mismo gestor y el ID `io.github.vbasilcowich.luna`. Conserva los datos. Si ya probaste la 2.13.8 experimental, tienes el mismo IPK. Consulta los [resultados de la actualización](documentations/mixfin/PERSISTENCIA.es.md).
 
-![Acerca de Mixfin en Alpha 4](documentations/mixfin/identity/About.png)
+Ajustes → Acerca de enlaza al repositorio de Mixfin, las incidencias, las licencias y el [aviso de privacidad](PRIVACY.es.md).
 
 ## Identidad de Mixfin
 
-Alpha 4 muestra el símbolo de Mixfin al arrancar, iniciar sesión, elegir perfil y configurar la interfaz. El asistente conserva los pasos de diseño y las vistas previas con el mando. En el último paso puedes probar **Mixfin** (azul y violeta), **Laguna** (verde mar) y **Cobre** (ámbar), además de los cuatro temas anteriores. También puedes cambiarlos en Ajustes → Apariencia. Las preferencias explícitas se conservan.
+Mixfin muestra su símbolo al arrancar, iniciar sesión, elegir perfil y configurar la interfaz. El asistente conserva los pasos de diseño y las vistas previas con el mando. En el último paso puedes probar **Mixfin** (azul y violeta), **Laguna** (verde mar) y **Cobre** (ámbar), además de los cuatro temas anteriores. También puedes cambiarlos en Ajustes → Apariencia. Las preferencias explícitas se conservan.
 
 El [informe visual](documentations/mixfin/IDENTIDAD.es.md) incluye las capturas de esta revisión.
 

@@ -2,9 +2,22 @@
 
 [Español](../../README.es.md) · [Build and test commands](../../LUNA.md) · [Roadmap](../../PROYECTO.md) · [Credits](../../NOTICE.txt)
 
-For the experimental branch, see the [2.13.4 startup tests and screenshots](ARRANQUE.es.md). Both entry points now open the same customizable interface.
+**[Alpha 5 · 2.13.8](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5)** · [Installation and LG tests](LG-TESTING.md) · [Beta 1 checklist](BETA.md)
 
-For [Alpha 4](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4), see the [new About screens](IDENTIDAD.es.md), [update checks](PERSISTENCIA.es.md) and [LG test guide](PRUEBAS-LG.es.md). The settings inventory below has been rerun on Alpha 4.
+| Topic | English | Español |
+| --- | --- | --- |
+| Installation and remote tests | [LG guide](LG-TESTING.md) | [Guía para LG](PRUEBAS-LG.es.md) |
+| Beta readiness | [Proposed checks](BETA.md) | [Pruebas propuestas](BETA.es.md) |
+| Performance and LG results | [Startup times](STARTUP-TIMES.md) | [Tiempo de arranque](TIEMPO-ARRANQUE.es.md) |
+| Launch and recovery | [Startup](STARTUP.md) | [Arranque](ARRANQUE.es.md) |
+| Loading artwork | [Splash screen](SPLASH.md) | [Pantalla de carga](CARGA.es.md) |
+| Profile and update tests | [Storage](STORAGE.md) | [Persistencia](PERSISTENCIA.es.md) |
+| Playback and chapter fixes | [Playback](EXPERIMENTAL-PLAYBACK.md) | [Reproducción](REPRODUCCION-EXPERIMENTAL.es.md) |
+| Audio negotiation | [TrueHD on webOS](TRUEHD-WEBOS.md) | [TrueHD en webOS](TRUEHD-WEBOS.es.md) |
+| Original client test comparison | [Results](../luna/RESULTS.md) | [Resultados](../luna/RESULTADOS.md) |
+| Themes, About and discovery | [Branding](BRANDING.md) | [Identidad](IDENTIDAD.es.md) |
+
+The settings inventory below was last run on Alpha 4. Both entry points now open the same customizable interface.
 
 The original gallery documents the Alpha 1 Normal package. The package built from [Mixfin 46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949) uses [Moonfin Smart TV 3.2.0](https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838) for browsing and [Litefin](https://github.com/MoazSalem/litefin) for Jellyfin video. The images below come from the extracted IPK running in Chromium with a simulated library and original test artwork. Open an image to inspect it at full resolution.
 
@@ -38,7 +51,8 @@ The [inventory](../../scripts/mixfin-inventory.mjs) compares the original and pa
 
 ## Test results and limits
 
-- All 1,632 client tests and 261 interface checks passed for Alpha 4. The [Alpha 1 baseline](../luna/RESULTADOS.md) documents the original failures and cancellations.
+- [Alpha 5](STARTUP-TIMES.md) passed 1,649 client tests and 261 interface checks. The LG CX owner reported startup in under ten seconds and Dolby Vision and Atmos playback without noticeable delay.
+- All 1,632 client tests and 261 interface checks passed for Alpha 4. The [Alpha 1 baseline](../luna/RESULTS.md) documents the original failures and cancellations.
 - Syntax parsing with Acorn covered 133 interface asset scripts at ES5 and 59 player and fallback scripts at ES2018. Chromium 156 used a Chrome 68 user agent and software WebGL. It served the extracted files over a simulated HTTP origin because the managed browser blocked local file navigation.
 - The [gallery script](../../scripts/mixfin-gallery.mjs) loads ten saved preference combinations and opens routes programmatically. The [playback checks](../../scripts/mixfin-check.mjs) also press keys for track selection, playback, Back and settings. The [setup checks](../../scripts/mixfin-setup.mjs) start from synthetic profiles.
 - A generated H.264/AAC MP4 played beyond one second. LG Back code 461 returned to the detail page. The second test selected audio index 2 and subtitle index 3, verified the Jellyfin playback request and saw a static MKV request with DTS enabled. That fixture provided no DTS audio to decode. A real server may choose another playback method.

@@ -1,5 +1,7 @@
 # Dolby TrueHD en webOS 5
 
+[English](TRUEHD-WEBOS.md) · [Guía de Alpha 5](PRUEBAS-LG.es.md) · [Pruebas para beta](BETA.es.md)
+
 Investigación local en `experimental/webos-playback`. Equipo de referencia LG OLED55CX6LA con firmware 04.63.25, DTS Restore Plus y Hisense AX5140Q conectada por eARC. Sin acceso a ese equipo ni a un servidor personal.
 
 ## Qué explica la conversión

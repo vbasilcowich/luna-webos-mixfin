@@ -1,5 +1,5 @@
 ---
-name: Bug report / Informar de un fallo
+name: Bug report
 about: Help reproduce a webOS, remote or playback problem
 title: ''
 labels: bug

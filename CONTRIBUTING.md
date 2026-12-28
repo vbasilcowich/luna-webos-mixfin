@@ -2,6 +2,10 @@
 
 English and Spanish reports are welcome. Use [Mixfin issues](https://github.com/vbasilcowich/luna-webos-mixfin/issues) for this build. Before reporting a problem upstream, reproduce it in the appropriate unmodified client.
 
+## Project language
+
+Write project documentation, code comments and release notes in English. Keep the primary guide at its English path. Spanish companions on GitHub use `.es.md` with links in both directions. Keep versions, instructions and reported results aligned. Preserve localized interface strings, language examples, source credits and original license notices.
+
 ## Report a problem
 
 1. Give the commit, webOS and Jellyfin versions, device family and exact remote button sequence. Describe where the focus lands and where you expected it.

@@ -1,5 +1,7 @@
 # Comparación de la batería general
 
+[English](RESULTS.md)
+
 Mismo entorno de Cloud, Node 24.22.3 y dependencias bloqueadas por Litefin. Se ejecutó `node --test --test-timeout=5000 --test-force-exit tests/*.test.js`. Los tiempos de espera cuentan como cancelaciones. Los resultados dependen del entorno de simulación. El límite de 5 s es una medida de diagnóstico.
 
 | Código | Total | Correctas | Fallos | Canceladas |

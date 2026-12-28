@@ -8,23 +8,25 @@
 
 Mixfin is an independent fork of [Litefin](https://github.com/MoazSalem/litefin) with visual integrations from [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV). It is an experimental Jellyfin client for LG TVs, focused on the CX series with webOS 5.
 
-**[Download Alpha 4 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.3-alpha.4/Mixfin-2.13.3-Alpha-4-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
+**[Download Alpha 5 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/Mixfin-2.13.8-Alpha-5-webOS5.ipk)** · [Release notes](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5) · [SHA-256](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/SHA256SUMS) · [Install and test](documentations/mixfin/LG-TESTING.md)
 
-**In development · 2.13.8**. In an [LG CX test](documentations/mixfin/TIEMPO-ARRANQUE.es.md#resultado-en-la-lg-cx), the owner reported that the [launch screen](documentations/mixfin/CARGA.es.md) appeared correctly and the app loaded in under ten seconds. The package keeps the same ID for in-place updates.
+## Alpha 5 · 2.13.8
 
-**Updating from 2.13.0?** Alpha 4 (2.13.3) uses the same ID, `io.github.vbasilcowich.luna`. Update in place without uninstalling or clearing data. Both published Alpha 1 packages went straight to Alpha 4 in Chromium. Real upgrades depend on webOS retaining storage and Jellyfin accepting the saved session. See the [release and checksums](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) and [storage tests](documentations/mixfin/PERSISTENCIA.es.md).
+The [LG CX owner](documentations/mixfin/STARTUP-TIMES.md#lg-cx-result) reported that the loading screen appeared correctly, startup took **under ten seconds** and Dolby Vision and Dolby Atmos played without noticeable delay. The [receiver input format](documentations/mixfin/TRUEHD-WEBOS.md) remains unconfirmed. See the [proposed Beta 1 checklist](documentations/mixfin/BETA.md).
 
-**What changed in Alpha 4**
+<img src="assets/mixfin/splash.png" alt="Mixfin loading screen with the logo and three dots" width="640">
 
-Settings → About now links to the Mixfin repository, issue tracker, licenses and [privacy notice](PRIVACY.md). In Alpha 4 the interface and video player report `Mixfin for webOS 2.13.3` to Jellyfin. Earlier sessions may still appear under their previous names.
+- The [same customizable interface](documentations/mixfin/STARTUP.md) opens on every launch. The [loading screen](documentations/mixfin/SPLASH.md) appears before external scripts. OK retries startup if a required script fails or the main WebGL context is lost during loading.
+- Parallel profile reads, fewer repeated server requests and one Home cache lookup reduce startup waits. The player and codec logic are unchanged from Alpha 4.
+- **Update in place** using the same installer and app ID `io.github.vbasilcowich.luna`. Keep app data. If you already tested experimental 2.13.8, you have the same IPK. See the [upgrade results](documentations/mixfin/STORAGE.md).
 
-![Mixfin Alpha 4 in Settings](documentations/mixfin/identity/About.png)
+Settings → About links to the Mixfin repository, issues, licenses and [privacy notice](PRIVACY.md).
 
 ## Mixfin identity
 
-Alpha 4 carries the Mixfin mark through launch, sign-in, profile selection and interface setup. The original wizard still offers live previews and remote navigation. Its final step includes **Mixfin** (blue and violet), **Laguna** (sea green) and **Cobre** (amber), alongside the four original themes. You can also switch in Settings → Appearance. Explicit theme selections are preserved.
+The Mixfin mark appears at launch, during sign-in, on the profile screen and throughout setup. The original wizard still offers live previews and remote navigation. Its final step includes **Mixfin** (blue and violet), **Laguna** (sea green) and **Cobre** (amber), alongside the four original themes. You can also switch in Settings → Appearance. Explicit theme selections are preserved.
 
-See the [visual report in Spanish](documentations/mixfin/IDENTIDAD.es.md) for this revision.
+See the [visual report](documentations/mixfin/BRANDING.md) for this revision.
 
 ![Mixfin sign-in with a simulated server](documentations/mixfin/identity/Welcome.png)
 

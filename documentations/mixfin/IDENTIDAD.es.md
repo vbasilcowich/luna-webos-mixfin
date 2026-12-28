@@ -1,5 +1,7 @@
 # La identidad de Mixfin en webOS
 
+[English](BRANDING.md) · [Guía de Alpha 5](PRUEBAS-LG.es.md) · [Pruebas para beta](BETA.es.md)
+
 El símbolo de las dos aletas y el triángulo de reproducción identifica el lanzador, la carga, el acceso, los perfiles y el salvapantallas. El fondo de ondas se dibuja a partir de una textura estática. La barra superior clásica muestra el nombre junto al avatar en Inicio cuando hay espacio suficiente. La marca no recibe el foco y no se superpone al vídeo.
 
 | Arranque | Acceso sin cuentas guardadas |
@@ -7,6 +9,8 @@ El símbolo de las dos aletas y el triángulo de reproducción identifica el lan
 | ![Arranque](identity/Boot.png) | ![Acceso](identity/Welcome.png) |
 | **Selección de perfil** | **Inicio** |
 | ![Perfiles ficticios](identity/Profiles.png) | ![Inicio](identity/Home.png) |
+
+Las capturas del acceso alternativo son históricas. Desde la 2.13.4 se abre siempre la [interfaz personalizable](ARRANQUE.es.md).
 
 ## Acerca de Mixfin en Alpha 4
 

@@ -8,9 +8,9 @@ The [video component](integration/moonfin/Player.jsx) mounts the packaged player
 
 The video player, OSD, webOS adapter, codec probes and device profile come from the earlier Mixfin base. Playback options live in the player. The interface's music, previews and reader features use their own components. The project targets Jellyfin video. The presence of menus for other providers and optional services is not a compatibility guarantee. Some server-specific functions need a plugin. Shared playback sessions and the behavior of live streams need real server testing.
 
-Since experimental version 2.13.4 both entry points lead to the same customizable interface. The launcher waits for initialization without a deadline or a red-key shortcut. Only the player and playback settings mount the embedded document. If an essential script fails to load, OK retries the same page. The [startup patch](integration/startup.patch) and [renderer](integration/moonfin/renderer.js) use WebGL when available. If the context is refused, Canvas 2D draws the same scene graph. The 2D path uses the bundled fonts and clips the preview overlay around the corners so the scene stays visible. See the [startup report and device checks](documentations/mixfin/ARRANQUE.es.md).
+Since experimental version 2.13.4 both entry points lead to the same customizable interface. The launcher waits for initialization without a deadline or a red-key shortcut. Only the player and playback settings mount the embedded document. If an essential script fails to load, OK retries the same page. The [startup patch](integration/startup.patch) and [renderer](integration/moonfin/renderer.js) use WebGL when available. If the context is refused, Canvas 2D draws the same scene graph. The 2D path uses the bundled fonts and clips the preview overlay around the corners so the scene stays visible. See the [startup report and device checks](documentations/mixfin/STARTUP.md).
 
-The [webOS splash](documentations/mixfin/CARGA.es.md) in experimental 2.13.7 uses the [same vector artwork](scripts/mixfin-splash.mjs) for the native 1080p PNG and the first HTML frame. The HTML animation can run before the external scripts load. The [first-screen hook](integration/moonfin/firstScreen.js) follows the active route, waits for Home readiness or the requested sign-in screen and removes the artwork after a draw. It never waits for a full animation cycle.
+The [webOS splash](documentations/mixfin/SPLASH.md) introduced in 2.13.7 uses the [same vector artwork](scripts/mixfin-splash.mjs) for the native 1080p PNG and the first HTML frame. The HTML animation can run before the external scripts load. The [first-screen hook](integration/moonfin/firstScreen.js) follows the active route, waits for Home readiness or the requested sign-in screen and removes the artwork after a draw. It never waits for a full animation cycle.
 
 ## Mixfin interface layer
 
@@ -20,7 +20,7 @@ Open Settings → About and verify the four QR targets against the project repos
 
 [The details patch](integration/details.patch) keeps video chapter rows, tabs and cards on series, seasons and episodes when available and enabled. Movie details omit them even if the server supplies chapter markers. The same filter applies to appearance previews. Spotlight still lists extras under their own title. The player receives the original metadata, and audiobook navigation keeps its chapters.
 
-[Artwork sources and exports](assets/mixfin) ship in the repository. Normal builds use the checked-in WebP and PNG files. To regenerate from the SVG files, maintainers can run `bash scripts/mixfin-artwork.sh` with Inkscape and ImageMagick with WebP support. Keep the SVG sources and [launcher mark](assets/luna.svg) in their relative locations. Keep upstream service names and license notices intact. See [visual checks](documentations/mixfin/IDENTIDAD.es.md).
+[Artwork sources and exports](assets/mixfin) ship in the repository. Normal builds use the checked-in WebP and PNG files. To regenerate from the SVG files, maintainers can run `bash scripts/mixfin-artwork.sh` with Inkscape and ImageMagick with WebP support. Keep the SVG sources and [launcher mark](assets/luna.svg) in their relative locations. Keep upstream service names and license notices intact. See [visual checks](documentations/mixfin/BRANDING.md).
 
 ## Reproduce the build
 
@@ -37,6 +37,8 @@ npm run package:webos-normal
 The first interface build fetches the pinned public commit into an ignored Git cache and runs npm ci against Moonfin's lockfile. To use an existing local clone set MIXFIN_SOURCE to its absolute path. The Normal packaging command also builds the interface if needed. Other upstream variant commands still produce their own original build targets. For a clean rebuild use a fresh checkout. The root manifest is a template. Inspect the final manifest in the IPK.
 
 ## Reproduce checks
+
+For the published Alpha 5 IPK, use a checkout of [the release revision](https://github.com/vbasilcowich/luna-webos-mixfin/tree/v2.13.8-alpha.5) and extract the [download](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/Mixfin-2.13.8-Alpha-5-webOS5.ipk) under its published filename. The commands below use the local build filename. The package check compares notices, including the privacy notice, byte for byte with the checkout. The English-first documentation update came after the tested binary.
 
 ```bash
 node --test --test-timeout=5000 tests/{MixfinSplash,MixfinStartupReads,MixfinStartup,MixfinBrand,MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
@@ -75,7 +77,7 @@ node scripts/luna-smoke.mjs
 
 ## Timing the first focus move
 
-Use the same extracted package and synthetic Jellyfin profile as above. Launch each sample in a new browser process. The benchmark requires the splash to be gone before counting Home as visible. The timer starts at document navigation and stops when the first Down key has visibly moved focus off the featured area, after two animation frames. Up must restore the original focus. The timer excludes webOS launching the browser. The [Spanish report](documentations/mixfin/TIEMPO-ARRANQUE.es.md) separates the measured scenarios from the target on LG.
+Use the same extracted package and synthetic Jellyfin profile as above. Launch each sample in a new browser process. The benchmark requires the splash to be gone before counting Home as visible. The timer starts at document navigation and stops when the first Down key has visibly moved focus off the featured area, after two animation frames. Up must restore the original focus. The timer excludes webOS launching the browser. The [startup report](documentations/mixfin/STARTUP-TIMES.md) separates the measured scenarios from the target on LG.
 
 ```bash
 export MIXFIN_LIMIT_MS=10000 MIXFIN_SERVER_MS=60
@@ -111,7 +113,7 @@ All times are in milliseconds. `home` records the first visible focusable elemen
 
 ### WebGL loss during startup
 
-Run `node scripts/luna-smoke.mjs --shell --startup-context` on the extracted package with WebGL enabled. The [context check](scripts/mixfin-context-check.mjs) holds the synthetic user response, dispatches a relaunch and counts main frame navigations. It then uses `WEBGL_lose_context` on the app canvas. The failure must stay visible after Home data arrives. Only OK should reload the page. See the [black screen investigation](documentations/mixfin/ARRANQUE.es.md#pantalla-negra-al-abrir-la-2134).
+Run `node scripts/luna-smoke.mjs --shell --startup-context` on the extracted package with WebGL enabled. The [context check](scripts/mixfin-context-check.mjs) holds the synthetic user response, dispatches a relaunch and counts main frame navigations. It then uses `WEBGL_lose_context` on the app canvas. The failure must stay visible after Home data arrives. Only OK should reload the page. See the [black screen investigation](documentations/mixfin/STARTUP.md#black-screen-in-2134).
 
 The single-key `--splash` check releases a nonempty Resume row. Use `--launch-time` with `--slow-latest` to leave Resume empty and add 1,200 ms to each request for the latest titles. The timer includes unsuccessful Down presses. The output shows their total including the successful press in `attempts`.
 
@@ -124,7 +126,7 @@ done
 
 ### Slow storage and settings migration
 
-The [2.13.8 comparison](documentations/mixfin/TIEMPO-ARRANQUE.es.md#almacenamiento-lento-en-2138) uses the same server and user as above. The default mock settings omit `blurScale`, which triggers migration and a delayed write. Pass `--migrated-settings` to seed the current scale. With `--serial-db` the fake DB8 bridge finishes one request before serving the next one. This models contention without assuming a specific TV schedules its requests this way.
+The [2.13.8 comparison](documentations/mixfin/STARTUP-TIMES.md#slow-storage-in-2138) uses the same server and user as above. The default mock settings omit `blurScale`, which triggers migration and a delayed write. Pass `--migrated-settings` to seed the current scale. With `--serial-db` the fake DB8 bridge finishes one request before serving the next one. This models contention without assuming a specific TV schedules its requests this way.
 
 ```bash
 export MIXFIN_SERVER_MS=60 MIXFIN_CPU=1 MIXFIN_INDEX_READS=1
@@ -143,19 +145,29 @@ For baseline timings on 2.13.7, omit the two limits `MIXFIN_BROWSE_READS` and `M
 
 ## Validation scope
 
-The [TrueHD investigation and LG test plan](documentations/mixfin/TRUEHD-WEBOS.es.md) covers the experimental audio changes. See [settings and profile recovery](documentations/mixfin/PERSISTENCIA.es.md) for update behavior on both branches. The published Alpha 1 predates these changes.
+The [TrueHD investigation and LG test plan](documentations/mixfin/TRUEHD-WEBOS.md) covers the experimental audio changes. See [settings and profile recovery](documentations/mixfin/STORAGE.md) for update behavior on both branches. The published Alpha 1 predates these changes.
 
-The [Alpha 4 prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) uses [revision c636653e](https://github.com/vbasilcowich/luna-webos-mixfin/tree/c636653e35b1b293ee3730d7fd51dcfda7741f05) from `experimental/webos-playback`. The [in-place update guide](documentations/mixfin/PRUEBAS-LG.es.md) covers both 2.13.0 packages, 2.13.1 and 2.13.2. The distributed IPK is 16,009,260 bytes. Its SHA-256 is `f34a15d945597f8c0ad49919c29bad23eb7b060ad8be156336450653f9f82f02`.
+### Alpha 5 · 2.13.8
 
-The extracted package has the same application ID, service ID and entry point as Alpha 3. The app vendor now reads Mixfin. The release includes the matching source location, licenses and privacy notice. All 1,632 client tests and 261 interface checks passed. The [storage report](documentations/mixfin/PERSISTENCIA.es.md) separates mock upgrades from hardware validation. The [About report](documentations/mixfin/IDENTIDAD.es.md) covers QR destinations and the Jellyfin client name. The existing ESLint and translation findings remain open.
+The [Alpha 5 release](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5) distributes the tested [b0783fb0 package](https://github.com/vbasilcowich/luna-webos-mixfin/tree/b0783fb018e54d60bcac5ebcf295ad9e14a77996) unchanged. It contains 16,341,478 bytes. SHA-256 `3a1947f45d2b86b1c184f2e0dd25354558d226280c7b54f94fc04651a6f797ff`. [Installation](documentations/mixfin/LG-TESTING.md) · [Beta 1 proposal](documentations/mixfin/BETA.md)
 
-See the [experimental webOS report](documentations/mixfin/REPRODUCCION-EXPERIMENTAL.es.md) for the playback fixes, chapter visibility comparison and package checks.
+- The package retained its app and service IDs. The source reference, notices, entry points, four script preloads and packaged assets were checked. Syntax parsing covered 133 scripts at ES5 and 59 at ES2018.
+- 1,649 client tests and 261 interface checks passed. The extracted IPK also passed splash, startup context loss and retry, track selection, TrueHD request and H.264/AAC playback checks. Two launches after a simulated direct update from Alpha 4 retained the session and preferences.
+- The [LG CX owner](documentations/mixfin/STARTUP-TIMES.md#lg-cx-result) reported a visible loading screen, loading in under ten seconds and Dolby Vision and Dolby Atmos without noticeable delay. The [six cloud timings](documentations/mixfin/STARTUP-TIMES.md#published-ipk) exclude the OS launch. Repeated cold starts and the actual receiver input are still open.
+
+### Earlier packages
+
+The [Alpha 4 prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) uses [revision c636653e](https://github.com/vbasilcowich/luna-webos-mixfin/tree/c636653e35b1b293ee3730d7fd51dcfda7741f05) from `experimental/webos-playback`. The [archived Spanish update guide](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) covers both 2.13.0 packages, 2.13.1 and 2.13.2. The distributed IPK is 16,009,260 bytes. Its SHA-256 is `f34a15d945597f8c0ad49919c29bad23eb7b060ad8be156336450653f9f82f02`.
+
+The extracted package has the same application ID, service ID and entry point as Alpha 3. The app vendor now reads Mixfin. The release includes the matching source location, licenses and privacy notice. All 1,632 client tests and 261 interface checks passed. The [storage report](documentations/mixfin/STORAGE.md) separates mock upgrades from hardware validation. The [About report](documentations/mixfin/BRANDING.md) covers QR destinations and the Jellyfin client name. The existing ESLint and translation findings remain open.
+
+See the [experimental webOS report](documentations/mixfin/EXPERIMENTAL-PLAYBACK.md) for the playback fixes, chapter visibility comparison and package checks.
 
 The [seven-phase report](documentations/mixfin/README.md) records the source inventory, outcomes and visual samples. The first Alpha 1 IPK was built from [46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949). Later test and documentation changes do not affect its app code. SHA-256 `0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d`.
 
 The [Alpha 1 launcher update](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.0-alpha.1/Mixfin-2.13.0-webOS5-44096271.ipk) was built from [44096271](https://github.com/vbasilcowich/luna-webos-mixfin/tree/440962713c7481900364f9cc3a0d1bb072096728). It keeps the original package ID and version. The original tag points to the first build. Use the revision in each package’s `SOURCE.txt` for the matching sources. Updated IPK SHA-256 `66773b2e6349e2db9033a6b0ca51a60cb778f4af546e7c9e414d38bc2a59989c`.
 
-The [Mixfin identity report](documentations/mixfin/IDENTIDAD.es.md) records the later test build from 41a84432, including the mock discovery check, screenshots, package checksum and regression comparison.
+The [Mixfin identity report](documentations/mixfin/BRANDING.md) records the later test build from 41a84432, including the mock discovery check, screenshots, package checksum and regression comparison.
 
 Cloud tests used Node.js 24.22.3, Chromium 156 at 1920 × 1080 with a webOS Chrome 68 user agent, software WebGL and Playwright 1.62.1. The managed browser blocked direct file navigation. Playwright served the extracted files at a simulated origin. LG file loading, WebGL allocation, DB8, decoder access from the player frame, Magic Remote behavior, long sessions and real HDMI output remain device checks. TV hardware tests require the owner's approval.
 
@@ -164,6 +176,6 @@ Cloud tests used Node.js 24.22.3, Chromium 156 at 1920 × 1080 with a webOS Chro
 1. With the device owner's permission, test coexistence, launch, suspend, resume, Magic Remote navigation and exit. Check that the original Litefin app and login remain intact.
 2. On a real Jellyfin server, start with H.264/AAC. Check Direct Play, remux or transcode in the dashboard. Record the reason for conversion. Test seeking, resuming, audio switching, subtitles off, external SRT, embedded subtitles, ASS and PGS.
 3. For the reference setup (LG OLED55CX6LA, webOS 5, firmware 04.63.25, DTS Restore Plus, Hisense AX5140Q), record HDMI connection, eARC and digital output settings. Compare Auto, DTS enabled and disabled using known legal DTS core and DTS-HD samples. Keep other variables fixed.
-4. Record the selected track, server method, audible result, synchronization and receiver indication separately. A generic DTS indicator may reflect core playback. Mark MA and passthrough unknown without independent confirmation. Revert to Auto after testing.
+4. Record the selected track, server method, audible result, synchronization and receiver indication separately. A generic DTS indicator may reflect core playback. Mark MA and passthrough unknown without independent confirmation. Restore the original app preference after testing.
 
 See [how to report results safely](CONTRIBUTING.md) and [open work](PROYECTO.md).

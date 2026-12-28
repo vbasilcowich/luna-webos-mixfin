@@ -1,5 +1,7 @@
 # Pantalla de carga de Mixfin 2.13.7
 
+[English](SPLASH.md) · [Guía de Alpha 5](PRUEBAS-LG.es.md) · [Pruebas para beta](BETA.es.md)
+
 ![Imagen de carga nativa de Mixfin](../../assets/mixfin/splash.png)
 
 La versión [experimental 2.13.7](https://github.com/vbasilcowich/luna-webos-mixfin/tree/adbc456d5482fac46f2730eae4e10459c7f04b6e) usa el mismo identificador `io.github.vbasilcowich.luna`. Para probarla desde la 2.13.4 o la 2.13.6, actualiza sobre la instalación existente y conserva los datos.

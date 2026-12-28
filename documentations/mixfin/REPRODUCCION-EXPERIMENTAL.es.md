@@ -1,5 +1,7 @@
 # Reproducción experimental en webOS
 
+[English](EXPERIMENTAL-PLAYBACK.md) · [Guía de Alpha 5](PRUEBAS-LG.es.md) · [Pruebas para beta](BETA.es.md)
+
 La referencia [89e97309](https://github.com/vbasilcowich/luna-webos-mixfin/commit/89e9730925fc69720b16f523b3b246967c80e783) guarda el estado anterior sin modificar ningún archivo. La corrección de las fichas está en [main](https://github.com/vbasilcowich/luna-webos-mixfin/commit/0047c4b1786440d0c8ba00ae5e157f73b4478948) y [en la rama experimental](https://github.com/vbasilcowich/luna-webos-mixfin/commit/3eb009266073eb07fe54f20191d1c767fc16a710). El resto de los cambios descritos aquí se limita a `experimental/webos-playback`.
 
 ## Diagnóstico de los 34 resultados pendientes
