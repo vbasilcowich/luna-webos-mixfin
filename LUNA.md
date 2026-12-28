@@ -91,6 +91,21 @@ unset MIXFIN_LIMIT_MS MIXFIN_SERVER_MS
 
 A numeric MIXFIN_DB delays each simulated database operation in milliseconds. Use local for no bridge, silent for no replies and probe for an unanswered first read. The stall test holds only the optional game-library request open. MIXFIN_CPU selects the Chromium CPU throttling factor. The `--no-plugin` fixture returns HTTP 404 on optional plugin routes. `MIXFIN_INDEX_READS=1` checks that the first focus move needs just one request for the game index. To reproduce an earlier result, point LUNA_ROOT at the extracted 2.13.4 or 2.13.5 app and run the same timing script from this checkout. Omit MIXFIN_LIMIT_MS and MIXFIN_INDEX_READS to record times and counts outside the new targets.
 
+### Cold start with a saved device ID
+
+The standard fixture already has a server, an account and a completed wizard. It lets the app generate a device ID. Add `--saved-device` to seed a synthetic ID and verify that the request for the user profile carries that ID. The benchmark never prints the authorization header. Each command still starts a fresh browser. Run the same commands with `LUNA_ROOT` pointing to each extracted package.
+
+```bash
+for run in 1 2 3; do
+    MIXFIN_CPU=1 MIXFIN_DB=150 MIXFIN_SERVER_MS=60 \
+        node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin --saved-device
+    MIXFIN_CPU=4 MIXFIN_DB=250 MIXFIN_SERVER_MS=1000 \
+        node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin --saved-device
+done
+```
+
+All times are in milliseconds. `home` records the first visible focusable element on Home with the libraries loaded. `afterHome` measures the additional wait for a visible move with Down, including the two animation frames. Use `ready` for the total. `MIXFIN_LIMIT_MS=10000` checks the total in either mode.
+
 ## Validation scope
 
 The [TrueHD investigation and LG test plan](documentations/mixfin/TRUEHD-WEBOS.es.md) covers the experimental audio changes. See [settings and profile recovery](documentations/mixfin/PERSISTENCIA.es.md) for update behavior on both branches. The published Alpha 1 predates these changes.

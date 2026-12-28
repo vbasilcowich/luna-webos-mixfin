@@ -19,9 +19,22 @@ export async function launchTime({ page, entry, errors }) {
         });
     }
     const hangGames = process.argv.includes('--stall-games');
+    const savedDevice = process.argv.includes('--saved-device');
+    const device = 'mixfin-benchmark-tv';
+    let restoredDevice = false;
+    if (savedDevice) {
+        await page.addInitScript((id) => {
+            if (window === window.top) localStorage.setItem('mixfin__deviceId', JSON.stringify(id));
+        }, device);
+    }
     let indexReads = 0;
     page.on('request', (request) => {
         if (request.method() === 'GET' && request.url() === 'http://jellyfin.test/Moonfin/Games/Libraries') indexReads++;
+        if (savedDevice && request.method() === 'GET' && request.url().startsWith('http://jellyfin.test/Users/')) {
+            const headers = request.headers();
+            const auth = headers.authorization || headers['x-emby-authorization'] || '';
+            if (auth.includes('DeviceId="' + device + '"')) restoredDevice = true;
+        }
     });
     if (hangGames) {
         await page.route('http://jellyfin.test/Moonfin/Games/Libraries', (route) => {
@@ -111,7 +124,9 @@ export async function launchTime({ page, entry, errors }) {
         const renderer = window.__moonfin.renderer.stage.renderer.mode;
         return { renderer, home, calls, finds, cancels };
     });
-    console.log(JSON.stringify({ db, cpu, server, ...result, ready, indexReads }));
+    const afterHome = ready - result.home;
+    console.log(JSON.stringify({ db, cpu, server, ...result, ready, indexReads, afterHome, savedDevice }));
+    if (savedDevice) assert.ok(restoredDevice, 'Expected the stored device ID on the synthetic user request');
     if (hangGames || process.argv.includes('--no-plugin')) assert.ok(indexReads > 0);
     if (process.env.MIXFIN_INDEX_READS) assert.equal(indexReads, Number(process.env.MIXFIN_INDEX_READS));
     await page.keyboard.press('ArrowUp');

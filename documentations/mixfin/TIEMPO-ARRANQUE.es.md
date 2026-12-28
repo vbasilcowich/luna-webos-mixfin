@@ -82,6 +82,23 @@ Playwright sirvió los archivos extraídos de los IPK a Chromium 156 desde un or
 
 El IPK de prueba tiene 16.011.096 bytes y SHA-256 `920084c67456c40d4427183ebb995547ef5b84e965f4550b190a7e8b04686a60`. Mantiene `io.github.vbasilcowich.luna`. Para comparar en la LG se puede actualizar directamente desde 2.13.4, sin instalar versiones intermedias ni borrar datos.
 
+## Arranque con el identificador de dispositivo guardado
+
+Las pruebas anteriores tenían un servidor, una sesión y un asistente completado. Al faltar el identificador de dispositivo, cada proceso debía generar uno y guardarlo. En esta comparación se precargó también un identificador ficticio y se verificó que Mixfin lo usara para consultar el perfil. El navegador se inició de cero en cada apertura. Se mantuvieron los [mismos IPK y el mismo criterio de navegación](../../LUNA.md#cold-start-with-a-saved-device-id).
+
+Se simuló Jellyfin sin el complemento y se usó Canvas 2D. La primera condición aplica 60 ms por petición y 150 ms por operación de DB8. La segunda aplica 1.000 ms por petición, 250 ms por operación de DB8 y CPU ralentizada 4×. Los tiempos se expresan en segundos. Cada columna de medianas se calcula por separado sobre tres aperturas, por lo que las medianas de los dos tramos pueden no sumar la mediana total.
+
+| Jellyfin | Versión | Hasta Inicio | Desde Inicio hasta ↓ | Total | Tres tiempos totales |
+| --- | --- | ---: | ---: | ---: | --- |
+| 60 ms | 2.13.4 | 3,533 | 0,603 | 4,129 | 4,113 / 4,129 / 4,306 |
+| 60 ms | 2.13.6 | 1,157 | 0,665 | 1,822 | 2,195 / 1,700 / 1,822 |
+| 1.000 ms | 2.13.4 | 9,894 | 3,382 | 13,657 | 13,760 / 13,657 / 12,622 |
+| 1.000 ms | 2.13.6 | 4,053 | 4,081 | 8,473 | 7,240 / 8,473 / 8,688 |
+
+En estas seis aperturas de 2.13.6, el primer movimiento llegó antes de diez segundos. La mejora se concentró en el tiempo hasta Inicio. En la condición más lenta, el tramo posterior fue más largo en 2.13.6 (mediana de 4,081 s frente a 3,382 s). Con tres muestras por condición no se puede atribuir esa diferencia a un cambio concreto. La prueba excluye el tiempo que webOS tarda en iniciar la aplicación desde el icono.
+
+En la prueba anterior de 10,306 s sin identificador guardado, el foco de Inicio apareció a los 5,984 s. El primer movimiento visible tardó otros 4,322 s. En los otros dos intentos esa segunda parte duró 4,129 y 4,293 s. La mayor variación se produjo antes de aparecer Inicio. La prueba no identifica el origen de la espera de más de 30 s en la LG.
+
 ## Prueba pendiente en la LG
 
 1. Si se prueba esta versión, actualizar sobre la 2.13.4 con el mismo identificador. Conservar los datos. Mantener el mismo servidor, usuario, tema, red y ajustes para que los tiempos sean comparables.
