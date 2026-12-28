@@ -102,6 +102,23 @@ for (const locale of ['es', 'en-us']) {
     assert.ok(strings[keys.indexOf('ServerPluginMissing')]);
 }
 console.log('OK: webOS manifest, source, notices, local artwork and localization');
+// The webOS-compatible PDF.js build needs the CVE-2024-4367 mitigation at every document open.
+const assets = 'interface/assets';
+const readers = readdirSync(join(process.env.LUNA_ROOT, assets)).filter((file) => /^Reader-.*\.js$/.test(file));
+assert.ok(readers.length, 'Expected a packaged book reader');
+for (const reader of readers) {
+    const source = read(join(assets, reader)).toString();
+    const calls = source.match(/\.getDocument\(/g) || [];
+    const safe = source.match(/\.getDocument\(\{[^{}]*\bisEvalSupported:(?:!1|false)\}\)/g) || [];
+    assert.ok(calls.length && calls.length === safe.length, 'Check PDF.js isEvalSupported in ' + reader);
+}
+assert.ok(
+    !readdirSync(process.env.LUNA_ROOT, { recursive: true }).some((name) =>
+        name.split(/[\\/]/).includes('node_modules')
+    ),
+    'Unexpected dependency tree in IPK'
+);
+console.log('OK: PDF.js font evaluation disabled and no node_modules directory in the application');
 for (const [folder, v] of [
     ['js', 2018],
     ['interface/assets', 5]
