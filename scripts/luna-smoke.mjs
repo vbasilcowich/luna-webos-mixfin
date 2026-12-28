@@ -20,9 +20,10 @@ const library = {
 };
 const fromDisk = process.argv.includes('--file');
 const shell = process.argv.includes('--shell');
-const direct = process.argv.includes('--aac');
+const advanced = process.argv.includes('--advanced');
+const direct = process.argv.includes('--aac') || advanced;
 const trueHdDirect = process.argv.includes('--truehd-direct');
-const forceConversion = process.argv.includes('--force-transcode');
+const forceConversion = process.argv.includes('--force-transcode') || advanced;
 const trueHd = trueHdDirect || process.argv.includes('--truehd');
 const clients = new Set();
 const offers = [];
@@ -444,19 +445,37 @@ try {
         } else if (forceConversion) {
             await page.goto(entry);
             await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
-            await page.evaluate(
-                (id) =>
-                    window.__moonfin.router.to('/player/' + id, {
-                        mediaSourceId: id,
-                        audioStreamIndex: 1,
-                        subtitleStreamIndex: -1,
-                        forceTranscode: true
-                    }),
-                movies[1].Id
-            );
+            if (advanced) {
+                const path = '/details/' + movies[1].Id;
+                await page.evaluate((p) => window.__moonfin.router.to(p), path);
+                await page.waitForFunction(
+                    (p) =>
+                        window.__moonfin.router.state.path === p &&
+                        window.__moonfin.activeElement()?.lng?.worldAlpha > 0,
+                    path
+                );
+                await page.waitForTimeout(1200);
+                await page.keyboard.press('Enter', { delay: 1600 });
+                await page.waitForTimeout(1200);
+                assert.equal(await page.evaluate(() => window.__moonfin.router.state.path), path);
+                await press('ArrowDown');
+                await press('Enter');
+            } else {
+                await page.evaluate(
+                    (id) =>
+                        window.__moonfin.router.to('/player/' + id, {
+                            mediaSourceId: id,
+                            audioStreamIndex: 1,
+                            subtitleStreamIndex: -1,
+                            forceTranscode: true
+                        }),
+                    movies[1].Id
+                );
+            }
             for (let i = 0; i < 120 && !offers.length; i++) await page.waitForTimeout(100);
             const body = offers.find((request) => request.AudioStreamIndex === 1);
             assert.ok(body, 'Expected a playback request for the selected AAC track');
+            if (advanced) assert.equal(body.MaxStreamingBitrate, 2000000, 'Expected the second quality option');
             assert.equal(body.SubtitleStreamIndex, -1);
             assert.equal(body.EnableTranscoding, true);
             assert.equal(body.EnableDirectPlay, false);
