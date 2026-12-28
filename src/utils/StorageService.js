@@ -20,6 +20,7 @@
  * ============================================================================
  */
 
+import { snapshot } from '../../integration/moonfin/persistence.js';
 import { logger } from './Logger.js';
 
 const log = logger.create('Storage');
@@ -82,9 +83,28 @@ class StorageService {
         // Bulk-read every key from localStorage into memory
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
-            if (key !== null) {
-                this._cache.set(key, localStorage.getItem(key));
+            // The UI and player share an origin, never a per-user settings blob.
+            if (key === null || key.startsWith('mixfin_')) continue;
+            let raw = localStorage.getItem(key);
+            const profile = key.startsWith('litefin:user_settings_');
+            if (profile || key === 'litefin:sessions' || key === 'litefin:serverSessions') {
+                try {
+                    const value = snapshot(JSON.parse(raw));
+                    if (profile) {
+                        for (const name of Object.keys(value)) {
+                            if (name.startsWith('mixfin_')) delete value[name];
+                        }
+                    }
+                    const clean = JSON.stringify(value);
+                    if (raw !== clean) {
+                        raw = clean;
+                        localStorage.setItem(key, clean);
+                    }
+                } catch {
+                    log.warn('Could not migrate a local profile or session');
+                }
             }
+            this._cache.set(key, raw);
         }
 
         // Mixfin's same-origin player document borrows the active Jellyfin
@@ -141,7 +161,7 @@ class StorageService {
             'pref:showProfilesOnResume',
             'litefin:skip_profiles_once'
         ];
-        if (globalKeys.includes(key)) return true;
+        if (key.startsWith('mixfin_') || globalKeys.includes(key)) return true;
         if (key.startsWith('serverPlugin:available:')) return true;
         if (key.startsWith('litefin:user_settings_')) return true;
         if (key.startsWith('pin:')) return true;
