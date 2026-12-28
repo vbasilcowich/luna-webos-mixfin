@@ -6,10 +6,11 @@ Mismo entorno de Cloud, Node 24.22.3 y dependencias bloqueadas por Litefin. Se e
 | --- | ---: | ---: | ---: | ---: |
 | Litefin 4393e0c7 | 1574 | 1540 | 18 | 16 |
 | Mixfin 85e03a76 | 1578 | 1544 | 18 | 16 |
+| Mixfin 46eafdd9 | 1582 | 1548 | 18 | 16 |
 
-Coinciden las 34 ubicaciones de fallos y cancelaciones en ambas ejecuciones. Las cuatro pruebas adicionales de Mixfin pasaron. Esta comparación usa el mismo límite de tiempo en ambas versiones. No permite descartar fallos en el hardware ni identificar por sí sola la causa de cada incidencia.
+Coinciden las 34 ubicaciones de fallos y cancelaciones en las tres ejecuciones. Las ocho pruebas adicionales respecto a Litefin pasaron. Esta comparación usa el mismo límite de tiempo en las tres versiones. No permite descartar fallos en el hardware ni identificar por sí sola la causa de cada incidencia.
 
-También pasaron las 130 pruebas específicas y tres recorridos sobre el IPK extraído. Consulta el [procedimiento y sus límites](../../LUNA.md).
+En la revisión 46eafdd9 pasaron las 153 pruebas específicas y las 261 comprobaciones de la interfaz integrada. Consulta el [informe de las siete fases](../mixfin/README.md) y el [procedimiento](../../LUNA.md).
 
 ## Incidencias comunes por archivo y línea
 

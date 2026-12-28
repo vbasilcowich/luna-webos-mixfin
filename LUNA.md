@@ -1,24 +1,37 @@
 # Building and testing Mixfin
 
-## Design
+## What runs on the TV
 
-Mixfin uses the Normal webOS build. It targets Chromium 63 syntax for the Chromium 68 generation of webOS 5. The app ID is `io.github.vbasilcowich.luna` and the discovery service is `io.github.vbasilcowich.luna.service`. Litefin uses `org.litefin.app`. Check both IDs before any device trial.
+The **Normal** IPK launches `interface/index.html`. This is Moonfin Smart TV 3.2.0 at [a678aa24](https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838), built locally as classic SystemJS scripts for older webOS browsers. The [patch](integration/moonfin.patch) selects the Mixfin video component, replaces playback settings with Litefin entry points, changes the client name and storage namespace, limits GPU texture memory on older browsers and removes calls to the Moonfin companion service. The standalone app and discovery service remain `io.github.vbasilcowich.luna` and `io.github.vbasilcowich.luna.service`. Existing Luna CX Test builds use these same IDs. Litefin uses `org.litefin.app`.
 
-The home shortcuts have their own section in Litefin's FocusManager. Library browsing keeps pagination, filters and the virtual grid. The backdrop request waits 180 ms after selection and uses a 960 px image to limit work during repeated key presses. Details default to the left backdrop layout and respect saved preferences.
+The [video component](integration/moonfin/Player.jsx) mounts the packaged Litefin document in a local frame for playback and player settings. The parent keeps the browsing stack. The child uses a single-use function to receive an in-memory session, then owns focus until it closes. [Request mapping](integration/moonfin/request.mjs) handles version, track indices, explicit subtitle-off, ordered queues and resume ticks. The player runs its own intros. Alternate Jellyfin accounts have to match saved server and user information. Neither the route nor the packaged document embeds credentials. The normal signed-in UI still stores its own authentication data on the device. Clear stored profiles before sharing a device. Never publish session data.
 
-Playback uses the Litefin player, track dialogs and webOS capability profile. Player changes concern subtitle font choices and fallbacks. The DTS override allows Jellyfin to consider DTS and related HD variants for MKV. Auto relies on the existing device checks. On webOS 5 an inconclusive probe can leave DTS unavailable. The app keeps remux and transcode fallbacks.
+The video player, OSD, webOS adapter, codec probes and device profile come from the earlier Mixfin base. Playback options live in Litefin. The interface's music, previews and reader features use their own components. The project targets Jellyfin video. The presence of menus for other providers and optional services is not a compatibility guarantee. Some server-specific functions need a plugin. Shared playback sessions and the behavior of live streams need real server testing.
 
-## Reproduce the desktop checks
+The original Mixfin HTML interface is still at `index.html`. Red during boot or a failed UI startup selects this fallback. The launcher waits up to 45 seconds for initialization. Test the fallback separately because it has its own profile store.
 
-Use a fresh checkout, Node.js 24, npm and Bash. Save any local packages elsewhere before packaging. The build cleans the output directory and root IPKs. The commands below do not connect to a TV.
+## Reproduce the build
+
+Use Linux with Node.js 24, npm, Git, tar and dpkg-deb. Save local IPKs elsewhere because packaging cleans root IPKs and dist. A build does not contact a TV.
 
 ```bash
 npm ci
+npm run build:interface
+node --conditions=browser scripts/mixfin-inventory.mjs
 npm run package:webos-normal
-node --test --test-timeout=5000 tests/{MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch}.test.js
 ```
 
-For browser checks use Linux with Chromium, FFmpeg with libx264 and AAC, and dpkg-deb. Set CHROMIUM to the browser executable if it differs from /usr/bin/chromium. Playwright is a separate test dependency. The following commands run against the unpacked IPK. Omit the extraction and unset LUNA_ROOT to test dist/normal instead.
+The first interface build fetches the pinned public commit into an ignored Git cache and runs npm ci against Moonfin's lockfile. To use an existing local clone set MIXFIN_SOURCE to its absolute path. The Normal packaging command also builds the interface if needed. Other upstream variant commands still produce their own original build targets. For a clean rebuild use a fresh checkout. The root manifest is a template. Inspect the final manifest in the IPK.
+
+## Reproduce checks
+
+```bash
+node --test --test-timeout=5000 tests/{MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
+ui_dir=$(node --input-type=module -e 'import { prepare } from "./scripts/mixfin-ui.mjs"; console.log(prepare())')
+(cd "$ui_dir" && node scripts/checks.mjs)
+```
+
+Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your executable differs from /usr/bin/chromium. The checks use a synthetic server and library. CAPTURES saves the images and provides time for visual inspection.
 
 ```bash
 tools_dir="$(mktemp -d)"
@@ -26,23 +39,21 @@ npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
 dpkg-deb -x Luna-CX-2.13.0-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
-cat "$LUNA_ROOT/SOURCE.txt"
+cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
+for flag in --tracks --aac --setup --gallery; do
+    mkdir -p "$tools_dir/$flag"
+    CAPTURES="$tools_dir/$flag" node scripts/luna-smoke.mjs --shell "$flag" || exit 1
+done
 node scripts/luna-smoke.mjs --no-hero
 node scripts/luna-smoke.mjs --aac
 node scripts/luna-smoke.mjs
 ```
 
-## Observed results
+## Validation scope
 
-Node 24.22.3, Chromium 156 at 1920 × 1080 and Playwright 1.62.1. The browser uses a webOS user agent and synthetic Jellyfin responses. Desktop Chromium has a different media stack and JavaScript engine from the TV.
+The [seven-phase report](documentations/mixfin/README.md) records the source inventory, outcomes and visual samples. The production IPK was built from [46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949). Later test and documentation changes do not affect its app code. SHA-256 `0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d`.
 
-| Check | Result |
-| --- | --- |
-| Package from [85e03a76](https://github.com/vbasilcowich/luna-webos-mixfin/commit/85e03a764b38db27db58531794c649c8e39f6ac5) | Built and extracted. Checked app and service IDs, notices and source revision. 59 JS files in dist/normal/js parsed as ECMAScript 2018. |
-| Focused suite | 130 passed. See [full suite comparison](documentations/luna/RESULTADOS.md) for inherited failures. |
-| Navigation | Passed with and without the carousel. Back from details restored the second library card. |
-| Static MP4 | Playback advanced past one second with synthetic H.264 and silent AAC. |
-| Mocked DTS-HD and SRT | PlaybackInfo received audio index 2 and subtitle index 3. The app requested a static MKV. The fixture contains no DTS audio. |
+Cloud tests used Node.js 24.22.3, Chromium 156 at 1920 × 1080 with a webOS Chrome 68 user agent, software WebGL and Playwright 1.62.1. The managed browser blocked direct file navigation. Playwright served the extracted files at a simulated origin. LG file loading, WebGL allocation, DB8, decoder access from the player frame, Magic Remote behavior, long sessions and real HDMI output remain device checks. TV hardware tests require the owner's approval.
 
 ## Physical validation still needed
 

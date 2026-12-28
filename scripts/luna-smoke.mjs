@@ -160,15 +160,19 @@ await page.addInitScript(
             });
             save('jellyfin_active_server', 'local');
             save('jellyfin_active_user', userId);
-            const profile = JSON.parse(new URL(location.href).searchParams.get('profile') || '{}');
+            const options = new URL(location.href).searchParams;
+            const profile = JSON.parse(options.get('profile') || '{}');
             save('settings', {
                 ...profile,
                 uiLanguage: 'es',
-                autoLoginBehavior: 'lastUser',
+                autoLoginBehavior: options.has('profiles') ? 'disabled' : 'lastUser',
                 updateNotificationsEnabled: false,
-                screensaverEnabled: false
+                screensaverEnabled: options.has('idle'),
+                screensaverTimeout: 4,
+                screensaverBackdrop: 'black',
+                screensaverComponent: 'clock'
             });
-            save('setupWizard', { ['local_' + userId]: 1 });
+            if (!options.has('firstRun')) save('setupWizard', { ['local_' + userId]: 1 });
             if (!direct) localStorage.setItem('player:enableDts', 'enable');
             return;
         }
@@ -271,6 +275,7 @@ await page.route('**/*', async (route) => {
     else if (movie && p.endsWith(movie.Id)) json = movie;
     else if (p.includes('PlaybackInfo'))
         json = { MediaSources: (movie || movies[0]).MediaSources, PlaySessionId: 'mock' };
+    else if (p.endsWith('/Users/Public')) json = [{ Id: userId, Name: 'Luna', HasPassword: true }];
     else if (/Plugins|PublicUsers|\/Sessions$/.test(p)) json = [];
     else if (p.includes('DisplayPreferences')) json = { CustomPrefs: {} };
     return route.fulfill({ headers, json });
@@ -314,9 +319,11 @@ async function reach(selector, direction) {
 }
 try {
     if (shell) {
-        const exercise = process.argv.includes('--gallery')
-            ? (await import('./mixfin-gallery.mjs')).gallery
-            : (await import('./mixfin-check.mjs')).exercise;
+        const exercise = process.argv.includes('--setup')
+            ? (await import('./mixfin-setup.mjs')).setup
+            : process.argv.includes('--gallery')
+              ? (await import('./mixfin-gallery.mjs')).gallery
+              : (await import('./mixfin-check.mjs')).exercise;
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';

@@ -49,7 +49,11 @@ export async function exercise({ page, entry, movies, direct, press, capture, re
     assert.equal(requests[0]?.path, '/Videos/' + movie.Id + '/stream.' + (direct ? 'mp4' : 'mkv'));
     assert.equal(requests[0]?.static?.toLowerCase(), 'true');
     assert.equal(await page.evaluate(() => localStorage.getItem('litefin:serverSessions')), null);
-    await page.keyboard.press('Escape');
+    if (direct) {
+        await frame.locator('body').evaluate(() =>
+            document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, keyCode: 461, cancelable: true }))
+        );
+    } else await page.keyboard.press('Escape');
     await route('/details/' + movie.Id);
     await back();
     await route('/library/' + library.Id);

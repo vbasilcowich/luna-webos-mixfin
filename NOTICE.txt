@@ -1,4 +1,4 @@
-Mixfin for LG webOS (launcher name Luna CX Test)
+Mixfin for LG webOS (previously Luna CX Test)
 https://github.com/vbasilcowich/luna-webos-mixfin
 
 Mixfin changes are made available under the Mozilla Public License, v. 2.0.

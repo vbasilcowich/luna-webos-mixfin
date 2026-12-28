@@ -14,6 +14,12 @@ Start a branch from main. Keep changes scoped to webOS where possible. Preserve 
 
 Include a regression test when practical, list the commands you ran and identify any checks requiring hardware. Use synthetic screenshots for visual changes. Preserve existing credits and license headers. Add source, version and redistribution terms for each new dependency or asset. Submit your own changes under [MPL 2.0](LICENSE).
 
+## Update the Moonfin interface
+
+The source revision is pinned in [scripts/mixfin-ui.mjs](scripts/mixfin-ui.mjs). Keep the patch in [integration/moonfin.patch](integration/moonfin.patch) and the bridge in [integration/moonfin](integration/moonfin). Changes under `.build` are temporary. Keep the cache, downloaded dependencies, local sessions and binaries out of commits.
+
+When updating the revision, review upstream notices, rerun the [inventory](scripts/mixfin-inventory.mjs) and compare the old and new categories and routes. Report any lost controls, even if the total still meets the threshold. Build the Normal IPK and check both playback and the fallback. See [the visual samples](documentations/mixfin/README.md).
+
 ## Track Litefin upstream
 
 ```sh
