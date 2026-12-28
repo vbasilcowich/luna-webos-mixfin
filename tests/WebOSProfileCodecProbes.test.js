@@ -176,3 +176,64 @@ test('Luna CX webOS 5: explicit DTS permits MKV direct candidates without adding
         for (const entry of hls) assert.doesNotMatch(entry.AudioCodec || '', /dts|dca/i);
     }
 });
+
+test('webOS 5: an MP4 mlpa hint never automatically declares TrueHD passthrough', async () => {
+    for (const hint of ['', 'maybe', 'probably']) {
+        for (const setting of ['auto', 'disable']) {
+            const profile = await loadProfile({
+                webosVersion: 5,
+                answer: answers({ mlpa: hint, 'ec-3': 'probably', 'ac-3': 'probably' }),
+                settings: { enableTrueHd: setting, enableDts: 'enable', enableEac3: 'enable' }
+            });
+            const caps = profile.getDeviceCapabilities();
+            assert.equal(caps.trueHdProbe, hint || 'unknown');
+            assert.equal(caps.truehd, false);
+            const request = profile.buildJellyfinProfile({ backend: 'webos' });
+            const codecs = directPlayAudioCodecs(request);
+            for (const codec of ['ac3', 'eac3', 'aac', 'dts', 'dtshd', 'flac', 'opus'])
+                assert.ok(codecs.has(codec), codec);
+            for (const list of [
+                request.DirectPlayProfiles,
+                request.DirectStreamProfiles,
+                request.TranscodingProfiles
+            ]) {
+                for (const row of list) assert.doesNotMatch(row.AudioCodec || '', /truehd|mlp/);
+            }
+            assert.ok(
+                request.CodecProfiles.some((row) => row.Codec === 'truehd,mlp' && row.Conditions[0].Value === '0')
+            );
+        }
+    }
+});
+
+test('webOS 5: only explicit native video trials offer TrueHD, respecting channel caps and HLS fallback', async () => {
+    for (const limit of [-1, 6]) {
+        const { buildJellyfinProfile } = await loadProfile({
+            webosVersion: 5,
+            answer: answers({ 'ec-3': 'probably', 'ac-3': 'probably' }),
+            settings: { enableTrueHd: 'enable', enableDts: 'disable', allowedAudioChannels: limit }
+        });
+        const native = buildJellyfinProfile({ backend: 'webos' });
+        const mkv = native.DirectPlayProfiles.find((row) => row.Container === 'mkv');
+        assert.match(mkv.AudioCodec, /truehd,mlp/);
+        assert.doesNotMatch(mkv.AudioCodec, /dts/);
+        assert.match(native.DirectStreamProfiles[0].AudioCodec, /truehd/);
+        assert.doesNotMatch(native.DirectPlayProfiles.find((row) => row.Container === 'hls').AudioCodec, /truehd|mlp/);
+        assert.ok(
+            native.CodecProfiles.some(
+                (row) =>
+                    row.Type === 'VideoAudio' &&
+                    (!row.Codec || row.Codec.includes('truehd')) &&
+                    row.Conditions.some(
+                        (c) => c.Property === 'AudioChannels' && c.Value === String(limit > 0 ? limit : 8)
+                    )
+            )
+        );
+        for (const mode of ['auto', 'remux', 'transcode', 'transcodeAudio', 'transcodeVideo']) {
+            const profile = buildJellyfinProfile({ backend: 'webos', playbackMode: mode });
+            for (const row of profile.TranscodingProfiles) assert.doesNotMatch(row.AudioCodec || '', /truehd|mlp/);
+        }
+        const html = buildJellyfinProfile({ backend: 'html5' });
+        assert.ok(!directPlayAudioCodecs(html).has('truehd'));
+    }
+});

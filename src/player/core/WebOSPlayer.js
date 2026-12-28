@@ -69,7 +69,7 @@ const isDtsSupported = () => {
  *
  * WebOS natively decodes standard web audio (AAC, MP3, AC3, E-AC3, PCM), and can pass through
  * discrete DTS streams when DTS decode/passthrough is enabled in settings and supported by the TV.
- * However, Dolby TrueHD and 7.1/lossless streams cannot be decoded by internal WebOS web apps.
+ * A manual lossless trial is a routing preference, not verified passthrough.
  *
  * @param {Object} stream - Audio stream metadata from MediaStreams
  * @returns {boolean} True if WebOS hardware can play this track natively in DirectPlay
@@ -78,7 +78,7 @@ const isWebOSAudioTrackPlayable = (stream) => {
     if (!stream || !stream.Codec) return true;
     const codec = stream.Codec.toLowerCase();
 
-    // Dolby TrueHD: WebOS web applications lack native decode or bitstream capability for TrueHD
+    // The automatic webOS profile does not claim TrueHD.
     if (codec === 'truehd' || codec === 'mlp') return isTrueHdSupported();
 
     // DTS / DTS-HD / DCA multi-channel surround tracks
@@ -2031,21 +2031,11 @@ export class WebOSPlayer {
             } else {
                 const nativeTracks = this._videoElement?.audioTracks;
 
-                // ── Direct-play with no audioTracks yet ───────────────────────
-                // For MKV/MP4 direct-play, WebOS does not populate audioTracks.
-                // That is fine here — JellyfinPlayer already embedded
-                // AudioStreamIndex in the stream URL, so the server is already
-                // serving the correct track. Calling setAudioStreamIndex() now
-                // would fire audiotrackswitchfailed → restart → "play() was
-                // interrupted by a new load request" error on every startup.
-                //
-                // We only need to call setAudioStreamIndex() when audioTracks IS
-                // populated (HLS native path), so the decoder reinitialises on
-                // the right track.  Mid-playback user switches still reach
-                // setAudioStreamIndex() via JellyfinPlayer and will correctly
-                // fire audiotrackswitchfailed → restart if tracks are empty.
-                // ─────────────────────────────────────────────────────────────
-                // ─────────────────────────────────────────────────────────────
+                // A server-selected output carries the requested track. Source
+                // stream indexes do not describe the resulting AC-3/AAC rendition.
+                if (['Transcode', 'DirectStream', 'Remux'].includes(options.playMethod) &&
+                    (!nativeTracks || nativeTracks.length <= 1)) return;
+
                 // Progressive DirectPlay track selection
                 // ─────────────────────────────────────────────────────────────
                 // Retrieve the actual default audio track index from the container streams.
@@ -2080,35 +2070,34 @@ export class WebOSPlayer {
                 const isTrueHdDefault = defaultCodec === 'truehd' || defaultCodec === 'mlp';
                 const isDefaultPlayable = isWebOSAudioTrackPlayable(defaultStream);
 
-                // If the requested track is already the container's default track AND
-                // that default track is confirmed natively decodable, WebOS hardware
-                // is already demuxing and playing it natively.
-                // NOTE: On webOS with TrueHD forced on, the hardware audio pipeline
-                // stays silent on initial load unless kicked with an explicit track switch.
-                // When nativeTracks is populated, bypass this early return so the track switch
-                // below executes and kicks the hardware decoder. When nativeTracks is empty,
-                // return early to prevent false startup failures.
+                // Do not mistake the remaining compatibility track for a missing
+                // TrueHD stream. Report it only after play() resolves, just like
+                // an empty list. A manual default trial with no list is inconclusive.
+                const sourceTracks = options.mediaSource?.MediaStreams?.filter((s) => s.Type === 'Audio') || [];
+                const requested = sourceTracks.find((s) => s.Index === Number(requestedIndex));
+                const trueHdUnavailable = !this._isHls && /^(truehd|mlp)$/i.test(requested?.Codec) &&
+                    (!isTrueHdSupported() || (nativeTracks?.length > 0 && nativeTracks.length < sourceTracks.length));
                 const shouldSkipForDefault = isDefaultTrack && isDefaultPlayable &&
                     (!isTrueHdDefault || !nativeTracks || nativeTracks.length === 0);
 
-                if (shouldSkipForDefault) {
-                    log.info('WebOSPlayer: _applyInitialTracks — requested track', requestedIndex,
-                        'is container default and natively playable. Already playing in hardware, skipping track switch.');
+                if (shouldSkipForDefault && !trueHdUnavailable) {
+                    log.info('WebOSPlayer: using container default', requestedIndex, 'without a native switch.');
                     return;
                 }
 
-                // If audioTracks collection is absent or empty, we cannot switch tracks in the browser
-                if (!nativeTracks || nativeTracks.length === 0) {
+                if (trueHdUnavailable || !nativeTracks || nativeTracks.length === 0) {
                     // Safety check: if the requested track is the container default and natively playable,
                     // do NOT schedule a remux failure restart just because audioTracks is unpopulated.
-                    if (isDefaultTrack && isDefaultPlayable) {
+                    if (!trueHdUnavailable && isDefaultTrack && isDefaultPlayable) {
                         log.info('WebOSPlayer: _applyInitialTracks — requested track matches playable container default with empty audioTracks. Continuing direct play.');
                         return;
                     }
 
                     // Distinguish an unplayable container default from a track index mismatch
                     // so diagnostics don't report misleading "index 1 ≠ container default 1" warnings.
-                    if (isDefaultTrack) {
+                    if (trueHdUnavailable) {
+                        log.warn('[webOS audio] TrueHD track unavailable or ambiguous. Requesting server fallback.');
+                    } else if (isDefaultTrack) {
                         log.warn('WebOSPlayer: _applyInitialTracks — audioTracks empty and container default track',
                             defaultIndex, `(${defaultCodec || 'unknown'}) is not natively playable. Scheduling deferred remux restart.`);
                     } else {
@@ -2119,7 +2108,9 @@ export class WebOSPlayer {
                     // item on it, and a restart while play() is still pending cancels that
                     // play(). A 0 ms timer started here fired before video.play() resolved
                     // (Chromium resolves it only once playback starts).
-                    this._startupTrackSwitchFailure = { listIndex: resolvedIndex };
+                    this._startupTrackSwitchFailure = trueHdUnavailable
+                        ? { listIndex: resolvedIndex, trueHdUnavailable: true }
+                        : { listIndex: resolvedIndex };
                     // Until then the file's default track must not be heard: the element stays
                     // muted, past 'playing' too, until the restart's stop() lifts the mute
                     const video = this._videoElement;
@@ -2928,6 +2919,18 @@ export class WebOSPlayer {
     // Track Selection
     // ========================================================================
 
+    _visibleAudioTracks() {
+        const mediaStreams = this._currentPlayOptions?.mediaSource?.MediaStreams || [];
+        return mediaStreams.filter(s => {
+            if (s.Type !== 'Audio') return false;
+            const codec = (s.Codec || '').toLowerCase();
+            if ((codec === 'truehd' || codec === 'mlp') && !isTrueHdSupported()) return false;
+            if ((codec.includes('dts') || codec === 'dca') && !isDtsSupported()) return false;
+            if (codec === 'alac' && !PlayerSettings.get('enableFlacInVideo')) return false;
+            return true;
+        });
+    }
+
     /**
      * Switch the audio track by 0-based list index.
      *
@@ -2956,6 +2959,15 @@ export class WebOSPlayer {
         if (!video) return;
 
         const audioTracks = video.audioTracks;
+        if (!this._isHls && this._currentPlayOptions?.playMethod === 'DirectPlay') {
+            const source = this._currentPlayOptions.mediaSource;
+            const requested = this._visibleAudioTracks()[listIndex];
+            const count = source?.MediaStreams?.filter((s) => s.Type === 'Audio').length;
+            if (/^(truehd|mlp)$/i.test(requested?.Codec) && (audioTracks?.length || 0) < count) {
+                this.onEvent({ type: 'audiotrackswitchfailed', data: { listIndex, trueHdUnavailable: true } });
+                return;
+            }
+        }
 
         // ── Empty audioTracks: deferred restart fallback ──────────────────────
         //
@@ -3001,30 +3013,8 @@ export class WebOSPlayer {
 
         // Guard against out-of-bounds index resolution
         if (nativeIndex < 0 || nativeIndex >= audioTracks.length) {
-            // Check if this stream is the container default track (e.g. TrueHD or DTS).
-            // Passthrough formats are omitted from Chromium's audioTracks collection,
-            // returning nativeIndex -1. But since it is the default track, the TV hardware
-            // is already bitstreaming it over eARC natively — do NOT abort DirectPlay.
-            // ================================================================
-            // Verify Container Default Stream or Primary Passthrough Stream
-            // ================================================================
-            // Passthrough codecs (such as DTS-HD MA and TrueHD) are not mapped
-            // inside Chromium's audioTracks collection, yielding nativeIndex -1.
-            // When listIndex is 0 (the primary audio track) or when the track matches
-            // the container/server default, the WebOS hardware media engine is
-            // already bitstreaming this track over HDMI eARC natively.
-            // Suppress the restart to maintain seamless DirectPlay.
-            // ================================================================
             const mediaStreams = this._currentPlayOptions?.mediaSource?.MediaStreams || [];
-            // Filter audio streams matching user player configuration
-            const audioStreams = mediaStreams.filter(s => {
-                if (s.Type !== 'Audio') return false;
-                const codec = (s.Codec || '').toLowerCase();
-                if (codec === 'truehd' && !isTrueHdSupported()) return false;
-                if ((codec.includes('dts') || codec === 'dca') && !isDtsSupported()) return false;
-                if (codec === 'alac' && !PlayerSettings.get('enableFlacInVideo')) return false;
-                return true;
-            });
+            const audioStreams = this._visibleAudioTracks();
             // Resolve target stream from filtered audio list, falling back to all audio streams
             const targetStream = audioStreams[listIndex] || mediaStreams.filter(s => s.Type === 'Audio')[listIndex];
 
@@ -3176,14 +3166,7 @@ export class WebOSPlayer {
         // Uses the same codec filters as JellyfinPlayer._getBackendAudioTracks
         // ====================================================================
         const mediaStreams = this._currentPlayOptions?.mediaSource?.MediaStreams || [];
-        const jellyfinAudioStreams = mediaStreams.filter(s => {
-            if (s.Type !== 'Audio') return false;
-            const codec = (s.Codec || '').toLowerCase();
-            if (codec === 'truehd' && !isTrueHdSupported()) return false;
-            if ((codec.includes('dts') || codec === 'dca') && !isDtsSupported()) return false;
-            if (codec === 'alac' && !PlayerSettings.get('enableFlacInVideo')) return false;
-            return true;
-        });
+        const jellyfinAudioStreams = this._visibleAudioTracks();
 
         log.debug('WebOSPlayer._resolveNativeAudioIndex: list index', listIndex,
             '— Jellyfin streams:', jellyfinAudioStreams
@@ -3228,7 +3211,7 @@ export class WebOSPlayer {
         // codecs were dropped (e.g. 4 English tracks → 3 native tracks).
         // ====================================================================
         if (nativeTracks.length !== jellyfinAudioStreams.length) {
-            const SUSPECT_CODECS = ['flac', 'alac', 'truehd', 'dts', 'dca'];
+            const SUSPECT_CODECS = ['flac', 'alac', 'truehd', 'mlp', 'dts', 'dca'];
             const isUnsupportedCodec = (codec) => {
                 const c = (codec || '').toLowerCase();
                 return SUSPECT_CODECS.some(sc => c === sc || c.includes(sc));
@@ -3256,6 +3239,12 @@ export class WebOSPlayer {
         // ====================================================================
         // Strategy 2: Language-Tag Matching (ISO 639-2 ↔ BCP-47 / ISO 639-1)
         // ====================================================================
+        // When the TV exposes every physical track, a filtered list can
+        // shift an AC-3 or DTS selection onto a disabled TrueHD track.
+        const mappingStreams = rawContainerAudioStreams.length === nativeTracks.length &&
+            rawContainerAudioStreams.some((s) => /^(truehd|mlp)$/i.test(s.Codec))
+            ? rawContainerAudioStreams : jellyfinAudioStreams;
+        const mappingIndex = mappingStreams.indexOf(targetStream);
         const targetLang = (targetStream.Language || '').toLowerCase().trim();
         if (targetLang && targetLang !== 'und' && targetLang !== 'unknown') {
             const ISO_MAP = {
@@ -3292,7 +3281,7 @@ export class WebOSPlayer {
             }
 
             if (nativeMatches.length > 1) {
-                const sameLanguageStreams = jellyfinAudioStreams.filter(s => normalize(s.Language || '') === normTarget);
+                const sameLanguageStreams = mappingStreams.filter(s => normalize(s.Language || '') === normTarget);
                 const posWithinLang = sameLanguageStreams.findIndex(s => s.Index === targetStream.Index);
                 if (posWithinLang >= 0 && posWithinLang < nativeMatches.length) {
                     log.debug('WebOSPlayer: Disambiguated same language match', listIndex, '→', nativeMatches[posWithinLang]);
@@ -3310,16 +3299,16 @@ export class WebOSPlayer {
         const defaultStreamIndex = this._getContainerDefaultAudioIndex(this._currentPlayOptions?.mediaSource);
         log.info('  - Default reordering attempt: defaultStreamIndex =', defaultStreamIndex);
         if (defaultStreamIndex !== undefined && defaultStreamIndex !== null) {
-            const defaultListIndex = jellyfinAudioStreams.findIndex(s => s.Index === defaultStreamIndex);
+            const defaultListIndex = mappingStreams.findIndex(s => s.Index === defaultStreamIndex);
             log.info('    * defaultListIndex in jellyfin streams =', defaultListIndex);
 
             if (defaultListIndex !== -1) {
-                if (listIndex === defaultListIndex) {
+                if (mappingIndex === defaultListIndex) {
                     log.debug('WebOSPlayer: Resolved via default reordering (target is default) → 0');
                     return 0;
                 }
 
-                const resolvedIndex = listIndex < defaultListIndex ? listIndex + 1 : listIndex;
+                const resolvedIndex = mappingIndex < defaultListIndex ? mappingIndex + 1 : mappingIndex;
                 if (resolvedIndex >= 0 && resolvedIndex < nativeTracks.length) {
                     log.debug('WebOSPlayer: Resolved via default reordering (non-default)', listIndex, '→', resolvedIndex);
                     return resolvedIndex;

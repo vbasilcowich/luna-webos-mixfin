@@ -216,3 +216,49 @@ test('WebOSPlayer: without a restart the mute is lifted after 5 s, and a mute of
         await player.stop();
     }
 });
+
+test('TrueHD omitted from native audioTracks never selects the lone AC-3 track as TrueHD', async (t) => {
+    const { PlayerSettings } = await import('../src/utils/PlayerSettings.js');
+    const read = PlayerSettings.get.bind(PlayerSettings);
+    t.mock.method(PlayerSettings, 'get', (name) => (name === 'enableTrueHd' ? 'enable' : read(name)));
+    for (const codec of ['truehd', 'mlp']) {
+        const player = createPlayer(() => {});
+        const source = {
+            Container: 'mkv',
+            MediaStreams: [
+                { Index: 1, Type: 'Audio', Codec: codec, IsDefault: true, Channels: 8 },
+                { Index: 2, Type: 'Audio', Codec: 'ac3', Channels: 6 }
+            ]
+        };
+        const request = { mediaSource: source, audioStreamIndex: 1, audioTrackListIndex: 0, playMethod: 'DirectPlay' };
+        player._videoElement = createVideo();
+        player._videoElement.audioTracks = [{ enabled: false }];
+        player._currentPlayOptions = request;
+        player._applyInitialTracks(request);
+        assert.equal(player._startupTrackSwitchFailure.trueHdUnavailable, true);
+        assert.equal(player._videoElement.audioTracks[0].enabled, false);
+        assert.equal(player._videoElement.muted, true);
+        player._startupTrackSwitchFailure = null;
+        player._videoElement.audioTracks = [];
+        player._isHls = true;
+        player._applyInitialTracks({ ...request, playMethod: 'Transcode' });
+        assert.equal(player._startupTrackSwitchFailure, null);
+    }
+});
+
+test('when both tracks are visible, filtering TrueHD must not shift same-language DD+ onto it', async (t) => {
+    const { PlayerSettings } = await import('../src/utils/PlayerSettings.js');
+    const read = PlayerSettings.get.bind(PlayerSettings);
+    t.mock.method(PlayerSettings, 'get', (name) => (name === 'enableTrueHd' ? 'disable' : read(name)));
+    const player = createPlayer(() => {});
+    player._currentPlayOptions = {
+        mediaSource: {
+            MediaStreams: [
+                { Index: 1, Type: 'Audio', Codec: 'truehd', Language: 'spa', IsDefault: true },
+                { Index: 3, Type: 'Audio', Codec: 'eac3', Language: 'spa' }
+            ]
+        }
+    };
+    assert.equal(player._resolveNativeAudioIndex(0, [{ language: 'es' }, { language: 'es' }]), 1);
+    assert.equal(player._resolveNativeAudioIndex(0, [{ language: 'es' }]), 0);
+});

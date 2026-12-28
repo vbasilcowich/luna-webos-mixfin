@@ -229,6 +229,13 @@ export class PlayerTab {
         const supportStatus = (sup) =>
             `(${i18n.t('DeviceSupports') || 'Device supports'}: ${i18n.t(sup ? 'Yes' : 'No')})`;
 
+        const codecDescription = (item) => {
+            if (platformInfo.isWebOS && item.cap === 'truehd') {
+                return i18n.t('WebOSTrueHdUnverified') + ' · canPlayType(mlpa): ' + (caps.trueHdProbe || 'unknown');
+            }
+            return supportStatus(caps[item.cap]) + ' — ' + i18n.t(item.desc);
+        };
+
         const forceStateOptions = [
             { value: 'auto', label: i18n.t('ForceStateDefault') || 'Default' },
             { value: 'enable', label: i18n.t('ForceStateEnable') || 'Force Enable' },
@@ -425,7 +432,7 @@ export class PlayerTab {
                 ${CODEC_ITEMS.slice(0, 3)
                     .map(
                         (c) => `
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="${c.name}">${i18n.t(c.name)}</span><span class="setting-description">${supportStatus(caps[c.cap])} — ${i18n.t(c.desc)}</span></div><div class="setting-control">${this._drop(c.id, forceStateOptions, PlayerSettings.get(c.key) || 'auto')}</div></div>
+                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="${c.name}">${i18n.t(c.name)}</span><span class="setting-description">${codecDescription(c)}</span></div><div class="setting-control">${this._drop(c.id, forceStateOptions, PlayerSettings.get(c.key) || 'auto')}</div></div>
                 `
                     )
                     .join('')}
@@ -434,7 +441,7 @@ export class PlayerTab {
                 ${CODEC_ITEMS.slice(3, 7)
                     .map(
                         (c) => `
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="${c.name}">${i18n.t(c.name)}</span><span class="setting-description">${supportStatus(caps[c.cap])} — ${i18n.t(c.desc)}</span></div><div class="setting-control">${this._drop(c.id, forceStateOptions, PlayerSettings.get(c.key) || 'auto')}</div></div>
+                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="${c.name}">${i18n.t(c.name)}</span><span class="setting-description">${codecDescription(c)}</span></div><div class="setting-control">${this._drop(c.id, forceStateOptions, PlayerSettings.get(c.key) || 'auto')}</div></div>
                 `
                     )
                     .join('')}

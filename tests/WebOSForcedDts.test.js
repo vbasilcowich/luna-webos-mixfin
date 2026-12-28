@@ -115,3 +115,19 @@ test('raw container streams mapping: default-first maps DTS correctly when TrueH
     const trueHdNativeIndex = mapDefaultFirstAudioIndex(containerStreams, nativeTrackCount, 1);
     assert.equal(trueHdNativeIndex, -1, 'dropped TrueHD returns -1');
 });
+
+test('webOS manual TrueHD candidate respects the backend, transport and explicit channel limit', () => {
+    const track = { Index: 1, Type: 'Audio', Codec: 'truehd', Channels: 8, IsDefault: true };
+    const source = { Container: 'mkv', MediaStreams: [track] };
+    PlayerSettings.set('enableTrueHd', 'enable');
+    PlayerSettings.set('allowedAudioChannels', -1);
+    assert.equal(isAudioTrackNativelyPlayable(track, source, 'webos'), true);
+    assert.equal(isAudioTrackNativelyPlayable(track, source, 'html5'), false);
+    assert.equal(isAudioTrackNativelyPlayable(track, { ...source, Container: 'hls' }, 'webos'), false);
+    assert.equal(doesAudioTrackRequireDirectStream(source, 1, 'webos'), false);
+    PlayerSettings.set('allowedAudioChannels', 6);
+    assert.equal(doesAudioTrackRequireDirectStream(source, 1, 'webos'), true);
+    PlayerSettings.set('allowedAudioChannels', -1);
+    PlayerSettings.set('enableTrueHd', 'auto');
+    assert.equal(doesAudioTrackRequireDirectStream(source, 1, 'webos'), true);
+});

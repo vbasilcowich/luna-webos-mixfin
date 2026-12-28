@@ -1,3 +1,4 @@
+import { restrictTrueHd } from '../src/webos/TrueHd.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -135,7 +136,7 @@ test('prewarm uses the opt-in policy and invalidates cached negotiation after to
     const context = vm.createContext({
         logger: { create: () => quietLog }, api: { userId: 'user', post(url, body) { posts.push(body); return Promise.resolve({ MediaSources: [source] }); } },
         PlayerSettings: { get: (key) => settings[key] }, buildJellyfinProfile: profile,
-        BaseProfile, shouldAutoRemuxDolbyVision, platformInfo: { isWebOS: true, webosVersion: 6 },
+        restrictTrueHd, BaseProfile, shouldAutoRemuxDolbyVision, platformInfo: { isWebOS: true, webosVersion: 6 },
         FontLoader: {}, SubtitleStyles: { getCurrentFontId: () => null }, webCodecsProbe: {},
         resolveBestAudioStream: () => null, doesAudioTrackRequireDirectStream: () => false,
         resolveSubtitleStream: () => -1, getEffectiveSubtitleMode: () => 'Default', AbortController

@@ -6,6 +6,7 @@
  * ============================================================================
  */
 
+import { probeTrueHd } from '../../webos/TrueHd.js';
 import { logger } from '../../utils/Logger.js';
 import { platformInfo } from '../../utils/PlatformInfo.js';
 import { PlayerSettings } from '../../utils/PlayerSettings.js';
@@ -87,6 +88,7 @@ function getProbedCodecs() {
             supportsCodec('video/mp2t; codecs="mp2v.20.2"'),
         mpegts: supportsCodec('video/mp2t'),
         mp2: v.canPlayType('audio/mpeg; codecs="mp2"') !== '' || v.canPlayType('audio/mp4; codecs="mp2"') !== '',
+        trueHdProbe: probeTrueHd(v),
         dts: probeDts(v)
     };
 
@@ -315,7 +317,9 @@ export function getDeviceCapabilities() {
         ac3,
         eac3,
         dts,
+        // Automatic negotiation stays conservative even with a positive MP4 hint.
         truehd: false,
+        trueHdProbe: codecs.trueHdProbe,
         mpeg2video: codecs.mpeg2video,
         mpegts: codecs.mpegts,
         mp2: codecs.mp2,
@@ -417,15 +421,10 @@ export function buildJellyfinProfile(options = {}) {
     const enableDts = dtsSetting === 'enable' ? true : dtsSetting === 'disable' ? false : caps.dts;
 
     // -------------------------------------------------------------------------
-    // Dolby TrueHD: WebOS web applications and MediaPipeline lack native decode
-    // or bitstream passthrough for TrueHD from HTTP progressive media streams.
-    // TrueHD bitstream is only supported on LG TVs via external HDMI inputs.
-    // TrueHD is advertised only when forced on in settings. On Auto it is not advertised in
-    // DirectPlayProfiles or DirectStreamProfiles, so Jellyfin copies video and transcodes
-    // TrueHD to E-AC-3/AC-3. Forced on, Jellyfin is told the TV can take it.
-    // -------------------------------------------------------------------------
+    // LG does not list TrueHD for webOS 5 apps. A receiver on eARC does
+    // not establish support from an internal app. Retain the manual experiment.
     const trueHdSetting = PlayerSettings.get('enableTrueHd');
-    const enableTrueHd = trueHdSetting === 'enable';
+    const enableTrueHd = !isHtml5 && trueHdSetting === 'enable';
 
     log.info('Evaluation flags:', {
         isHtml5,
@@ -456,10 +455,8 @@ export function buildJellyfinProfile(options = {}) {
     // In Auto, keep the fallback channel cap for the other codecs.
     const userMaxChannels = PlayerSettings.get('allowedAudioChannels');
     const useNativeEac3Channels = !isHtml5 && !(userMaxChannels > 0);
-    // When DTS or TrueHD passthrough is enabled, TV/eARC soundbar systems support full 7.1 (8-channel)
-    // audio bitstreams. Defaulting to 6 channels causes Jellyfin server's CodecProfiles condition
-    // (AudioChannels <= 6) to reject DirectPlay for 7.1 tracks with AudioChannelsNotSupported,
-    // forcing unnecessary server transcoding to a 5.1 AC3 compatibility track.
+    // Allow an eight-channel candidate for the original stream. This is
+    // independent of the transcode ceiling and the actual receiver output.
     const defaultMaxChannels = enableDts || enableTrueHd ? 8 : caps.maxAudioChannels;
     const maxAudioChannels = userMaxChannels && userMaxChannels > 0 ? userMaxChannels : defaultMaxChannels;
 
@@ -544,7 +541,8 @@ export function buildJellyfinProfile(options = {}) {
         audioCodecs.push('opus');
     }
     if (enableDts) audioCodecs.push('dts', 'dca', 'dtshd', 'dts-hd', 'dts-ma', 'dts-x');
-    if (enableTrueHd) audioCodecs.push('truehd');
+    const withoutTrueHd = audioCodecs.join(',');
+    if (enableTrueHd) audioCodecs.push('truehd', 'mlp');
 
     const audioCodecString = audioCodecs.join(',');
 
@@ -629,7 +627,7 @@ export function buildJellyfinProfile(options = {}) {
             Container: 'hls',
             Type: 'Video',
             VideoCodec: generalVideoCodecs.join(','),
-            AudioCodec: audioCodecString
+            AudioCodec: withoutTrueHd
         });
 
         /*
@@ -680,37 +678,8 @@ export function buildJellyfinProfile(options = {}) {
     // ---------------------------------------------------------------------------
     // HLS transcoding audio codec list (TranscodingProfiles).
     //
-    // IMPORTANT: TrueHD is intentionally EXCLUDED here, even when the user has
-    // enabled TrueHD passthrough. Here's why:
-    //
-    //   TranscodingProfiles feeds the server's HLS pipeline. When the server
-    //   decides to DirectStream (copy video bitstream) or Transcode (re-encode
-    //   video), it wraps the output into MPEG-TS or fMP4 HLS segments.
-    //
-    //   WebOS's native HLS pipeline processes these segments through the
-    //   Chromium audio stack — it does NOT route them to the eARC hardware
-    //   bitstream output. Putting TrueHD here would cause the server to copy
-    //   TrueHD into HLS/TS segments, which WebOS cannot pass through to eARC.
-    //   The result is silence or a mangled downmix instead of lossless audio.
-    //
-    //   TrueHD passthrough only works when the server serves the raw file
-    //   (DirectPlay) or a raw MKV container (DirectStream via DirectStreamProfiles
-    //   below), because WebOSPlayer routes those through _playNativeDirect() →
-    //   video.src → native media pipeline → eARC hardware path.
-    //
-    //   DTS is similarly excluded for the same reason — DTS-in-HLS from this
-    //   pipeline doesn't reliably trigger eARC bitstream passthrough on WebOS.
-    //
-    // For HLS transcode output, AC3/EAC3 are the correct lossy fallback targets:
-    // they ARE supported by the WebOS HLS pipeline for eARC passthrough and
-    // work universally across all WebOS 4+ versions.
-    //
-    // The user can specify their preferred transcode codec via settings:
-    //   'eac3' — Dolby Digital Plus (better quality, default)
-    //   'ac3'  — Dolby Digital (legacy compatibility)
-    //   'aac'  — AAC (last resort for devices that can't handle AC3/EAC3 in HLS)
-    // ---------------------------------------------------------------------------
-
+    // HLS is a separate pipeline. Keep lossless passthrough candidates
+    // out of the transcoding targets, even during a progressive playback trial.
     const preferredTranscodeCodec = PlayerSettings.get('transcodeAudioCodec') || 'auto';
 
     // =========================================================================
@@ -800,22 +769,11 @@ export function buildJellyfinProfile(options = {}) {
                 mseSupports('video/mp4; codecs="hev1.1.6.L120.90"'));
     }
 
-    // NOTE: DTS and TrueHD are deliberately NOT added here (see comment above).
-    // ---------------------------------------------------------------------------
-    // DirectStream audio codec list (DirectStreamProfiles).
-    //
-    // DirectStreamProfiles governs what containers Jellyfin uses when it copies
-    // the video bitstream verbatim but needs to repackage the audio. Unlike the
-    // HLS pipeline, DirectStream mode serves a raw progressive MKV stream over
-    // HTTP. WebOSPlayer routes this URL through _playNativeDirect() → video.src
-    // → the WebOS native media engine → eARC hardware path.
-    //
-    // In this path, the native media engine CAN bitstream-pass TrueHD and DTS
-    // to eARC exactly like the native LG media player does for local files.
-    // ---------------------------------------------------------------------------
+    // A progressive MKV proposal does not guarantee that the server uses
+    // that container or that the TV outputs the original bitstream.
     const directAudioCodecsArr = ['aac', 'ac3', 'eac3', 'mp3', 'flac'];
     if (enableDts) directAudioCodecsArr.push('dts', 'dca', 'dtshd', 'dts-hd', 'dts-ma', 'dts-x');
-    if (enableTrueHd) directAudioCodecsArr.push('truehd');
+    if (enableTrueHd) directAudioCodecsArr.push('truehd', 'mlp');
     const directAudioCodecs = directAudioCodecsArr.join(',');
 
     /*
@@ -960,7 +918,7 @@ export function buildJellyfinProfile(options = {}) {
         {
             Container: 'mkv',
             Type: 'Video',
-            AudioCodec: audioCodecString,
+            AudioCodec: withoutTrueHd,
             VideoCodec: mkvVideoCodecs.join(','),
             Context: 'Static',
             CopyTimestamps: true,
@@ -1346,7 +1304,7 @@ export function buildJellyfinProfile(options = {}) {
     if (!enableTrueHd) {
         codecProfiles.push({
             Type: 'VideoAudio',
-            Codec: 'truehd',
+            Codec: 'truehd,mlp',
             Conditions: [{ Condition: 'Equals', Property: 'AudioChannels', Value: '0', IsRequired: true }]
         });
     }

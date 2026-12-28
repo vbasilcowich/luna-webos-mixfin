@@ -78,7 +78,7 @@ export function getDeviceSpecsData() {
         { name: 'AAC', hw: true, user: true },
         { name: 'AC-3', hw: caps.ac3 !== false, user: true },
         { name: 'E-AC-3', hw: caps.eac3 !== false, user: resolveOverride('enableEac3', caps.eac3 !== false) },
-        { name: 'TrueHD', hw: caps.truehd !== false, user: resolveOverride('enableTrueHd', caps.truehd !== false) },
+        { name: 'TrueHD', hw: platformInfo.isWebOS ? null : caps.truehd !== false, user: resolveOverride('enableTrueHd', caps.truehd !== false) },
         { name: 'DTS', hw: caps.dts !== false, user: resolveOverride('enableDts', caps.dts !== false) },
         { name: 'FLAC', hw: true, user: true },
         { name: 'Opus', hw: true, user: true },

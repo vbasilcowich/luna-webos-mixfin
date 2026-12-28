@@ -1,3 +1,4 @@
+import { restrictTrueHd } from '../src/webos/TrueHd.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -60,7 +61,8 @@ function createPrewarmManager(settings = {}) {
         }),
         FontLoader: { loadFont: () => Promise.resolve() },
         SubtitleStyles: { getCurrentFontId: () => null },
-        platformInfo: {},
+        platformInfo: { isWebOS: true },
+        restrictTrueHd,
         webCodecsProbe: {},
         resolveBestAudioStream: () => null,
         doesAudioTrackRequireDirectStream: () => false,
@@ -126,6 +128,8 @@ function createPlaybackInfoPlayer(prewarmedSource) {
         return { ok: true, json: async () => ({ PlaySessionId: 'fresh', MediaSources: [{ Id: 'fresh' }] }) };
     };
     const context = vm.createContext({
+        platformInfo: { isWebOS: true },
+        restrictTrueHd,
         JSON,
         Promise,
         log: quietLog,
@@ -221,4 +225,37 @@ test('JellyfinPlayer: seekRelative counts from the media position of a progressi
 
     player.seekRelative(10000);
     assert.deepStrictEqual(seeks, [(600 + 30 + 10) * 10000000], 'skip forward jumped back to the start of the file');
+});
+
+test('webOS discards stale prewarms after a codec setting or audio channel limit changes', () => {
+    for (const key of ['enableTrueHd', 'enableDts', 'enableEac3', 'allowedAudioChannels', 'transcodeAudioCodec']) {
+        const settings = { playerBackend: 'webos', [key]: 'auto' };
+        const { manager, posts } = createPrewarmManager(settings);
+        manager.prewarm(movie);
+        assert.equal(posts.length, 1);
+        settings[key] = key === 'allowedAudioChannels' ? 6 : key === 'transcodeAudioCodec' ? 'ac3' : 'disable';
+        manager.prewarm(movie);
+        assert.equal(posts.length, 2);
+        settings[key] = 'auto';
+        assert.equal(manager.consumePlaybackInfo(movie.Id), null);
+    }
+});
+
+test('webOS PlaybackInfo preserves explicit track indexes and never promotes TrueHD through generic Direct Play', async () => {
+    const { player, fetches } = createPlaybackInfoPlayer(null);
+    const opts = { ...playOptions(0), audioStreamIndex: 0, subtitleStreamIndex: -1 };
+    for (const playbackMode of ['directPlay', 'transcodeAudio']) {
+        await player._getPlaybackInfo({ ...opts, playbackMode }, { DirectPlayProfiles: [] });
+        const body = fetches.at(-1);
+        assert.equal(body.AudioStreamIndex, 0);
+        assert.equal(body.SubtitleStreamIndex, -1);
+        if (playbackMode === 'directPlay') {
+            const row = body.DeviceProfile.DirectPlayProfiles.find((p) => p.Type === 'Video');
+            assert.doesNotMatch(row.AudioCodec, /truehd|mlp/);
+            assert.match(row.AudioCodec, /dtshd/);
+        } else {
+            assert.equal(body.AllowAudioStreamCopy, false);
+            assert.equal(body.AllowVideoStreamCopy, true);
+        }
+    }
 });

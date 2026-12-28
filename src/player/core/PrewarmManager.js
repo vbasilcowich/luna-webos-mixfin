@@ -9,6 +9,7 @@
  * ============================================================================
  */
 
+import { restrictTrueHd } from '../../webos/TrueHd.js';
 import { logger } from '../../utils/Logger.js';
 import { eventBus } from '../../core/EventBus.js';
 import { api } from '../../api/index.js';
@@ -24,6 +25,12 @@ import { webCodecsProbe } from '../../utils/WebCodecsProbe.js';
 import { resolveBestAudioStream, doesAudioTrackRequireDirectStream, resolveSubtitleStream, getEffectiveSubtitleMode } from './StreamUtils.js';
 
 const log = logger.create('PrewarmManager');
+
+const webOSAudioPolicy = () => platformInfo.isWebOS
+    ? ['playerBackend', 'enableTrueHd', 'enableDts', 'enableEac3', 'allowedAudioChannels',
+        'transcodeAudioCodec', 'transcodeMaxAudioChannels', 'remuxMkvToMp4']
+        .map((key) => PlayerSettings.get(key)).join('|')
+    : null;
 
 export class PrewarmManager {
     constructor() {
@@ -140,9 +147,10 @@ export class PrewarmManager {
         const isSameForceDirectPlay = this._prewarmParams?.forceDirectPlay === activeForceDirectPlay;
         const isSameForceTranscode = this._prewarmParams?.forceTranscode === activeForceTranscode;
 
+        const audioPolicy = webOSAudioPolicy();
         const isSameAutoDvRemux = this._prewarmParams?.autoDolbyVisionRemux === autoDvRemuxEnabled;
 
-        if (isSameItem && isFresh && isSamePosition && isSameSource && isSameAudio && isSameSubtitle && isSameForceDirectPlay && isSameForceTranscode && isSameAutoDvRemux) {
+        if (isSameItem && isFresh && isSamePosition && isSameSource && isSameAudio && isSameSubtitle && isSameForceDirectPlay && isSameForceTranscode && isSameAutoDvRemux && audioPolicy === this._prewarmParams?.audioPolicy) {
             log.debug(`Item "${item.Name}" already pre-warmed with matching parameters, skipping duplicate.`);
             return;
         }
@@ -164,6 +172,7 @@ export class PrewarmManager {
         this._timestamp = Date.now();
         this._abortController = new AbortController();
         this._prewarmParams = {
+            audioPolicy,
             mediaSourceId: targetMediaSourceId,
             audioStreamIndex: targetAudioIndex,
             subtitleStreamIndex: targetSubtitleIndex,
@@ -418,6 +427,9 @@ export class PrewarmManager {
                 requestBody.SubtitleStreamIndex = targetSubtitleIndex;
             }
 
+            if (platformInfo.isWebOS && !isAudioItem) {
+                restrictTrueHd(requestBody.DeviceProfile, backendType, PlayerSettings.get('enableTrueHd'));
+            }
             // Execute PlaybackInfo request through ApiClient to standardize auth headers and error handling
             this._playbackInfoPromise = api.post(
                 `/Items/${item.Id}/PlaybackInfo?UserId=${api.userId}`,
@@ -492,6 +504,11 @@ export class PrewarmManager {
             // 1. Validate playback mode: If user forced transcode or remux, generic prewarm cannot be used
             if (options.playbackMode && options.playbackMode !== 'auto') {
                 log.debug('Custom playbackMode requested, discarding generic prewarm.');
+                this.clear();
+                return null;
+            }
+
+            if (this._prewarmParams?.audioPolicy != null && this._prewarmParams.audioPolicy !== webOSAudioPolicy()) {
                 this.clear();
                 return null;
             }

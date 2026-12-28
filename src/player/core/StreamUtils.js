@@ -207,10 +207,11 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
         backendType === 'webos' ||
         (!backendType && typeof platformInfo !== 'undefined' && Boolean(platformInfo.isWebOS));
 
-    // webOS with TrueHD or DTS forced on: when the user explicitly forces passthrough,
-    // the TV forwards uncompressed 7.1 bitstreams over HDMI eARC to the sound system.
-    // The default 6-channel ceiling from device capabilities must not reject 8-channel
-    // TrueHD or DTS-HD MA tracks and falsely flag them for server transcoding.
+    // Permit an explicit 7.1 trial without inferring actual eARC output.
+    if ((codec === 'truehd' || codec === 'mlp') && (isWebOSActive || platformInfo.isWebOS)) {
+        const native = backendType ? backendType === 'webos' : PlayerSettings.get('playerBackend') !== 'html5';
+        if (!native || /^(hls|m3u8)$/i.test(mediaSource?.Container || '') || mediaSource?.IsHls) return false;
+    }
     const isForcedTrueHdWebOS =
         isWebOSActive &&
         (codec === 'truehd' || codec === 'mlp') &&
@@ -976,11 +977,8 @@ export function doesAudioTrackRequireDirectStream(mediaSource, audioStreamIndex,
     // formats in DirectPlay mode without server remuxing isolating the audio stream.
     const codec = (targetStream.Codec || '').toLowerCase();
 
-    // webOS with DTS or TrueHD forced on: the user has confirmed that the TV and
-    // connected external sound system support direct bitstream passthrough over eARC.
-    // In DirectPlay, native audioTracks switching selects the bitstream directly.
-    // Server-side remuxing packages audio into HLS where bitstreams become silent.
-    // On Auto or Disabled, remuxing remains required as before.
+    // An explicit opt-in permits a direct trial. A missing native track is
+    // handled separately by WebOSPlayer and cannot establish passthrough.
     const isWebOSForcedPassthrough =
         isWebOSActive && (
             ((codec.includes('dts') || codec === 'dca') && PlayerSettings.get('enableDts') === 'enable') ||
@@ -992,6 +990,7 @@ export function doesAudioTrackRequireDirectStream(mediaSource, audioStreamIndex,
             codec.includes('dts') ||
             codec === 'dca' ||
             codec === 'truehd' ||
+            codec === 'mlp' ||
             codec === 'flac' ||
             codec === 'alac'
         );

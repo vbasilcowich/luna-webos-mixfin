@@ -1792,6 +1792,8 @@
     "TranscodingSegmentLength": "Longitud del segmento",
     "TranscodingSegmentLengthDesc": "Longitud de los segmentos HLS generados por el servidor. Solo se aplica cuando el video se transcodifica.",
     "TrueHDPassthrough": "Estado forzado de Passthrough TrueHD",
+    "WebOSDirectTrial": "Prueba directa",
+    "WebOSTrueHdUnverified": "Paso por eARC sin verificar. En automático no se anuncia TrueHD a Jellyfin. Forzar es experimental y puede dejar el vídeo sin sonido.",
     "TrueHDPassthroughDescription": "⚠ No funciona en WebOS incluso con receptor de audio externo. Solo funciona en Tizen con receptor de audio externo a través de eARC HDMI a veces.",
     "TryRefiningSearch": "Intenta afinar el título, el año o el identificador del proveedor.",
     "Type": "Tipo",

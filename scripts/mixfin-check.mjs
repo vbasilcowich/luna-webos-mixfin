@@ -65,6 +65,11 @@ export async function exercise({ page, entry, movies, direct, press, capture, re
     for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowDown', 'Enter']) await press(key);
 
     await frame.locator('.settings-menu-btn.active[data-tab="player"]').waitFor();
+    const description = await frame.locator('#truehd-force-select-btn').evaluate(
+        (el) => el.closest('.setting-item').querySelector('.setting-description').textContent
+    );
+    assert.match(description, /canPlayType\(mlpa\)/);
+    assert.doesNotMatch(description, /Device supports|No funciona en WebOS/i);
     await capture('Litefin');
     await page.keyboard.press('Escape');
     await route('/settings');

@@ -61,6 +61,8 @@ node scripts/luna-smoke.mjs
 
 ## Validation scope
 
+The [TrueHD investigation and LG test plan](documentations/mixfin/TRUEHD-WEBOS.es.md) covers the experimental audio changes. See [settings and profile recovery](documentations/mixfin/PERSISTENCIA.es.md) for update behavior on both branches. The published Alpha 1 predates these changes.
+
 See the [experimental webOS report](documentations/mixfin/REPRODUCCION-EXPERIMENTAL.es.md) for the playback fixes, chapter visibility comparison and package checks.
 
 The [seven-phase report](documentations/mixfin/README.md) records the source inventory, outcomes and visual samples. The production IPK was built from [46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949). Later test and documentation changes do not affect its app code. SHA-256 `0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d`.

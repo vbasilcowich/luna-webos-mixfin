@@ -193,6 +193,9 @@ export class AboutModals {
         const buildBadgeCloud = (codecs) =>
             codecs
                 .map((c) => {
+                    if (c.hw === null) {
+                        return `<span class="about-codec-badge">${c.name} (${i18n.t('Unknown')})</span>`;
+                    }
                     const statusClass = !c.hw ? 'unsupported' : !c.user ? 'disabled' : 'supported';
                     const statusLabel = !c.hw
                         ? ` (${i18n.t('Unsupported') || 'Unsupported'})`

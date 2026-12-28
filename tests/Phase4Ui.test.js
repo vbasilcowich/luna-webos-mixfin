@@ -85,3 +85,34 @@ test('USB track menu writes untrusted title via textContent, ordinary renderer s
     await m.render();
     assert.ok(el.innerHTML.includes('Jellyfin track'));
 });
+
+test('webOS manual preference is a trial and cannot hide a transcode in the track menu', async () => {
+    const el = { innerHTML: '', querySelectorAll: () => [], querySelector: () => null };
+    class BaseMenu {
+        constructor(osd) {
+            this.osd = osd;
+            this.$el = el;
+        }
+    }
+    const Menu = loadClass('TrackMenu', {
+        BaseMenu,
+        i18n: { t: (x) => x },
+        languageManager: { hasFavorites: () => false },
+        platformInfo: { isWebOS: true },
+        PlayerSettings: { get: () => 'enable' }
+    });
+    const player = {
+        backendType: 'webos',
+        getAudioTracks: () => [{ Index: 0, DisplayTitle: 'TrueHD', Codec: 'truehd' }],
+        isAudioTrackNativelyPlayable: () => true
+    };
+    const menu = new Menu({ player, currentAudioIndex: 0 });
+    menu.type = 'audio';
+    menu.updateFocus = () => {};
+    await menu.render();
+    assert.match(el.innerHTML, /WebOSDirectTrial/);
+    player.isAudioTrackNativelyPlayable = () => false;
+    await menu.render();
+    assert.match(el.innerHTML, /Transcode/);
+    assert.doesNotMatch(el.innerHTML, /WebOSDirectTrial/);
+});

@@ -12,6 +12,7 @@
  * @module core/JellyfinPlayer
  */
 
+import { audioDecision, restrictTrueHd } from '../../webos/TrueHd.js';
 import { HtmlVideoPlayer } from './HtmlVideoPlayer.js';
 import { TizenAVPlayer } from './TizenAVPlayer.js';
 import { WebOSPlayer } from './WebOSPlayer.js';
@@ -890,13 +891,13 @@ export class JellyfinPlayer extends EventEmitter {
         // embedded in the stream URL — same mechanism as a Transcode restart.
         if (event.type === 'audiotrackswitchfailed') {
             const targetIndex = this._currentAudioStreamIndex;
-            log.warn('audiotrackswitchfailed: audioTracks empty on WebOS direct-play.',
+            log.warn('audiotrackswitchfailed: requested audio track unavailable.',
                 'Restarting to apply audio index', targetIndex);
 
             // Direct play of this container exposes no track list here: later
             // non-default tracks of it go to the remux directly (see
             // doesAudioTrackRequireDirectStream)
-            if (this._currentPlayMethod === 'DirectPlay' && this._currentMediaSource) {
+            if (!event.data?.trueHdUnavailable && this._currentPlayMethod === 'DirectPlay' && this._currentMediaSource) {
                 rememberContainerWithoutAudioTracks(this._backendType, this._currentMediaSource.Container);
             }
 
@@ -950,21 +951,10 @@ export class JellyfinPlayer extends EventEmitter {
                     subtitleStreamIndex: this._currentSubtitleStreamIndex,
                     secondarySubtitleStreamIndex: this._currentSecondarySubtitleStreamIndex,
                     startPositionTicks: currentTicks,
-                    // MUST use 'remux' here — not 'directPlay'.
-                    //
-                    // For DirectPlay (Static=true), Jellyfin streams the raw container
-                    // bytes and completely ignores the AudioStreamIndex query parameter.
-                    // The WebOS pipeline then picks up whatever track the container flags
-                    // as default, ignoring our request.
-                    //
-                    // 'remux' forces DirectStream mode: the server runs ffmpeg to
-                    // rewrap the container, selecting exactly the requested audio track
-                    // and copying the video stream bitstream. The resulting URL will be
-                    // a .m3u8/stream endpoint that actually honours AudioStreamIndex.
-                    //
-                    // If the session was already in transcode mode, keep it there —
-                    // switching to remux would skip necessary codec profile checks.
-                    playbackMode: this._playbackMode === 'transcode' ? 'transcode' : 'remux'
+                    // A missing TrueHD stream needs audio conversion. Other
+                    // switches can still use the existing server remux path.
+                    playbackMode: this._playbackMode === 'transcode' ? 'transcode'
+                        : event.data?.trueHdUnavailable ? 'transcodeAudio' : 'remux'
                 };
 
                 // Track this exact restart attempt by object identity so a second
@@ -2051,9 +2041,6 @@ export class JellyfinPlayer extends EventEmitter {
             if (videoStream) {
                 log.info(`[PlaybackMode] VideoStream: Codec=${videoStream.Codec}, Profile=${videoStream.Profile}, Level=${videoStream.Level}, BitDepth=${videoStream.BitDepth}, RangeType=${videoStream.VideoRangeType}, Width=${videoStream.Width}x${videoStream.Height}`);
             }
-            if (mediaSource.TranscodingUrl) {
-                log.info(`[PlaybackMode] TranscodingUrl: ${mediaSource.TranscodingUrl}`);
-            }
             log.info(`[PlaybackMode] SupportsDirectPlay=${mediaSource.SupportsDirectPlay}, SupportsDirectStream=${mediaSource.SupportsDirectStream}`);
             // MediaHelper also derives PlayMethod, let's check that
             let playMethod = MediaHelper.getPlayMethod(mediaSource);
@@ -2451,6 +2438,10 @@ export class JellyfinPlayer extends EventEmitter {
                 log.info(`[JellyfinPlayer] Attaching ${streamHeaderCount} custom reverse proxy header(s) to backend stream options`);
             }
 
+            if (platformInfo.isWebOS) {
+                log.info('[webOS audio]', audioDecision(mediaSource, this._currentAudioStreamIndex,
+                    playMethod, this._backendType, PlayerSettings.get('enableTrueHd')));
+            }
             const backendOptions = {
                 ...streamInfo,
                 headers: streamHeaders,
@@ -4345,7 +4336,7 @@ export class JellyfinPlayer extends EventEmitter {
             const codec = (track.Codec || '').toLowerCase();
 
             // Omit Dolby TrueHD if passthrough/decoding is disabled or unsupported by hardware
-            if (codec === 'truehd' && !isTrueHdSupported()) {
+            if ((codec === 'truehd' || codec === 'mlp') && !isTrueHdSupported()) {
                 return false;
             }
 
@@ -5252,6 +5243,9 @@ export class JellyfinPlayer extends EventEmitter {
         }
 
 
+        if (platformInfo.isWebOS && !isAudioItem) {
+            restrictTrueHd(requestBody.DeviceProfile, this._backendType, PlayerSettings.get('enableTrueHd'));
+        }
         // IMPORTANT: For Live TV channels, do NOT pass MediaSourceId in the PlaybackInfo request.
         // The server dynamically generates a MediaSourceId when it opens the tuner; passing the
         // channel's ItemId as MediaSourceId causes the server's source-matching logic to fail

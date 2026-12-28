@@ -21,6 +21,9 @@ const library = {
 const fromDisk = process.argv.includes('--file');
 const shell = process.argv.includes('--shell');
 const direct = process.argv.includes('--aac');
+const trueHd = process.argv.includes('--truehd');
+const offers = [];
+const simulateAc3 = trueHd && process.argv.includes('--ac3-probe');
 const noHero = process.argv.includes('--no-hero');
 const ticks = direct ? 100000000 : 64200000000;
 const libraries = [
@@ -57,6 +60,9 @@ const streams = [
         IsTextSubtitleStream: true
     }
 ];
+// Simulate the input metadata and capture the actual client request. There
+// is no TrueHD media or receiver in this test, so stop at negotiation.
+if (trueHd) Object.assign(streams[2], { Codec: 'truehd', Profile: 'TrueHD', DisplayTitle: 'TrueHD 7.1' });
 const movies = [
     'Horizonte polar',
     'La última órbita',
@@ -165,6 +171,16 @@ page.on('pageerror', (err) => {
     console.error(err.message.slice(0, 160));
 });
 await page.routeWebSocket('**/*', (ws) => ws.onMessage(() => {}));
+if (simulateAc3) {
+    await page.addInitScript(() => {
+        const original = HTMLMediaElement.prototype.canPlayType;
+        HTMLMediaElement.prototype.canPlayType = function (mime) {
+            if (mime === 'audio/mp4; codecs="ac-3"') return 'probably';
+            if (mime === 'audio/mp4; codecs="ec-3"') return '';
+            return original.call(this, mime);
+        };
+    });
+}
 await page.addInitScript(
     ({ userId, direct, noHero, shell }) => {
         const url = 'http://jellyfin.test';
@@ -274,6 +290,10 @@ await page.route('**/*', async (route) => {
     if (p.endsWith('/PlaybackInfo')) {
         const data = route.request().postDataJSON() || {};
         selections.push([data.AudioStreamIndex, data.SubtitleStreamIndex]);
+        if (trueHd && data.AudioStreamIndex === 2) {
+            offers.push(data);
+            return route.fulfill({ headers, json: { MediaSources: [], PlaySessionId: 'mock' } });
+        }
     }
     if (p.includes('/stream.')) {
         requests.push({ path: p, static: url.searchParams.get('Static') || url.searchParams.get('static') });
@@ -361,7 +381,32 @@ try {
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
-        if (checkChapters) {
+        if (trueHd) {
+            await page.goto(entry);
+            await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
+            await page.evaluate(
+                (id) => window.__moonfin.router.to('/player/' + id, {
+                    mediaSourceId: id, audioStreamIndex: 2, subtitleStreamIndex: -1
+                }),
+                movies[1].Id
+            );
+            for (let i = 0; i < 120 && !offers.length; i++) await page.waitForTimeout(100);
+            assert.ok(offers.length, 'missing TrueHD selection in PlaybackInfo');
+            const body = offers[0];
+            assert.equal(body.SubtitleStreamIndex, -1);
+            const profile = body.DeviceProfile;
+            assert.match(profile.Name, /webos/i);
+            assert.equal(profile.DirectPlayProfiles.length, 0);
+            const hls = profile.TranscodingProfiles.filter((row) => row.Protocol === 'hls');
+            assert.ok(hls.length);
+            for (const row of hls) assert.doesNotMatch(row.AudioCodec, /truehd|mlp/i);
+            if (simulateAc3) {
+                const ac3 = hls.find((row) => row.AudioCodec.split(',').includes('ac3'));
+                assert.equal(ac3?.MaxAudioChannels, 6);
+                assert.ok(!hls.some((row) => row.AudioCodec.split(',').includes('eac3')));
+            }
+            console.log('OK: TrueHD Auto PlaybackInfo, subtitles off, HLS candidates', hls.map((row) => row.AudioCodec));
+        } else if (checkChapters) {
             const { chapters } = await import('./mixfin-gallery.mjs');
             await chapters({ page, entry, movies, capture, errors });
         } else if (process.argv.includes('--boot') || process.argv.includes('--discovery')) {

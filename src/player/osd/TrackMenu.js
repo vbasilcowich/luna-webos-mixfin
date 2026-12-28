@@ -202,9 +202,7 @@ export default class TrackMenu extends BaseMenu {
                     ? !player.isAudioTrackNativelyPlayable(track)
                     : false;
 
-                // webOS: a forced TrueHD or DTS track is passed through to the soundbar/AVR directly,
-                // so it operates in direct play rather than requiring a transcode.
-                // Clear the unsupported state so button styling remains standard and attach PASSTHROUGH badge.
+                // A manual codec preference cannot verify receiver output.
                 const codec = (track.Codec || '').toLowerCase();
                 const isTrueHd = codec === 'truehd' || codec === 'mlp';
                 const isDts = codec.includes('dts') || codec === 'dca';
@@ -217,10 +215,8 @@ export default class TrackMenu extends BaseMenu {
                 if (player.backendType === 'starfish' && (isDts || isTrueHd)) {
                     isUnsupported = false;
                     metadataHtml += '<span class="track-badge">AC3 (TV)</span>';
-                } else if (isWebOSPassthrough) {
-                    isUnsupported = false;
-                    const badgeText = (i18n.t('Passthrough') || 'PASSTHROUGH').toUpperCase();
-                    metadataHtml += `<span class="track-badge">${badgeText}</span>`;
+                } else if (isWebOSPassthrough && !isUnsupported && player.backendType === 'webos') {
+                    metadataHtml += `<span class="track-badge">${i18n.t('WebOSDirectTrial')}</span>`;
                 } else if (isUnsupported) {
                     metadataHtml += `<span class="track-badge track-badge-unsupported">${i18n.t('Transcode') || 'TRANSCODE'}</span>`;
                 }

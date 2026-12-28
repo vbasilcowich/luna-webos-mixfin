@@ -216,3 +216,23 @@ test('JellyfinPlayer: audiotrackswitchfailed bounds recovery to one restart when
 
     assert.strictEqual(player.playCalls.length, 2, 'fresh session is allowed one recovery attempt');
 });
+
+test('a missing TrueHD track requests audio conversion once without blacklisting other MKV tracks', async () => {
+    const { doesAudioTrackRequireDirectStream, methods } = createContext();
+    const mkv = mediaSource('mkv');
+    const player = createPlayer(methods, mkv);
+    player._currentAudioStreamIndex = 0;
+    player._currentSubtitleStreamIndex = -1;
+    const event = { type: 'audiotrackswitchfailed', data: { listIndex: 0, trueHdUnavailable: true } };
+    player._handleBackendEvent(event);
+    await flush();
+    assert.equal(player.playCalls.length, 1);
+    assert.equal(player.playCalls[0].playbackMode, 'transcodeAudio');
+    assert.equal(player.playCalls[0].audioStreamIndex, 0);
+    assert.equal(player.playCalls[0].subtitleStreamIndex, -1);
+    assert.equal(doesAudioTrackRequireDirectStream(mkv, 2, 'webos'), false);
+    player._handleBackendEvent(event);
+    await flush();
+    assert.equal(player.playCalls.length, 1);
+    assert.equal(player.stopCalls, 1);
+});

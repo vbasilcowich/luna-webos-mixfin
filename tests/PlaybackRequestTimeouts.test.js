@@ -1,3 +1,4 @@
+import { restrictTrueHd } from '../src/webos/TrueHd.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -112,6 +113,8 @@ function extractMethod(signature) {
 function createPlaybackInfoPlayer() {
     const timeoutConstant = jellyfinSource.match(/\nconst PLAYBACK_INFO_TIMEOUT_MS = [^;]+;/);
     const context = vm.createContext({
+        platformInfo: { isWebOS: true },
+        restrictTrueHd,
         JSON,
         Promise,
         log: { info() {}, debug() {}, warn() {}, error() {} },
