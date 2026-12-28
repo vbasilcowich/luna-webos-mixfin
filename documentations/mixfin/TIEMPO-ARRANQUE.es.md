@@ -1,5 +1,7 @@
 # Tiempo de arranque de Mixfin en webOS
 
+Consulta la [pantalla de carga y las mediciones de la versión 2.13.7](CARGA.es.md).
+
 El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Falta medir la [2.13.6](#segunda-ronda-con-jellyfin-sin-complemento) en ese equipo.
 
 ## Primera ronda con la 2.13.5

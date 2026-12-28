@@ -1,5 +1,7 @@
 # Arranque de Mixfin para webOS 5
 
+Consulta la [pantalla de carga y las mediciones de la versión 2.13.7](CARGA.es.md).
+
 Consulta las [mediciones de arranque de 2.13.5 y 2.13.6](TIEMPO-ARRANQUE.es.md) para el seguimiento de rendimiento.
 
 La versión experimental **2.13.4** abre siempre la interfaz personalizable de Mixfin. Sin sesión, se muestran el logotipo centrado, las tarjetas de servidores y la opción **Añadir servidor**. Con una sesión válida, se respeta la preferencia del perfil. El inicio automático puede llevarte directamente a Inicio.

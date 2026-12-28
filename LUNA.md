@@ -10,6 +10,8 @@ The video player, OSD, webOS adapter, codec probes and device profile come from 
 
 Since experimental version 2.13.4 both entry points lead to the same customizable interface. The launcher waits for initialization without a deadline or a red-key shortcut. Only the player and playback settings mount the embedded document. If an essential script fails to load, OK retries the same page. The [startup patch](integration/startup.patch) and [renderer](integration/moonfin/renderer.js) use WebGL when available. If the context is refused, Canvas 2D draws the same scene graph. The 2D path uses the bundled fonts and clips the preview overlay around the corners so the scene stays visible. See the [startup report and device checks](documentations/mixfin/ARRANQUE.es.md).
 
+The [webOS splash](documentations/mixfin/CARGA.es.md) in experimental 2.13.7 uses the [same vector artwork](scripts/mixfin-splash.mjs) for the native 1080p PNG and the first HTML frame. The HTML animation can run before the external scripts load. The [first-screen hook](integration/moonfin/firstScreen.js) follows the active route, waits for Home readiness or the requested sign-in screen and removes the artwork after a draw. It never waits for a full animation cycle.
+
 ## Mixfin interface layer
 
 After the integration patch, [identity.patch](integration/identity.patch) applies the visual changes to the pinned interface. [Three local palettes](integration/moonfin/themes.js) extend the theme registry. A fresh profile uses Mixfin. Existing explicit theme IDs are still valid. The original wizard step order, answers, preview logic, language controls and server storage remain in place. The loading and screensaver IDs are retained so existing preferences resolve to the new artwork. The version shown on the login screen comes from the webOS manifest. The [branding patch](integration/branding.patch) separates source credits from the Mixfin version and project links. The interface and player use [one client identity](src/utils/Mixfin.js) and the webOS package version when talking to Jellyfin. Storage keys and external plugin endpoints remain compatible with existing installations.
@@ -18,7 +20,7 @@ Open Settings → About and verify the four QR targets against the project repos
 
 [The details patch](integration/details.patch) keeps video chapter rows, tabs and cards on series, seasons and episodes when available and enabled. Movie details omit them even if the server supplies chapter markers. The same filter applies to appearance previews. Spotlight still lists extras under their own title. The player receives the original metadata, and audiobook navigation keeps its chapters.
 
-[Artwork sources and exports](assets/mixfin) ship in the repository. Normal builds use the checked-in WebP files. To regenerate from the SVG files, maintainers can run `bash scripts/mixfin-artwork.sh` with Inkscape and ImageMagick with WebP support. Keep the two SVG sources and [launcher mark](assets/luna.svg) in their relative locations. Keep upstream service names and license notices intact. See [visual checks](documentations/mixfin/IDENTIDAD.es.md).
+[Artwork sources and exports](assets/mixfin) ship in the repository. Normal builds use the checked-in WebP and PNG files. To regenerate from the SVG files, maintainers can run `bash scripts/mixfin-artwork.sh` with Inkscape and ImageMagick with WebP support. Keep the SVG sources and [launcher mark](assets/luna.svg) in their relative locations. Keep upstream service names and license notices intact. See [visual checks](documentations/mixfin/IDENTIDAD.es.md).
 
 ## Reproduce the build
 
@@ -37,12 +39,13 @@ The first interface build fetches the pinned public commit into an ignored Git c
 ## Reproduce checks
 
 ```bash
-node --test --test-timeout=5000 tests/{MixfinStartupReads,MixfinStartup,MixfinBrand,MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
+node --test --test-timeout=5000 tests/{MixfinSplash,MixfinStartupReads,MixfinStartup,MixfinBrand,MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
 ui_dir=$(node --input-type=module -e 'import { prepare } from "./scripts/mixfin-ui.mjs"; console.log(prepare())')
 (cd "$ui_dir" && node scripts/checks.mjs)
 node scripts/mixfin-persistence-check.mjs "$ui_dir"
 node scripts/mixfin-storage-launch-check.mjs "$ui_dir"
 node scripts/mixfin-launch-plugin-check.mjs "$ui_dir"
+node --conditions=browser scripts/mixfin-first-screen-check.mjs "$ui_dir"
 ```
 
 Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your executable differs from /usr/bin/chromium. The checks use a synthetic server and library. CAPTURES saves the images. The shell checks allow time for transitions with or without image capture.
@@ -51,16 +54,16 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Mixfin-2.13.6-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Mixfin-2.13.7-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
 node scripts/luna-smoke.mjs --shell --boot --slow
-for flag in --canvas --startup-errors --about --discovery --chapters --tracks --aac --setup --identity --tour --gallery; do
+for flag in --splash --canvas --startup-errors --about --discovery --chapters --tracks --aac --setup --identity --tour --gallery; do
     mkdir -p "$tools_dir/$flag"
     CAPTURES="$tools_dir/$flag" node scripts/luna-smoke.mjs --shell "$flag" || exit 1
 done
-for flag in --discovery --tour --tracks --truehd-direct --aac; do
+for flag in --splash --discovery --tour --tracks --truehd-direct --aac; do
     node scripts/luna-smoke.mjs --shell --no-webgl "$flag" || exit 1
 done
 # Standalone player document served by the test harness only.
@@ -72,7 +75,7 @@ node scripts/luna-smoke.mjs
 
 ## Timing the first focus move
 
-Use the same extracted package and synthetic Jellyfin profile as above. Launch each sample in a new browser process. The timer starts at document navigation and stops when the first Down key has visibly moved focus off the featured area, after two animation frames. Up must restore the original focus. The timer excludes webOS launching the browser. The [Spanish report](documentations/mixfin/TIEMPO-ARRANQUE.es.md) separates the measured scenarios from the target on LG.
+Use the same extracted package and synthetic Jellyfin profile as above. Launch each sample in a new browser process. The benchmark requires the splash to be gone before counting Home as visible. The timer starts at document navigation and stops when the first Down key has visibly moved focus off the featured area, after two animation frames. Up must restore the original focus. The timer excludes webOS launching the browser. The [Spanish report](documentations/mixfin/TIEMPO-ARRANQUE.es.md) separates the measured scenarios from the target on LG.
 
 ```bash
 export MIXFIN_LIMIT_MS=10000 MIXFIN_SERVER_MS=60
