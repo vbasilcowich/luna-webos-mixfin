@@ -383,12 +383,13 @@ function constructPlayer(settings) {
 }
 
 /** A stub player whose real _getPlaybackInfo() records the PlaybackInfo request bodies. */
-function createPlaybackInfoPlayer(settings) {
+function createPlaybackInfoPlayer(settings, needsAudioRemux = false) {
     const bodies = [];
     const player = createPlayer({
         methods: ['async _getPlaybackInfo(options, deviceProfile, manualBitrate = null) {'],
         settings,
         globals: {
+            doesAudioTrackRequireDirectStream: () => needsAudioRemux,
             buildJellyfinProfile: ({ manualBitrate }) => ({
                 Name: 'stub',
                 // The webOS, Tizen and web profiles fall back to the global limit
@@ -451,6 +452,29 @@ test('JellyfinPlayer: a quality picked in the OSD still forces a transcode (guar
     assert.strictEqual(bodies[0].AllowVideoStreamCopy, false);
     assert.strictEqual(bodies[0].MaxStreamingBitrate, 4000000);
 });
+
+for (const [label, settings, bitrate, mode, copy] of [
+    ['forced transcoding', { forceTranscode: true }, null, 'auto', false],
+    ['manual quality', {}, 4000000, 'auto', false],
+    ['ordinary automatic audio remux', {}, null, 'auto', true],
+    ['explicit remux over the global setting', { forceTranscode: true }, null, 'remux', true]
+]) {
+    test('JellyfinPlayer: selected audio preserves ' + label, async () => {
+        const { player, bodies } = createPlaybackInfoPlayer(settings, true);
+        player._manualBitrate = bitrate;
+        await playAndStart(player, pageOptions(player, 'x', { playbackMode: mode, subtitleStreamIndex: -1 }));
+        assert.equal(bodies.length, 1);
+        const [request] = bodies;
+        assert.equal(request.AudioStreamIndex, 2);
+        assert.equal(request.SubtitleStreamIndex, -1);
+        assert.equal(request.EnableDirectPlay, false);
+        assert.equal(request.EnableTranscoding, true);
+        assert.equal(request.EnableDirectStream, copy);
+        assert.equal(request.AllowVideoStreamCopy, copy);
+        assert.equal(request.AllowAudioStreamCopy, copy);
+        if (bitrate) assert.equal(request.MaxStreamingBitrate, bitrate);
+    });
+}
 
 // ----------------------------------------------------------------------------
 // PlaybackInfo failures

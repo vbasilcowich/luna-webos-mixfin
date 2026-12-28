@@ -1964,9 +1964,12 @@ export class JellyfinPlayer extends EventEmitter {
             const forceDirectPlay = PlayerSettings.get('forceDirectPlay');
             // If direct play is forced for audio specifically or for everything, audio demuxing must not downgrade direct play
             const isAudioDirectPlayForced = (forceDirectPlay === 'all' || forceDirectPlay === 'audio' || forceDirectPlay === true);
-            // Unless the user explicitly forced Direct Play for audio or all formats in preferences,
-            // audio tracks requiring server demuxing are upgraded to remux mode.
-            if (!isAudioDirectPlayForced && needsDirectStreamForAudio && profilePlaybackMode === 'auto') {
+            // A forced transcode also makes the selected track appear unplayable.
+            // Inferring remux here would let stream copy override that choice or
+            // a manual quality cap before _getPlaybackInfo resolves the mode.
+            const needsTranscode = PlayerSettings.get('forceTranscode') ||
+                (this._manualBitrate > 0 && this._manualBitrate < 120000000);
+            if (!isAudioDirectPlayForced && !needsTranscode && needsDirectStreamForAudio && profilePlaybackMode === 'auto') {
                 log.info('Audio track selection requires remux: Upgrading profile mode to "remux" to ensure video Direct Stream.');
                 profilePlaybackMode = 'remux';
                 this._playbackMode = 'remux';
