@@ -23,8 +23,12 @@ export async function launchTime({ page, entry, errors }) {
     const serial = process.argv.includes('--serial-db');
     const migrated = process.argv.includes('--migrated-settings');
     const slowLatest = process.argv.includes('--slow-latest');
-    const singleDown = process.argv.includes('--single-down');
+    // Poll the renderer without sending more keys. A second press can skip a newly mounted row.
+    const singleDown = !process.argv.includes('--repeat-down');
+    if (process.argv.includes('--single-down')) assert.ok(singleDown, 'Conflicting Down modes');
+    const doubleDown = process.argv.includes('--double-down');
     const cancelDown = process.argv.includes('--cancel-down');
+    if (doubleDown) assert.ok(singleDown && !cancelDown, 'Two separate moves require the first row');
     if (cancelDown) assert.ok(singleDown && slowLatest, 'Exercise cancellation with --single-down --slow-latest');
     let latestRequests = 0;
     let latestDelivered = 0;
@@ -202,6 +206,18 @@ export async function launchTime({ page, entry, errors }) {
     if (hangGames || process.argv.includes('--no-plugin')) assert.ok(indexReads > 0);
     if (process.env.MIXFIN_INDEX_READS) assert.equal(indexReads, Number(process.env.MIXFIN_INDEX_READS));
     if (process.env.MIXFIN_BROWSE_READS) assert.equal(result.browseReads, Number(process.env.MIXFIN_BROWSE_READS));
+    if (doubleDown) {
+        await page.evaluate(() => {
+            window.mixfinBench.first = window.__moonfin.activeElement();
+        });
+        await page.keyboard.press('ArrowDown');
+        await page.waitForFunction(() => {
+            const node = window.__moonfin.activeElement();
+            return node?.lng?.worldAlpha > 0 && node !== window.mixfinBench.first && node !== window.mixfinBench.hero;
+        });
+        await page.keyboard.press('ArrowUp');
+        await page.waitForFunction(() => window.__moonfin.activeElement() === window.mixfinBench.first);
+    }
     await page.keyboard.press('ArrowUp');
     await page.waitForFunction(() => window.__moonfin.activeElement() === window.mixfinBench.hero);
     assert.equal(await page.evaluate(() => window.__moonfin.router.state.path), '/home');

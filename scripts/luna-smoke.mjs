@@ -415,7 +415,11 @@ try {
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
-        if (process.argv.includes('--upgrade') || process.argv.includes('--access')) {
+        if (process.argv.includes('--remote')) {
+            assert.ok(direct, 'Use --remote with --aac');
+            const { remote } = await import('./mixfin-check.mjs');
+            await remote({ page, entry, movies, press, requests, errors });
+        } else if (process.argv.includes('--upgrade') || process.argv.includes('--access')) {
             const { upgrade, access } = await import('./mixfin-account-check.mjs');
             const check = process.argv.includes('--upgrade') ? upgrade : access;
             await check({ page, entry, errors, root, userId });
@@ -438,9 +442,13 @@ try {
             await page.goto(entry);
             await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
             await page.evaluate(
-                (id) => window.__moonfin.router.to('/player/' + id, {
-                    mediaSourceId: id, audioStreamIndex: 1, subtitleStreamIndex: -1, forceTranscode: true
-                }),
+                (id) =>
+                    window.__moonfin.router.to('/player/' + id, {
+                        mediaSourceId: id,
+                        audioStreamIndex: 1,
+                        subtitleStreamIndex: -1,
+                        forceTranscode: true
+                    }),
                 movies[1].Id
             );
             for (let i = 0; i < 120 && !offers.length; i++) await page.waitForTimeout(100);
@@ -459,9 +467,12 @@ try {
             await page.goto(entry);
             await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
             await page.evaluate(
-                (id) => window.__moonfin.router.to('/player/' + id, {
-                    mediaSourceId: id, audioStreamIndex: 2, subtitleStreamIndex: -1
-                }),
+                (id) =>
+                    window.__moonfin.router.to('/player/' + id, {
+                        mediaSourceId: id,
+                        audioStreamIndex: 2,
+                        subtitleStreamIndex: -1
+                    }),
                 movies[1].Id
             );
             for (let i = 0; i < 120 && !offers.length; i++) await page.waitForTimeout(100);
@@ -490,8 +501,10 @@ try {
                 assert.ok(!hls.some((row) => row.AudioCodec.split(',').includes('eac3')));
             }
             console.log(
-                'OK: TrueHD', trueHdDirect ? 'native MKV' : 'Auto',
-                'PlaybackInfo, subtitles off, HLS candidates', hls.map((row) => row.AudioCodec)
+                'OK: TrueHD',
+                trueHdDirect ? 'native MKV' : 'Auto',
+                'PlaybackInfo, subtitles off, HLS candidates',
+                hls.map((row) => row.AudioCodec)
             );
         } else if (process.argv.includes('--about')) {
             const { about } = await import('./mixfin-about.mjs');
@@ -503,7 +516,10 @@ try {
             const { boot, discovery } = await import('./mixfin-identity.mjs');
             const check = process.argv.includes('--boot') ? boot : discovery;
             await check({
-                page, entry, capture, errors,
+                page,
+                entry,
+                capture,
+                errors,
                 slow: process.argv.includes('--slow'),
                 expectedRenderer: process.argv.includes('--no-webgl') ? 'canvas' : 'webgl'
             });
