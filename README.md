@@ -12,12 +12,20 @@ Mixfin is an experimental Jellyfin client for LG TVs. The webOS Normal package c
 
 Choose `Mixfin-2.13.0-webOS5-44096271.ipk` on the [prerelease page](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.0-alpha.1). Mixfin installs alongside Litefin. It shares an ID with Luna CX Test and retains the original Alpha 1 package version, 2.13.0.
 
-![Mixfin home screen with synthetic media](documentations/mixfin/Inicio.png)
+## Mixfin identity
+
+The main branch carries the Mixfin mark through launch, sign-in, profile selection and interface setup. The original wizard still offers live previews and remote navigation. Its final step includes **Mixfin** (blue and violet), **Laguna** (sea green) and **Cobre** (amber), alongside the four original themes. You can also switch in Settings → Appearance. Explicit theme selections are preserved.
+
+See the [visual report in Spanish](documentations/mixfin/IDENTIDAD.es.md) for this revision. The Alpha 1 download above has the new launcher icon and the earlier sign-in screen.
+
+![Mixfin sign-in with a simulated server](documentations/mixfin/identity/Welcome.png)
+
+![Mixfin home screen with synthetic media](documentations/mixfin/identity/Home.png)
 
 | Choose a layout | Pick audio and subtitles |
 | --- | --- |
-| ![Setup wizard and navigation preview](documentations/mixfin/WizardPreview.png) | ![Movie details with selected audio and subtitles](documentations/mixfin/Selected.png) |
-| ![Settings preview](documentations/mixfin/Ajustes.png) | ![Litefin playback settings](documentations/mixfin/Litefin.png) |
+| ![Setup wizard and navigation preview](documentations/mixfin/identity/ThemeOptions.png) | ![Movie details with selected audio and subtitles](documentations/mixfin/Selected.png) |
+| ![Settings preview](documentations/mixfin/identity/Mixfin.png) | ![Litefin playback settings](documentations/mixfin/identity/Litefin.png) |
 
 These are Chromium captures using a simulated server and synthetic artwork. The [gallery](documentations/mixfin/README.md) covers the ten detail layouts, six featured bars and three video library layouts.
 
@@ -42,7 +50,7 @@ The output is `Luna-CX-2.13.0-webOS-Normal.ipk`. The launcher shows **Mixfin**. 
 4. Open **Settings → Playback → Player** for Litefin playback options, including DTS. The subtitle and OSD tabs also belong to Litefin.
 5. If WebGL fails at startup, the earlier Litefin-based interface remains available. Press the red remote button during startup to select it manually. It uses its own sign-in.
 
-The interface retains some Moonfin labels and artwork. Jellyfin is the supported video server for this integration. Other providers, watch parties, external services and physical TV controls are unverified. Read the [test guide and limits](LUNA.md) before sharing results.
+Original styles, plugins and credits retain their names. Jellyfin is the supported video server for this integration. Other providers, watch parties, external services and physical TV controls are unverified. Read the [test guide and limits](LUNA.md) before sharing results.
 
 ## Direct Play
 

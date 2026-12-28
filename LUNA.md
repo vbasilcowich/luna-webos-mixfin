@@ -10,6 +10,12 @@ The video player, OSD, webOS adapter, codec probes and device profile come from 
 
 The original Mixfin HTML interface is still at `index.html`. Red during boot or a failed UI startup selects this fallback. The launcher waits up to 45 seconds for initialization. Test the fallback separately because it has its own profile store.
 
+## Mixfin interface layer
+
+After the integration patch, [identity.patch](integration/identity.patch) applies the visual changes to the pinned interface. [Three local palettes](integration/moonfin/themes.js) extend the theme registry. A fresh profile uses Mixfin. Existing explicit theme IDs are still valid. The original wizard step order, answers, preview logic, language controls and server storage remain in place. The loading and screensaver IDs are retained so existing preferences resolve to the new artwork. The version shown on the login screen comes from the webOS manifest. The About screen also identifies Moonfin and Litefin.
+
+[Artwork sources and exports](assets/mixfin) ship in the repository. Normal builds use the checked-in WebP files. To regenerate from the SVG files, maintainers can run `bash scripts/mixfin-artwork.sh` with Inkscape and ImageMagick with WebP support. Keep the two SVG sources and [launcher mark](assets/luna.svg) in their relative locations. Keep upstream service names and license notices intact. See [visual checks](documentations/mixfin/IDENTIDAD.es.md).
+
 ## Reproduce the build
 
 Use Linux with Node.js 24, npm, Git, tar and dpkg-deb. Save local IPKs elsewhere because packaging cleans root IPKs and dist. A build does not contact a TV.
@@ -40,7 +46,8 @@ export NODE_PATH="$tools_dir/node_modules"
 dpkg-deb -x Luna-CX-2.13.0-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
-for flag in --tracks --aac --setup --gallery; do
+node scripts/mixfin-package-check.mjs
+for flag in --tracks --aac --setup --identity --tour --gallery; do
     mkdir -p "$tools_dir/$flag"
     CAPTURES="$tools_dir/$flag" node scripts/luna-smoke.mjs --shell "$flag" || exit 1
 done

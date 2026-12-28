@@ -394,7 +394,7 @@ class DetailsPage extends Page {
 
         if (this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - Litefin`;
+            document.title = `${this.title} - ${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}`;
         }
         return res;
     }
@@ -517,7 +517,7 @@ class LibraryPage extends Page {
 
         if (this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - Litefin`;
+            document.title = `${this.title} - ${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}`;
         }
         return res;
     }
@@ -838,7 +838,7 @@ class AsyncPageProxy extends Page {
 
         if (this._realInstance && this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - Litefin`;
+            document.title = `${this.title} - ${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}`;
         }
         return res;
     }

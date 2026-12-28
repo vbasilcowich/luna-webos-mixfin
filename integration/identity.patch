@@ -181,3 +181,36 @@ index 5763a7e..bbbb1af 100644
        <NavAvatar ref={(n) => ((nodes.user = n), (n.onPointerOver = () => point(0)))} x={62} y={10} focused={isOn(0)} opacity={userOpacity()} />
        <view>
          <For each={edgeGlows()}>
+diff --git a/src/ui/components/livetv/guideModels.check.mjs b/src/ui/components/livetv/guideModels.check.mjs
+index 79f83c3..8811b64 100644
+--- a/src/ui/components/livetv/guideModels.check.mjs
++++ b/src/ui/components/livetv/guideModels.check.mjs
+@@ -25,6 +25,11 @@ const prog = (start, mins, extra = {}) => ({ Id: `p${start}`, Name: 'Show', Star
+ const now = ws + 10 * 60000
+ const cell = (p, kind = 'program') => ({ kind, start: Math.max(ws, Date.parse(p.StartDate)), end: Date.parse(p.EndDate), program: p })
+ // Started before the window: the continues arrow, a live progress bar, the accent tint.
++// Verify the new default, then run all original assertions in their original palette.
++const { previewTheme } = await import('../../theme.js')
++const { resolveThemeById } = await import('../../../theme/themeRegistry.js')
++assert.equal(cellModels([cell(prog(ws - 30 * 60000, 60))], ws, now, 'No program data')[0].bg, '#59daff24')
++previewTheme(resolveThemeById('moonfin'))
+ const [live] = cellModels([cell(prog(ws - 30 * 60000, 60))], ws, now, 'No program data')
+ assert.equal(live.marker.length, 1)
+ assert.equal(live.progress.length, 1)
+diff --git a/src/ui/components/player/carouselModels.check.mjs b/src/ui/components/player/carouselModels.check.mjs
+index f133744..130217e 100644
+--- a/src/ui/components/player/carouselModels.check.mjs
++++ b/src/ui/components/player/carouselModels.check.mjs
+@@ -23,6 +23,12 @@ assert.equal(M.VISIBLE, 4)
+ assert.equal(M.SLOTS, 9)
+ near(M.OVERLAY_Y, 607.05, 'overlay top')
+ 
++// Verify the new default, then run all original assertions in their original palette.
++const { previewTheme } = await import('../../theme.js')
++const { resolveThemeById } = await import('../../../theme/themeRegistry.js')
++assert.equal(M.cardBackground(null, false), '#12223dbd')
++assert.equal(M.cardBackground({ rgb: '192, 73, 122' }, true), '#372847e0')
++previewTheme(resolveThemeById('moonfin'))
+ assert.equal(M.cardBackground(null, false), '#1c1c1cbd')
+ assert.equal(M.cardBackground({ rgb: '192, 73, 122' }, true), '#3f242fe0')
+ 

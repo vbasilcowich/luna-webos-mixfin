@@ -326,13 +326,15 @@ async function reach(selector, direction) {
 }
 try {
     if (shell) {
-        const exercise = process.argv.includes('--identity')
-            ? (await import('./mixfin-identity.mjs')).identity
-            : process.argv.includes('--setup')
-              ? (await import('./mixfin-setup.mjs')).setup
-              : process.argv.includes('--gallery')
-                ? (await import('./mixfin-gallery.mjs')).gallery
-                : (await import('./mixfin-check.mjs')).exercise;
+        const exercise = process.argv.includes('--tour')
+            ? (await import('./mixfin-identity.mjs')).tour
+            : process.argv.includes('--identity')
+              ? (await import('./mixfin-identity.mjs')).identity
+              : process.argv.includes('--setup')
+                ? (await import('./mixfin-setup.mjs')).setup
+                : process.argv.includes('--gallery')
+                  ? (await import('./mixfin-gallery.mjs')).gallery
+                  : (await import('./mixfin-check.mjs')).exercise;
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
