@@ -1,0 +1,136 @@
+diff --git a/src/platform/webos/storage.js b/src/platform/webos/storage.js
+--- a/src/platform/webos/storage.js
++++ b/src/platform/webos/storage.js
+@@ -1,4 +1,5 @@
+ import {persistentStorage} from '../../mixfin/persistence.js';
++import {startupReads} from '../../mixfin/startupReads.js';
+ 
+ let LS2Request = null;
+ 
+@@ -20,6 +21,10 @@
+ ];
+ const LS_PREFIX = 'mixfin_';
+ const LS2_TIMEOUT_MS = 5000;
++// The two DB8 addresses are aliases on some televisions. Do not spend two
++// full data-operation timeouts waiting for a bridge that never answers.
++const OPEN_TIMEOUT_MS = 1500;
++const PROBE_TIMEOUT_MS = 1500;
+ 
+ let storageInitialized = false;
+ let useLocalStorage = false;
+@@ -62,6 +67,7 @@
+ 	return new Promise((resolve) => {
+ 		let settled = false;
+ 		let timer = null;
++		let bridge;
+ 		const settle = (val) => {
+ 			if (!settled) {
+ 				settled = true;
+@@ -71,15 +77,17 @@
+ 		};
+ 		timer = setTimeout(() => {
+ 			console.warn('[storage] LS2 timeout (' + timeoutMs + 'ms): ' + options.method);
+-			if (storageInitialized && !useLocalStorage) {
++			if (dbServiceUri && !useLocalStorage) {
+ 				console.warn('[storage] Switching to localStorage for remaining session');
+ 				useLocalStorage = true;
+ 				dbServiceUri = null;
+ 			}
+ 			settle(options.fallback);
++			try { bridge.cancel(); } catch (e) { /* already disconnected */ }
+ 		}, timeoutMs);
+ 		try {
+-			new LS2().send({
++			bridge = new LS2();
++			bridge.send({
+ 				service: options.service,
+ 				method: options.method,
+ 				parameters: options.parameters,
+@@ -119,11 +127,10 @@
+ 	}
+ };
+ const durable = persistentStorage({read: localStorageGet, write: localStorageSave, remove: localStorageRemove}, database);
++const boot = startupReads(durable);
+ const resetDatabase = () => request('del', {query: {from: DB_KIND}}, () => true);
+ 
+-export const initStorage = async () => {
+-	if (storageInitialized) return true;
+-
++const openStorage = async () => {
+ 	// Older builds wrote an unused duplicate of the active token.
+ 	localStorageRemove('auth');
+ 	const LS2 = await loadLS2Request();
+@@ -149,7 +156,7 @@
+ 				return false;
+ 			},
+ 			fallback: false
+-		}, LS2_TIMEOUT_MS);
++		}, OPEN_TIMEOUT_MS);
+ 
+ 		if (ok) {
+ 			dbServiceUri = DB_SERVICES[i];
+@@ -160,7 +167,7 @@
+ 				parameters: {query: {from: DB_KIND, limit: 1}},
+ 				onSuccess: () => true,
+ 				fallback: false
+-			}, 3000);
++			}, PROBE_TIMEOUT_MS);
+ 
+ 			if (!canQuery) {
+ 				console.warn('[storage] DB8 find probe timed out, using localStorage');
+@@ -175,6 +182,9 @@
+ 				if (await resetDatabase()) localStorageRemove('pendingReset');
+ 				else useLocalStorage = true;
+ 			} else {
++				// The old duplicate token is never read. Keep cleaning it up
++				// while the independent profile reads are in flight.
++				boot.start();
+ 				await database.remove('auth');
+ 			}
+ 			storageInitialized = true;
+@@ -190,9 +200,18 @@
+ 	return true;
+ };
+ 
++let opening;
++export const initStorage = () => {
++	if (!opening) opening = openStorage().then((ready) => {
++		if (useLocalStorage) boot.start();
++		return ready;
++	});
++	return opening;
++};
++
+ export const getFromStorage = async (key) => {
+ 	await waitForInit();
+-	if (durable.handles(key)) return durable.read(key);
++	if (durable.handles(key)) return boot.read(key);
+ 	const LS2 = await loadLS2Request();
+ 
+ 	if (!LS2 || useLocalStorage) {
+@@ -217,7 +236,7 @@
+ 
+ export const saveToStorage = async (key, value) => {
+ 	await waitForInit();
+-	if (durable.handles(key)) return durable.save(key, value);
++	if (durable.handles(key)) return boot.save(key, value);
+ 	const LS2 = await loadLS2Request();
+ 
+ 	if (!LS2 || useLocalStorage) {
+@@ -256,7 +275,7 @@
+ 
+ export const removeFromStorage = async (key) => {
+ 	await waitForInit();
+-	if (durable.handles(key)) return durable.save(key, null);
++	if (durable.handles(key)) return boot.save(key, null);
+ 	const LS2 = await loadLS2Request();
+ 
+ 	if (!LS2 || useLocalStorage) {
+@@ -280,6 +299,7 @@
+ 
+ export const clearAllStorage = async () => {
+ 	await waitForInit();
++	boot.finish();
+ 	await durable.drain();
+ 	localStorageSave('pendingReset', true);
+ 

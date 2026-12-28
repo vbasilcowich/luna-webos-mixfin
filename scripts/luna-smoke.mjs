@@ -401,7 +401,10 @@ try {
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
-        if (process.argv.includes('--startup-errors')) {
+        if (process.argv.includes('--launch-time')) {
+            const { launchTime } = await import('./mixfin-launch-time.mjs');
+            await launchTime({ page, entry, errors });
+        } else if (process.argv.includes('--startup-errors')) {
             const { failedLaunch } = await import('./mixfin-identity.mjs');
             await failedLaunch({ page, entry, errors });
         } else if (process.argv.includes('--canvas')) {

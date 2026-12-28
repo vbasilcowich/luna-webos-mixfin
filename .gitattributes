@@ -6,3 +6,4 @@ integration/details.patch text eol=lf -whitespace
 integration/persistence.patch text eol=lf -whitespace
 integration/branding.patch text eol=lf -whitespace
 integration/startup.patch text eol=lf -whitespace
+integration/launch-performance.patch text eol=lf -whitespace

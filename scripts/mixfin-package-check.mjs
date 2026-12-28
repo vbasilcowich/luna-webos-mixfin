@@ -11,7 +11,25 @@ const manifest = json('appinfo.json');
 assert.equal(manifest.id, 'io.github.vbasilcowich.luna');
 assert.equal(manifest.title, 'Mixfin');
 assert.equal(manifest.main, 'interface/index.html');
-assert.match(read(manifest.main).toString(), /mixfin-welcome/);
+const entry = read(manifest.main).toString();
+assert.match(entry, /mixfin-welcome/);
+const scripts = [...entry.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map((match) => match[1]);
+assert.ok(scripts.includes(entry.match(/data-src="([^"]+)"/)[1]));
+assert.equal(new Set(scripts).size, scripts.length);
+for (const path of scripts) {
+    assert.match(path, /^[.][/]assets[/][A-Za-z0-9_-]+[.]js$/);
+    assert.ok(read('interface/' + path).length > 0);
+}
+assert.ok(
+    scripts.some(
+        (path) =>
+            path.includes('/storage-legacy-') &&
+            read('interface/' + path)
+                .toString()
+                .includes('com.webos.service.db')
+    )
+);
+console.log('Verified', scripts.length, 'local startup preloads');
 assert.match(read('index.html').toString(), /<title>Mixfin<\/title>/);
 assert.ok(read('index.html').toString().includes('location.replace("./interface/index.html")'));
 const launcher = get('integration/launch.js', 'utf8');

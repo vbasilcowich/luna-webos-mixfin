@@ -1,0 +1,106 @@
+// MPL-2.0. Use only with the synthetic profile and isolated routes in luna-smoke.
+import assert from 'node:assert/strict';
+import process from 'node:process';
+
+export async function launchTime({ page, entry, errors }) {
+    const db = process.env.MIXFIN_DB || 'local';
+    const cpu = Number(process.env.MIXFIN_CPU || 1);
+    const server = Number(process.env.MIXFIN_SERVER_MS || 0);
+    assert.ok(['local', 'silent', 'probe'].includes(db) || /^\d+$/.test(db));
+    assert.ok(Number.isFinite(cpu) && cpu >= 1 && Number.isFinite(server) && server >= 0);
+    if (cpu > 1) {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
+    }
+    if (server) {
+        await page.route('http://jellyfin.test/**', async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, server));
+            await route.fallback();
+        });
+    }
+    await page.addInitScript((mode) => {
+        if (window !== window.top) return;
+        const stats = { calls: 0, finds: 0, cancels: 0 };
+        window.mixfinBench = stats;
+        if (mode === 'local') return;
+        const rows = new Map();
+        // Delay each operation separately. Never read or report a real profile.
+        window.PalmServiceBridge = class {
+            call(uri, data) {
+                if (!/com[.](webos[.]service|palm)[.]db[/]/.test(uri)) {
+                    this.onservicecallback(JSON.stringify({ returnValue: false }));
+                    return;
+                }
+                const method = uri.split('/').pop();
+                this.isDatabase = true;
+                if (stats.calls++ === 0) {
+                    for (const name of Object.keys(localStorage)) {
+                        if (!name.startsWith('mixfin_')) continue;
+                        const key = name.slice(7);
+                        rows.set(key, { key, value: JSON.parse(localStorage[name]), _id: key, _rev: 1 });
+                    }
+                }
+                if (method === 'find') stats.finds++;
+                if (mode === 'silent' || (mode === 'probe' && method === 'find')) return;
+                const { query, objects } = JSON.parse(data);
+                const key = query?.where?.[0]?.val;
+                this.timer = setTimeout(
+                    () => {
+                        this.done = true;
+                        if (method === 'del') {
+                            if (key) rows.delete(key);
+                            else rows.clear();
+                        }
+                        if (method === 'put') for (const row of objects) rows.set(row.key, row);
+                        const results = key ? (rows.has(key) ? [rows.get(key)] : []) : [...rows.values()].slice(0, 1);
+                        this.onservicecallback(JSON.stringify({ returnValue: true, results }));
+                    },
+                    Number(mode) || 0
+                );
+            }
+            cancel() {
+                if (this.isDatabase && !this.done) stats.cancels++;
+                clearTimeout(this.timer);
+            }
+        };
+    }, db);
+
+    // Time from document navigation through the first visible focus move, not the splash or route.
+    await page.goto(entry);
+    await page.waitForFunction(() => {
+        const app = window.__moonfin;
+        if (app?.router.state.path !== '/home' || !app.getStore().libraries.length) return false;
+        const node = app.activeElement();
+        if (!node?.onEnter || !node.onRight || !node.lng?.worldAlpha) return false;
+        window.mixfinBench.hero = node;
+        window.mixfinBench.home = Math.round(performance.now());
+        return true;
+    });
+    let ready;
+    for (let attempt = 0; attempt < 75 && !ready; attempt++) {
+        await page.keyboard.press('ArrowDown');
+        ready = await page.evaluate(async () => {
+            // Let the renderer present the changed selection.
+            const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+            await frame();
+            await frame();
+            const current = window.__moonfin.activeElement();
+            if (current !== window.mixfinBench.hero && current?.lng?.worldAlpha > 0)
+                return Math.round(performance.now());
+            return null;
+        });
+        if (!ready) await page.waitForTimeout(100);
+    }
+    assert.ok(ready, 'The D-pad did not move focus into Home');
+    const result = await page.evaluate(() => {
+        const { home, calls, finds, cancels } = window.mixfinBench;
+        const renderer = window.__moonfin.renderer.stage.renderer.mode;
+        return { renderer, home, calls, finds, cancels };
+    });
+    console.log(JSON.stringify({ db, cpu, server, ...result, ready }));
+    await page.keyboard.press('ArrowUp');
+    await page.waitForFunction(() => window.__moonfin.activeElement() === window.mixfinBench.hero);
+    assert.equal(await page.evaluate(() => window.__moonfin.router.state.path), '/home');
+    assert.deepEqual(errors, []);
+    if (process.env.MIXFIN_LIMIT_MS) assert.ok(ready < Number(process.env.MIXFIN_LIMIT_MS), 'Launch target missed');
+}

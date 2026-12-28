@@ -28,6 +28,8 @@ export function prepare() {
         'src/utils/Mixfin.js',
         'integration/branding.patch',
         'integration/startup.patch',
+        'integration/launch-performance.patch',
+        'integration/moonfin/startupReads.js',
         'integration/moonfin/renderer.js',
         'integration/moonfin.patch',
         'integration/identity.patch',
@@ -79,6 +81,7 @@ export function prepare() {
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/persistence.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/branding.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/startup.patch')]);
+    run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/launch-performance.patch')]);
     cpSync('integration/moonfin', join(scratch, 'src/mixfin'), { recursive: true });
     cpSync('src/utils/Mixfin.js', join(scratch, 'src/mixfin/Mixfin.js'));
     localizeInterface(join(scratch, 'public/resources'));
@@ -190,9 +193,23 @@ export function stageInterface(target, source) {
     const loader = "System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))";
     const page = read(entry);
     if (!page.includes(loader)) throw new Error('Missing webOS entry script');
+    // Older SystemJS loads the entry and runtime in sequence after the polyfills.
+    // Let the browser fetch the same local files while it parses the launcher.
+    const entryScript = page.match(/data-src="([.][/][^"]+[.]js)"/)?.[1];
+    if (!entryScript) throw new Error('Missing webOS entry URL');
+    const assets = join(ui, 'assets');
+    const critical = readdirSync(assets).filter(
+        (file) =>
+            /^(rolldown-runtime|LS2Request)-legacy-.*[.]js$/.test(file) ||
+            (/^storage-legacy-.*[.]js$/.test(file) && read(join(assets, file)).includes('com.webos.service.db'))
+    );
+    const hints = [entryScript, ...critical.map((file) => './assets/' + file)]
+        .map((url) => '<link rel="preload" as="script" href="' + url + '">')
+        .join('');
     writeFileSync(
         entry,
         page.replace(loader, 'window.mixfinLoad()')
+            .replace('</head>', hints + '</head>')
             .replace(/ crossorigin/g, '')
             .replace(
                 '<body>',
