@@ -5,9 +5,11 @@ Mismo entorno de Cloud, Node 24.22.3 y dependencias bloqueadas por Litefin. Se e
 | Código | Total | Correctas | Fallos | Canceladas |
 | --- | ---: | ---: | ---: | ---: |
 | Litefin 4393e0c7 | 1574 | 1540 | 18 | 16 |
-| Luna CX | 1576 | 1542 | 18 | 16 |
+| Mixfin 85e03a76 | 1578 | 1544 | 18 | 16 |
 
-La lista ordenada de nombres y el conjunto de ubicaciones de las 34 incidencias coinciden. Las dos pruebas nuevas pasaron. Esta comparación se hizo antes de eliminar una importación sin uso y reubicar un comentario. Tras esos dos cambios se repitieron ESLint, las 128 pruebas específicas y los tres recorridos de navegador sobre el IPK final. En una pasada concurrente con la compilación, la base solo informó de 1546 pruebas, por lo que se repitió por separado. Con límite de 20 s la base registró 18 fallos y 15 cancelaciones.
+Coinciden las 34 ubicaciones de fallos y cancelaciones en ambas ejecuciones. Las cuatro pruebas adicionales de Mixfin pasaron. Esta comparación usa el mismo límite de tiempo en ambas versiones. No permite descartar fallos en el hardware ni identificar por sí sola la causa de cada incidencia.
+
+También pasaron las 130 pruebas específicas y tres recorridos sobre el IPK extraído. Consulta el [procedimiento y sus límites](../../LUNA.md).
 
 ## Incidencias comunes por archivo y línea
 

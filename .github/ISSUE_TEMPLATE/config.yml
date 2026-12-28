@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-    - name: 📖 Documentation
-      url: https://github.com/MoazSalem/litefin/tree/development/documentations
-      about: Read the project documentation before opening an issue.
+    - name: Build and test guide
+      url: https://github.com/vbasilcowich/luna-webos-mixfin/blob/main/LUNA.md
+      about: How to test Mixfin without a TV and what to check on hardware.

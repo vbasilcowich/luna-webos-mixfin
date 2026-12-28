@@ -1,0 +1,26 @@
+# Contributing to Mixfin
+
+English and Spanish reports are welcome. Use [Mixfin issues](https://github.com/vbasilcowich/luna-webos-mixfin/issues) for this build. Before reporting a problem upstream, reproduce it in the appropriate unmodified client.
+
+## Report a problem
+
+1. Give the commit, webOS and Jellyfin versions, device family and exact remote button sequence. Describe where the focus lands and where you expected it.
+2. For playback, specify container, video codec, selected audio and subtitle formats, and Jellyfin's playback method and conversion reason. Distinguish the track label, server decision and sound system readout. Mark anything you cannot verify as unknown.
+3. Use synthetic media or content you can share. Remove personal identifiers, addresses, authorization headers, full playback URLs, pairing codes and tokens. Never upload configuration backups or raw session logs. Use private security reporting if available for sensitive findings.
+
+## Make a change
+
+Start a branch from main. Keep changes scoped to webOS where possible. Preserve the separate package ID and service namespace. Use the existing focus manager, player and localization helpers. Check both the remote-only path and Back from overlays. See [the test guide](LUNA.md).
+
+Include a regression test when practical, list the commands you ran and identify any checks requiring hardware. Use synthetic screenshots for visual changes. Preserve existing credits and license headers. Add source, version and redistribution terms for each new dependency or asset. Submit your own changes under [MPL 2.0](LICENSE).
+
+## Track Litefin upstream
+
+```sh
+git remote add upstream https://github.com/MoazSalem/litefin.git
+git remote set-url --push upstream DISABLED
+git fetch --no-tags upstream development
+git diff 4393e0c7af01b5dc1467c954eb3832bda5963684 upstream/development -- src/webos src/player
+```
+
+The public import has different commit IDs. Compare upstream changes against the original pinned revision above and port selected changes on a review branch. Check notices, font availability, service IDs and workflows before merging. Existing upstream workflows are archived outside the active workflows directory.
