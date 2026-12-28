@@ -117,7 +117,6 @@ for (const file of [
     'src/pages/Settings/settingsOptions.js',
     'src/theme/builtinThemes.js',
     'src/ui/components/account/keyboardStyles.js',
-    'src/pages/Home.jsx',
     'src/pages/Library/Library.jsx',
     'src/utils/setupWizardGate.js',
     'src/utils/homeRowTypes.js',
@@ -130,6 +129,26 @@ for (const file of [
         .replaceAll("$L('Moonfin ", "$L('Mixfin ");
     assert.equal(built(file), expected, file);
 }
+// Check every line of Home against the pinned source, allowing only the
+// per-load cache lookup. Keep layout, row selection and focus code identical.
+const home = 'src/pages/Home.jsx';
+const expectedHome = source(home)
+    .replace(
+        '    if (!cache.hasDynamicRowConfig(st)) {',
+        `    // A miss still answers which sections were empty. Share one read only within
+    // this load, so a new profile or a refresh always gets its own request.
+    const { serverUrl, userId } = owner()
+    let pendingRows
+    const readStoredRows = () => pendingRows || (pendingRows = cache.loadBrowseCache(serverUrl, userId))
+    if (!cache.hasDynamicRowConfig(st)) {`
+    )
+    .replace(
+        `      const { serverUrl, userId } = owner()
+      const stored = isSiloServer(serverUrl) ? null : await cache.loadBrowseCache(serverUrl, userId)`,
+        '      const stored = isSiloServer(serverUrl) ? null : await readStoredRows()'
+    )
+    .replace('cache.loadBrowseCache(owner().serverUrl, owner().userId)', 'readStoredRows()');
+assert.equal(built(home), expectedHome, home);
 // The detail page only passes the media type to the section visibility filter.
 const details = 'src/pages/Details/Details.jsx';
 assert.equal(
