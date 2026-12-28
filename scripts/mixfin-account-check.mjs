@@ -80,6 +80,48 @@ export async function upgrade({ page, entry, errors, root, userId }) {
     console.log('OK: in-place simulation', previous.version, 'to', current.version, 'over two launches');
 }
 
+// A late profile can defer setup past the first launch. A migration must not answer the questions.
+export async function deferredSetup({ page, entry, errors, press, userId }) {
+    const profile = 'http://jellyfin.test/Moonfin/Settings*';
+    let delayed = false;
+    await page.route(profile, async (req) => {
+        if (req.request().method() === 'GET') {
+            delayed = true;
+            await new Promise((resolve) => setTimeout(resolve, 4400));
+        }
+        await req.fallback();
+    });
+    const settings = { navbarPosition: 'left', visualTheme: 'mixfin_laguna' };
+    const response = page.waitForResponse(
+        (res) => res.url().startsWith(profile.slice(0, -1)) && res.request().method() === 'GET'
+    );
+    await home(page, entry + '?firstRun&profile=' + encodeURIComponent(JSON.stringify(settings)));
+    await response;
+    assert.ok(delayed);
+    await page.unroute(profile);
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('mixfin_settings')));
+    const snapshot = await saved();
+    assert.equal(snapshot.blurScale, 25);
+    assert.equal(snapshot.navbarPosition, settings.navbarPosition);
+    assert.equal(snapshot.visualTheme, settings.visualTheme);
+    assert.ok(!Object.hasOwn(snapshot, 'featuredBarStyle'), 'An implicit default was saved as an answer');
+    await page.goto(entry + '?existing');
+    await route(page, '/setup');
+    await visible(page);
+    await page.waitForTimeout(1000);
+    await press('Escape');
+    await press('Escape');
+    await route(page, '/home');
+    await page.waitForFunction(
+        (id) => JSON.parse(localStorage.getItem('mixfin_setupWizard') || '{}')['local_' + id] === 1,
+        userId
+    );
+    await home(page, entry + '?existing');
+    assert.equal((await saved()).navbarPosition, settings.navbarPosition);
+    assert.deepEqual(errors, []);
+    console.log('OK: delayed setup resumes once, preserves explicit choices and respects Skip on relaunch');
+}
+
 export async function access({ page, entry, errors }) {
     await page.addInitScript(() => {
         window.seen = [];

@@ -1,0 +1,66 @@
+diff --git a/src/state/settings.js b/src/state/settings.js
+--- a/src/state/settings.js
++++ b/src/state/settings.js
+@@ -9,6 +9,10 @@
+ import { withRowTypesPatch } from '../utils/homeRowTypes.js'
+ import { getStore } from './store.js'
++import { SETUP_QUESTION_KEYS } from '../utils/setupWizardGate.js'
+
+ let settings = { ...defaultSettings }
++// The wizard reads key presence as an answer. Keep implicit defaults in memory
++// when a migration or an unrelated edit saves before the first profile arrives.
++let implicit = new Set(SETUP_QUESTION_KEYS)
+ let saveTimer = null
+ const listeners = []
+@@ -40,4 +44,5 @@
+ export const loadSettings = async () => {
+   const stored = await getFromStorage('settings')
++  implicit = new Set(SETUP_QUESTION_KEYS.filter((key) => !Object.prototype.hasOwnProperty.call(stored || {}, key)))
+   settings = { ...defaultSettings, ...(stored || {}) }
+   settings.homeRows = withoutRetiredRows(settings.homeRows)
+@@ -67,9 +72,15 @@
+ }
+
++export const saveSettings = () => {
++  const snapshot = { ...settings }
++  implicit.forEach((key) => { delete snapshot[key] })
++  return saveToStorage('settings', snapshot)
++}
++
+ const flushSettings = () => {
+   if (saveTimer === null) return
+   clearTimeout(saveTimer)
+   saveTimer = null
+-  return saveToStorage('settings', settings)
++  return saveSettings()
+ }
+ if (typeof window !== 'undefined') window.addEventListener?.('pagehide', flushSettings)
+@@ -84,5 +95,5 @@
+
+ export const set = (key, value, options) => {
+-  if (settings[key] === value) return
++  if (settings[key] === value && !implicit.has(key)) return
+   update({ [key]: value }, options)
+ }
+@@ -91,4 +102,5 @@
+ export const update = (patch, options) => {
+   patch = withRowTypesPatch(settings, patch)
++  Object.keys(patch).forEach((key) => implicit.delete(key))
+   settings = { ...settings, ...patch }
+   mirrorTruehd()
+diff --git a/src/pages/Settings/settingsCtx.js b/src/pages/Settings/settingsCtx.js
+--- a/src/pages/Settings/settingsCtx.js
++++ b/src/pages/Settings/settingsCtx.js
+@@ -7,5 +7,4 @@
+ import * as auth from '../../state/auth.js'
+ import { checkSeerr, seerrState } from '../../state/seerr.js'
+-import { saveToStorage } from '../../services/storage.js'
+ import { loadStrings } from '../../services/i18n.js'
+ import * as seerrApi from '../../services/seerrApi.js'
+@@ -526,5 +525,5 @@
+     // The language reaches the server on a debounce, so the reload waits for it.
+     changeLanguage: async (locale) => {
+-      await saveToStorage('settings', settings.all())
++      await settings.saveSettings()
+       await sync.flushSettingsPush()
+       await loadStrings(locale || navigator.language || 'en-US')

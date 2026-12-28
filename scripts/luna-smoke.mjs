@@ -419,6 +419,9 @@ try {
             assert.ok(direct, 'Use --remote with --aac');
             const { remote } = await import('./mixfin-check.mjs');
             await remote({ page, entry, movies, press, requests, errors });
+        } else if (process.argv.includes('--deferred-setup')) {
+            const { deferredSetup } = await import('./mixfin-account-check.mjs');
+            await deferredSetup({ page, entry, errors, press, userId });
         } else if (process.argv.includes('--upgrade') || process.argv.includes('--access')) {
             const { upgrade, access } = await import('./mixfin-account-check.mjs');
             const check = process.argv.includes('--upgrade') ? upgrade : access;
