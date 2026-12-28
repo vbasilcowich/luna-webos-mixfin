@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Plugin — Skip Intro & Outro
+ * Plugin — Skip Intro & Outro
  * ============================================================================
  * Adds "Skip Intro" and "Skip Outro" overlay buttons to the player OSD,
  * or automatically seeks past segments depending on the user's per-segment

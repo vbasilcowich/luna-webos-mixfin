@@ -1,7 +1,7 @@
 # =============================================================================
-# Litefin - Tauri v2 Desktop & Mobile Application Manifest
+# Mixfin - Tauri v2 Desktop & Mobile Application Manifest
 # =============================================================================
-# High-performance, lightweight Rust shell wrapping Litefin's frontend.
+# High-performance, lightweight Rust shell wrapping Mixfin's frontend.
 # Configured for cross-platform compilation targeting Windows, macOS, Linux,
 # and Android / Android TV devices.
 # =============================================================================
@@ -10,7 +10,6 @@
 name = "litefin"
 version = "1.9.28"
 description = "Native Jellyfin client for Samsung Tizen, LG webOS, Desktop, and Android TV"
-authors = ["Litefin Team"]
 edition = "2021"
 license = "GPL-2.0"
 

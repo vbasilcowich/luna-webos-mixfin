@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Card Renderer
+ * Mixfin - Card Renderer
  * ============================================================================
  * Shared utility for generating HTML media cards.
  * Replaces duplicate logic in Page.js and MediaGrid.js.

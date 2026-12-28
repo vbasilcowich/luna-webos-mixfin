@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - High-Precision Hybrid Time Manager
+ * Mixfin - High-Precision Hybrid Time Manager
  * ============================================================================
  * Solves client-side time inaccuracy and desynchronization when Smart TVs
  * (Samsung Tizen, LG webOS) run in offline environments without internet access

@@ -1,5 +1,5 @@
 # =============================================================================
-# Litefin Android - ProGuard & R8 Optimization Rules
+# Mixfin Android - ProGuard & R8 Optimization Rules
 # =============================================================================
 # Configured for aggressive release minification while protecting JNI bindings,
 # Tauri v2 IPC bridge plugins, and hardware-accelerated Media3 ExoPlayer.

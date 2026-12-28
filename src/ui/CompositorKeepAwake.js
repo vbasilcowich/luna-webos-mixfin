@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - CompositorKeepAwake
+ * Mixfin - CompositorKeepAwake
  * ============================================================================
  * Keeps the browser's compositor producing frames while the user navigates.
  *

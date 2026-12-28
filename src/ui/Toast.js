@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Toast Notification
+ * Mixfin - Toast Notification
  * ============================================================================
  * Simple auto-dismiss toast notifications for real-time feedback.
  * Positioned bottom-left per user preference.

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Discover Row Set
+ * Mixfin - Discover Row Set
  * ============================================================================
  * Decides which rows the Discover page shows, in which order, and how each
  * row loads its items. Follows the Seerr discover slider configuration

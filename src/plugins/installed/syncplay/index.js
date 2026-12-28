@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SyncPlay Plugin — Litefin Plugin System Entry Point
+ * SyncPlay Plugin — Plugin System Entry Point
  * ============================================================================
  *
  * This file is the plugin object loaded by PluginManager. It bridges the plugin

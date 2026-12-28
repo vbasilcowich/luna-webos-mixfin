@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - SpatialNavigator
+ * Mixfin - SpatialNavigator
  * ============================================================================
  * Stateless utility for directional spatial navigation math.
  * Given a currently-focused element and a list of candidates, determines

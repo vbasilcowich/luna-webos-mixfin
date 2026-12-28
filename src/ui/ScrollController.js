@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - ScrollController
+ * Mixfin - ScrollController
  * ============================================================================
  * Handles all scroll animation and element-into-view positioning for the
  * FocusManager. Owns animation frame state and easing logic.
@@ -1506,7 +1506,7 @@ class ScrollController {
          * This traps the viewport in an endless ease-in stutter loop on the exact
          * same item, while D-pad focus advances far down the page.
          *
-         * Both 'current' and 'native' modes therefore leverage Litefin's unified,
+         * Both 'current' and 'native' modes therefore leverage Mixfin's unified,
          * hardware-accelerated JS RAF animation loop below. Using an easeOutQuad
          * curve (maximum velocity at t=0, smoothly decelerating) with dynamic
          * retargeting and duration scaling guarantees:
@@ -2676,7 +2676,7 @@ class ScrollController {
         //     Substantially reduces total scroll actions since rows already in view
         //     stay perfectly stationary without viewport jumping.
         //   - 'middle': Vertically centers the row in the viewport.
-        //   - 'top': Classic Litefin behavior aligning the row near the top.
+        //   - 'top': Classic Mixfin behavior aligning the row near the top.
         //
         // A threshold (SCROLL_ALIGN_THRESHOLD) prevents micro-jitter when
         // navigating horizontally within the same row or between tightly

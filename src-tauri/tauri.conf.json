@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Litefin",
+  "productName": "Mixfin",
   "version": "2.13.2",
   "identifier": "org.litefin.app",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Litefin",
+        "title": "Mixfin",
         "width": 1280,
         "height": 720,
         "minWidth": 800,

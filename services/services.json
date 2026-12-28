@@ -1,6 +1,6 @@
 {
     "id": "io.github.vbasilcowich.luna.service",
-    "description": "Luna Jellyfin Discovery Service",
+    "description": "Mixfin Jellyfin Discovery Service",
     "services": [
         {
             "name": "io.github.vbasilcowich.luna.service"

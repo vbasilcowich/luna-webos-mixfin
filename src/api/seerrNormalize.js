@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Jellyseerr Result Normalization
+ * Mixfin - Jellyseerr Result Normalization
  * ============================================================================
  * Converts TMDB results returned by Jellyseerr into Jellyfin-shaped items so
  * that MediaGrid and CardRenderer can display them unchanged. Kept free of
@@ -13,7 +13,7 @@ let resolveImageBase = () => null;
 
 /**
  * Registers the function that decides where TMDB images are served from. It
- * is called every time a URL is built and returns the Litefin server plugin's
+ * is called every time a URL is built and returns the server plugin's
  * Seerr image proxy (e.g. `${serverUrl}/Litefin/Seerr/Image`), or a falsy
  * value to load images straight from TMDB.
  * @param {(() => string|null)|null} fn

@@ -11,17 +11,17 @@ using Litefin.Web.Models;
 /// Transformation Patches
 /// ============================================================================
 /// Static callbacks invoked by the Jellyfin File Transformation plugin to inject
-/// Litefin's frontend assets and top bar launcher into Jellyfin Web's index.html.
+/// Mixfin's frontend assets and top bar launcher into Jellyfin Web's index.html.
 /// ============================================================================
 /// </summary>
 public static class TransformationPatches
 {
     /// <summary>
-    /// Injects the Litefin loader script and styles into index.html before the closing &lt;/head&gt; tag.
+    /// Injects the Mixfin loader script and styles into index.html before the closing &lt;/head&gt; tag.
     /// Honors the plugin setting to display or hide the header launcher button.
     /// </summary>
     /// <param name="payload">Patch request payload containing original index.html content.</param>
-    /// <returns>Modified HTML with Litefin launcher injected, or original if disabled.</returns>
+    /// <returns>Modified HTML with Mixfin launcher injected, or original if disabled.</returns>
     public static string IndexHtml(PatchRequestPayload payload)
     {
         // If content is empty or null, return immediately

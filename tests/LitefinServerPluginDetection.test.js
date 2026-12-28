@@ -128,7 +128,7 @@ test('ServerPluginClient & ApiClient: disabled plugin in server registry is trea
     ];
 
     const isLitefinActive = serverPluginClient._checkInAdminList('litefin', mockAdminList);
-    assert.equal(isLitefinActive.available, false, 'Disabled Litefin plugin should NOT be considered active');
+    assert.equal(isLitefinActive.available, false, 'Disabled plugin should NOT be considered active');
 
     const isIntroSkipperActive = serverPluginClient._checkInAdminList('intro-skipper', mockAdminList);
     assert.equal(isIntroSkipperActive.available, true, 'Active Intro Skipper plugin should be considered active');

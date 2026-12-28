@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - About Device Specifications Reader
+ * Mixfin - About Device Specifications Reader
  * ============================================================================
  * Extracts hardware capabilities, display resolution tier, and video/audio
  * codec compatibility matrices for the Settings About tab.

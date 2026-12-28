@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Desktop Platform Adapter
+ * Mixfin - Desktop Platform Adapter
  * ============================================================================
  * Handles all desktop-specific functionality across packaged desktop runtime
  * shells (Tauri v2 on Windows, macOS, Linux):
@@ -575,20 +575,20 @@ class DesktopAdapter {
     _loadDeviceInfo() {
         const os = typeof platformInfo !== 'undefined' ? platformInfo.operatingSystem : null;
         if (os && os !== 'Unknown') {
-            this._deviceName = `Litefin Desktop (${os})`;
+            this._deviceName = `Mixfin Desktop (${os})`;
         } else if (typeof navigator !== 'undefined' && navigator.userAgent) {
             const ua = navigator.userAgent;
             if (/Win32|Win64|Windows/i.test(ua)) {
-                this._deviceName = 'Litefin Desktop (Windows)';
+                this._deviceName = 'Mixfin Desktop (Windows)';
             } else if (/Macintosh|Mac OS X/i.test(ua)) {
-                this._deviceName = 'Litefin Desktop (macOS)';
+                this._deviceName = 'Mixfin Desktop (macOS)';
             } else if (/Linux/i.test(ua)) {
-                this._deviceName = 'Litefin Desktop (Linux)';
+                this._deviceName = 'Mixfin Desktop (Linux)';
             } else {
-                this._deviceName = 'Litefin Desktop';
+                this._deviceName = 'Mixfin Desktop';
             }
         } else {
-            this._deviceName = 'Litefin Desktop';
+            this._deviceName = 'Mixfin Desktop';
         }
         log.info(`Detected desktop platform: ${this._deviceName}`);
     }
@@ -601,7 +601,7 @@ class DesktopAdapter {
         if (!this._deviceName) {
             this._loadDeviceInfo();
         }
-        return this._deviceName || 'Litefin Desktop';
+        return this._deviceName || 'Mixfin Desktop';
     }
 
     /**

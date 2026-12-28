@@ -1,4 +1,4 @@
-/* Luna CX, MPL-2.0. Moonfin's floating controls and cinematic layouts
+/* Mixfin, MPL-2.0. Floating controls and cinematic layouts
    adapted for Chromium 68. No backdrop-filter, flex gap or continuous blur. */
 html[data-platform='webos'] {
     --luna-ink: #071123;

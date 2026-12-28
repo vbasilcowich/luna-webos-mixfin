@@ -1,4 +1,4 @@
-// Core component class layout from which Litefin components derive.
+// Core component class layout from which Mixfin components derive.
 import Component from '../../core/Component.js';
 
 // Centralized icon store loaded globally to reuse SVG layout definitions.

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Account Tab Controller
+ * Mixfin - Account Tab Controller
  * ============================================================================
  * Manages active user account details, avatar rendering, profile PIN security,
  * auto-login preferences, custom reverse-proxy headers, profile switching,

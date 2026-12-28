@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Player Settings Manager
+ * Mixfin - Player Settings Manager
  * ============================================================================
  * Centralized settings manager for the Jellyfin Player integration.
  * Uses localStorage with 'player:' prefix for all settings.
@@ -108,10 +108,10 @@ const DEFAULTS = {
     // =========================================================================
     // PREFER DIRECT PLAY AUDIO TRACK (AUTO-SELECTION)
     // =========================================================================
-    // When enabled (default: true), Litefin will inspect the media source audio
+    // When enabled (default: true), Mixfin will inspect the media source audio
     // tracks prior to playback. If the default audio track specified by the
     // container or server requires transcoding (for example, TrueHD 7.1 or DTS
-    // on a TV or soundbar that lacks native decoding or passthrough), Litefin
+    // on a TV or soundbar that lacks native decoding or passthrough), Mixfin
     // automatically selects the highest-fidelity natively playable track
     // (e.g. AC3, E-AC3, or AAC in the matching language) as the default track.
     // This eliminates unnecessary server CPU/GPU transcoding and preserves
@@ -688,7 +688,7 @@ const DEFAULTS = {
      * (Played = true, PlayedToCompletion = true) when stopping or advancing.
      *
      * Options:
-     *   - '80'     : 80% (Litefin Default) - Accommodates anime/TV show credits
+     *   - '80'     : 80% (Mixfin Default) - Accommodates anime/TV show credits
      *                and ending sequences (EDs) without leaving items unplayed.
      *   - 'server' : Respect Server Setting - Dynamically queries and respects
      *                the Jellyfin server's configured MaxResumePct (default 90%).
@@ -697,7 +697,7 @@ const DEFAULTS = {
      *   - '95'     : 95%
      *   - '100'    : 100% (Strict Completion only)
      *
-     * Default: '80' (Litefin standard behavior).
+     * Default: '80' (Mixfin standard behavior).
      * -------------------------------------------------------------------------
      */
     watchedThreshold: '80',
@@ -1302,7 +1302,7 @@ export const PlayerSettings = {
      * @returns {number} Fractional value between 0.50 and 1.00
      */
     getWatchedThresholdFraction() {
-        // Retrieve the stored configuration key or fallback to Litefin default of 80%
+        // Retrieve the stored configuration key or fallback to Mixfin default of 80%
         const mode = this.get('watchedThreshold') || '80';
 
         // Respect host Jellyfin server MaxResumePct configuration when requested
@@ -1331,7 +1331,7 @@ export const PlayerSettings = {
             return pct / 100;
         }
 
-        // Standard Litefin default threshold (80%)
+        // Standard Mixfin default threshold (80%)
         return 0.8;
     },
 

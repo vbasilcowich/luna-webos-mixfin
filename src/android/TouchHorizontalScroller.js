@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Android Touch Horizontal Scroller
+ * Mixfin - Android Touch Horizontal Scroller
  * ============================================================================
  * Converts media rows into silky, native touch scrollers under Android while
  * seamlessly preserving D-pad / spatial navigation centering geometry.

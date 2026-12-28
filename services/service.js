@@ -6,14 +6,14 @@ try {
     require.resolve('webos-service');
     isWebOS = true;
 } catch (e) {
-    console.log('[Litefin Service] webos-service not found. Assuming Tizen environment.');
+    console.log('[Mixfin Service] webos-service not found. Assuming Tizen environment.');
 }
 
 if (isWebOS) {
     
     /*
      * ============================================================================
-     * Litefin - WebOS Background Discovery Service
+     * Mixfin - WebOS Background Discovery Service
      * ============================================================================
      * This is a Node.js service that runs natively on WebOS (outside the browser
      * sandbox) and performs proper Jellyfin UDP autodiscovery on port 7359.
@@ -74,7 +74,7 @@ if (isWebOS) {
     
     udpClient.on('listening', function () {
         var addr = udpClient.address();
-        console.log('[Litefin Discovery] UDP socket listening on ' + addr.address + ':' + addr.port);
+        console.log('[Mixfin Discovery] UDP socket listening on ' + addr.address + ':' + addr.port);
     
         // Must enable broadcast before sending to 255.255.255.255
         udpClient.setBroadcast(true);
@@ -102,19 +102,19 @@ if (isWebOS) {
                     sourcePort: remote.port
                 };
     
-                console.log('[Litefin Discovery] Found server "' + msg.Name + '" at ' + msg.Address);
+                console.log('[Mixfin Discovery] Found server "' + msg.Name + '" at ' + msg.Address);
     
                 // Push this individual result to all subscribers immediately
                 pushToSubscribers(msg.Id);
             }
         } catch (err) {
             // Non-Jellyfin UDP traffic on port 7359 — ignore silently
-            console.log('[Litefin Discovery] Ignoring non-Jellyfin UDP message: ' + err.message);
+            console.log('[Mixfin Discovery] Ignoring non-Jellyfin UDP message: ' + err.message);
         }
     });
     
     udpClient.on('error', function (err) {
-        console.log('[Litefin Discovery] UDP socket error: ' + err.message);
+        console.log('[Mixfin Discovery] UDP socket error: ' + err.message);
         try { udpClient.close(); } catch (_) {}
     });
 
@@ -135,9 +135,9 @@ if (isWebOS) {
         var msg = Buffer.from(DISCOVERY_MESSAGE);
         udpClient.send(msg, 0, msg.length, DISCOVERY_PORT, '255.255.255.255', function (err) {
             if (err) {
-                console.log('[Litefin Discovery] Failed to send probe: ' + err.message);
+                console.log('[Mixfin Discovery] Failed to send probe: ' + err.message);
             } else {
-                console.log('[Litefin Discovery] Broadcast probe sent');
+                console.log('[Mixfin Discovery] Broadcast probe sent');
             }
         });
     }
@@ -152,7 +152,7 @@ if (isWebOS) {
      */
     function pushToSubscribers(serverId) {
         var keys = Object.keys(subscriptions);
-        console.log('[Litefin Discovery] Pushing results to ' + keys.length + ' subscriber(s)');
+        console.log('[Mixfin Discovery] Pushing results to ' + keys.length + ' subscriber(s)');
     
         keys.forEach(function (token) {
             var sub = subscriptions[token];
@@ -178,7 +178,7 @@ if (isWebOS) {
     function startRescanInterval() {
         if (rescanInterval) return;
     
-        console.log('[Litefin Discovery] Starting periodic rescan interval');
+        console.log('[Mixfin Discovery] Starting periodic rescan interval');
         rescanInterval = setInterval(sendDiscoveryProbe, RESCAN_INTERVAL_MS);
     }
     
@@ -208,19 +208,19 @@ if (isWebOS) {
         if (message.isSubscription) {
             subscriptions[message.uniqueToken] = message;
             startRescanInterval();
-            console.log('[Litefin Discovery] New subscriber: ' + message.uniqueToken);
+            console.log('[Mixfin Discovery] New subscriber: ' + message.uniqueToken);
         }
     });
     
     discoverMethod.on('cancel', function (message) {
         var token = message.uniqueToken;
-        console.log('[Litefin Discovery] Subscriber cancelled: ' + token);
+        console.log('[Mixfin Discovery] Subscriber cancelled: ' + token);
     
         delete subscriptions[token];
     
         // Tear down the interval when nobody is listening
         if (Object.keys(subscriptions).length === 0 && rescanInterval) {
-            console.log('[Litefin Discovery] No more subscribers — stopping rescan interval');
+            console.log('[Mixfin Discovery] No more subscribers — stopping rescan interval');
             clearInterval(rescanInterval);
         }
     });
@@ -234,20 +234,20 @@ if (isWebOS) {
     wolMethod.on('request', function (message) {
         var mac = message.payload && message.payload.mac;
         if (!mac) {
-            console.log('[Litefin Service] Luna WOL request rejected: Missing MAC');
+            console.log('[Mixfin Service] Luna WOL request rejected: Missing MAC');
             message.respond({ returnValue: false, errorText: 'Missing MAC address' });
             return;
         }
 
-        console.log('[Litefin Service] Luna processing WOL for MAC: ' + mac);
+        console.log('[Mixfin Service] Luna processing WOL for MAC: ' + mac);
 
         sendWolPacket(mac)
             .then(function () {
-                console.log('[Litefin Service] Luna WOL packet sent');
+                console.log('[Mixfin Service] Luna WOL packet sent');
                 message.respond({ returnValue: true });
             })
             .catch(function (err) {
-                console.log('[Litefin Service] Luna WOL packet failed: ' + err.message);
+                console.log('[Mixfin Service] Luna WOL packet failed: ' + err.message);
                 message.respond({ returnValue: false, errorText: err.message });
             });
     });
@@ -608,7 +608,7 @@ function handler(req, res) {
      * =========================================================================
      */
     if (u.pathname === '/discover') {
-        console.log('[Litefin Discovery] /discover request received — starting UDP probe');
+        console.log('[Mixfin Discovery] /discover request received — starting UDP probe');
 
         var dgram = require('dgram');
 
@@ -642,7 +642,7 @@ function handler(req, res) {
             try { disc.close(); } catch (_) {}
 
             var serversCount = Object.keys(found).length;
-            console.log('[Litefin Discovery] /discover done — ' + serversCount + ' server(s) found');
+            console.log('[Mixfin Discovery] /discover done — ' + serversCount + ' server(s) found');
             res.end();
         }
 
@@ -657,7 +657,7 @@ function handler(req, res) {
                     typeof msg.Address === 'string' &&
                     !found[msg.Id]
                 ) {
-                    console.log('[Litefin Discovery] Found: "' + msg.Name + '" at ' + msg.Address);
+                    console.log('[Mixfin Discovery] Found: "' + msg.Name + '" at ' + msg.Address);
                     var payload = { Id: msg.Id, Name: msg.Name, Address: msg.Address };
                     found[msg.Id] = payload;
                     
@@ -670,7 +670,7 @@ function handler(req, res) {
         });
 
         disc.on('error', function (err) {
-            console.log('[Litefin Discovery] UDP socket error: ' + err.message);
+            console.log('[Mixfin Discovery] UDP socket error: ' + err.message);
             finishDiscover();
         });
 
@@ -680,9 +680,9 @@ function handler(req, res) {
 
             disc.send(DISC_MSG, 0, DISC_MSG.length, DISC_PORT, '255.255.255.255', function (err) {
                 if (err) {
-                    console.log('[Litefin Discovery] Broadcast failed: ' + err.message);
+                    console.log('[Mixfin Discovery] Broadcast failed: ' + err.message);
                 } else {
-                    console.log('[Litefin Discovery] Broadcast probe sent');
+                    console.log('[Mixfin Discovery] Broadcast probe sent');
                 }
             });
 
@@ -704,19 +704,19 @@ function handler(req, res) {
     if (u.pathname === '/wol') {
         var mac = u.query.mac;
         if (!mac) {
-            console.log('[Litefin Proxy] WOL request rejected: Missing MAC address');
+            console.log('[Mixfin Proxy] WOL request rejected: Missing MAC address');
             return writeResponse(res, 400, 'application/json', JSON.stringify({ error: 'Missing MAC address' }));
         }
 
-        console.log('[Litefin Proxy] Processing WOL request for MAC: ' + mac);
+        console.log('[Mixfin Proxy] Processing WOL request for MAC: ' + mac);
 
         sendWolPacket(mac)
             .then(function () {
-                console.log('[Litefin Proxy] WOL Magic Packet broadcasted successfully');
+                console.log('[Mixfin Proxy] WOL Magic Packet broadcasted successfully');
                 writeResponse(res, 200, 'application/json', JSON.stringify({ success: true, message: 'WOL packet sent' }));
             })
             .catch(function (err) {
-                console.log('[Litefin Proxy] WOL broadcast failed: ' + err.message);
+                console.log('[Mixfin Proxy] WOL broadcast failed: ' + err.message);
                 writeResponse(res, 500, 'application/json', JSON.stringify({ error: err.message }));
             });
 
@@ -807,10 +807,10 @@ function searchDdgLite(title, year, langIso) {
 
 var proxyServer = http.createServer(handler);
 proxyServer.on('error', function(err) {
-    console.log('[Litefin Proxy] HTTP proxy server error: ' + err.message);
+    console.log('[Mixfin Proxy] HTTP proxy server error: ' + err.message);
 });
 proxyServer.listen(PORT, LISTEN_HOST, function() { 
-    console.log('[Litefin Proxy] Server listening on ' + LISTEN_HOST + ':' + PORT);
+    console.log('[Mixfin Proxy] Server listening on ' + LISTEN_HOST + ':' + PORT);
 });
 
 // ============================================================================
@@ -830,7 +830,7 @@ proxyServer.listen(PORT, LISTEN_HOST, function() {
 //   2. handleTizenAppControl() reads the JSON from AppControl data.
 //   3. webapis.preview.setPreviewData() registers the tiles with Samsung.
 //   4. On completion, sendSmartHubAck() sends a status message back to the
-//      main Litefin app's 'SmartHubAck' MessagePort so the Promise resolves.
+//      main Mixfin app's 'SmartHubAck' MessagePort so the Promise resolves.
 //   5. The service exits; the main app relaunches it.
 // ============================================================================
 
@@ -850,7 +850,7 @@ if (!isWebOS) {
     }
 
     /**
-     * Send an ACK message back to the main Litefin app through the named
+     * Send an ACK message back to the main Mixfin app through the named
      * 'SmartHubAck' MessagePort registered by SmartHubManager._sendToService().
      *
      * The app's port listener resolves the pending Promise on receipt, which
@@ -865,11 +865,11 @@ if (!isWebOS) {
             var appId  = pkgId + '.Litefin';
             var port   = tizen.messageport.requestRemoteMessagePort(appId, 'SmartHubAck');
             port.sendMessage([{ key: 'status', value: status }]);
-            console.log('[Litefin Service] SmartHub ACK sent: ' + status);
+            console.log('[Mixfin Service] SmartHub ACK sent: ' + status);
         } catch (e) {
             /* Non-fatal — the main app has a safety timeout that fires if the ACK
              * never arrives, so a failure here doesn't deadlock the refresh cycle. */
-            console.log('[Litefin Service] Failed to send SmartHub ACK: ' + e.message);
+            console.log('[Mixfin Service] Failed to send SmartHub ACK: ' + e.message);
         }
     }
 
@@ -887,7 +887,7 @@ if (!isWebOS) {
             var reqControl = app.getRequestedAppControl();
 
             if (!reqControl) {
-                console.log('[Litefin Service] onRequest: no AppControl data');
+                console.log('[Mixfin Service] onRequest: no AppControl data');
                 return;
             }
 
@@ -903,19 +903,19 @@ if (!isWebOS) {
                     try {
                         previewJson = JSON.parse(value[0]);
                     } catch (parseErr) {
-                        console.log('[Litefin Service] Failed to parse SmartHubPreview JSON: ' + parseErr.message);
+                        console.log('[Mixfin Service] Failed to parse SmartHubPreview JSON: ' + parseErr.message);
                         sendSmartHubAck('error:parse');
                         return;
                     }
 
-                    console.log('[Litefin Service] Setting Smart Hub preview data...');
+                    console.log('[Mixfin Service] Setting Smart Hub preview data...');
 
                     try {
                         webapis.preview.setPreviewData(
                             JSON.stringify(previewJson),
                             function () {
                                 /* Success — Samsung accepted the preview tiles. */
-                                console.log('[Litefin Service] Smart Hub preview set successfully');
+                                console.log('[Mixfin Service] Smart Hub preview set successfully');
                                 sendSmartHubAck('success');
                                 /*
                                  * Samsung only commits and renders new preview tiles once the
@@ -930,12 +930,12 @@ if (!isWebOS) {
                             },
                             function (e) {
                                 /* Samsung rejected the data (API error). */
-                                console.log('[Litefin Service] setPreviewData error: ' + e.message);
+                                console.log('[Mixfin Service] setPreviewData error: ' + e.message);
                                 sendSmartHubAck('error:' + e.message);
                             }
                         );
                     } catch (apiErr) {
-                        console.log('[Litefin Service] setPreviewData threw: ' + apiErr.message);
+                        console.log('[Mixfin Service] setPreviewData threw: ' + apiErr.message);
                         sendSmartHubAck('exception:' + apiErr.message);
                     }
 
@@ -945,32 +945,32 @@ if (!isWebOS) {
             }
 
             /* No recognised key in this AppControl request — ignore silently. */
-            console.log('[Litefin Service] onRequest: no handled key found');
+            console.log('[Mixfin Service] onRequest: no handled key found');
 
         } catch (e) {
-            console.log('[Litefin Service] handleTizenAppControl exception: ' + e.message);
+            console.log('[Mixfin Service] handleTizenAppControl exception: ' + e.message);
         }
     }
 
     /* ── Tizen service lifecycle exports ─────────────────────────────────── */
 
     module.exports.onStart = function () {
-        console.log('[Litefin Service] Tizen service started');
+        console.log('[Mixfin Service] Tizen service started');
         /* The HTTP proxy is already listening (started above). Nothing extra needed. */
     };
 
     module.exports.onRequest = function () {
         /* Tizen calls this whenever an ApplicationControl is routed to this service. */
-        console.log('[Litefin Service] Tizen onRequest received');
+        console.log('[Mixfin Service] Tizen onRequest received');
         handleTizenAppControl();
     };
 
     module.exports.onStop = function () {
-        console.log('[Litefin Service] Tizen service stopping');
+        console.log('[Mixfin Service] Tizen service stopping');
     };
 
     module.exports.onExit = function () {
-        console.log('[Litefin Service] Tizen service exiting');
+        console.log('[Mixfin Service] Tizen service exiting');
     };
 }
 

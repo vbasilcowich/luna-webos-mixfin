@@ -18,6 +18,7 @@ assert.equal(read('SOURCE.txt').toString().trim().split('\n').length, 1);
 for (const filename of [
     'LICENSE',
     'NOTICE.txt',
+    'PRIVACY.md',
     'licenses/Dependencies.txt',
     'licenses/Moonfin-MPL-2.0.txt',
     'licenses/Jellyfin-UX-CC-BY-SA-4.0.txt'
@@ -38,11 +39,29 @@ for (const file of ['wordmark.webp', 'mark-110.webp', 'tide.webp', 'shell.css'])
     const path = 'assets/mixfin/' + file;
     assert(read(path).equals(get(path)), file);
 }
+const forbidden =
+    /discord\.gg|buymeacoffee|github\.com\/(?:sponsors\/)?MoazSalem|moonfin\.io\/privacy|github\.com\/Moonfin-Client\/Smart-TV/i;
+assert.equal(manifest.vendor, 'Mixfin');
+assert.doesNotMatch(JSON.stringify(manifest), /litefin|moonfin/i);
+for (const folder of ['locales', 'interface/resources']) {
+    const dictionaries = readdirSync(join(process.env.LUNA_ROOT, folder), { recursive: true }).filter((name) =>
+        folder === 'locales' ? name.endsWith('.json') : name.endsWith('strings.json')
+    );
+    assert.ok(dictionaries.length > 1);
+    for (const file of dictionaries) {
+        assert.doesNotMatch(
+            read(join(folder, file)).toString(),
+            /litefin|moonfin|мунфин|discord|donate a coffee|moazsalem/i,
+            file
+        );
+    }
+    console.log('Checked', dictionaries.length, folder, 'files');
+}
 const keys = json('locales/_keys.json');
 for (const locale of ['es', 'en-us']) {
     const strings = json('locales/' + locale + '.json');
     assert.match(strings[keys.indexOf('ConfirmAppExitMessage')], /Mixfin/);
-    assert.match(strings[keys.indexOf('LitefinPluginMissing')], /Litefin/);
+    assert.ok(strings[keys.indexOf('ServerPluginMissing')]);
 }
 console.log('OK: webOS manifest, source, notices, local artwork and localization');
 for (const [folder, v] of [
@@ -53,6 +72,10 @@ for (const [folder, v] of [
         x.endsWith('.js')
     );
     assert(files.length > 0);
-    for (const f of files) acorn.parse(read(join(folder, f)).toString(), { ecmaVersion: v });
+    for (const f of files) {
+        const script = read(join(folder, f)).toString();
+        assert.ok(!forbidden.test(script), f);
+        acorn.parse(script, { ecmaVersion: v });
+    }
     console.log('Parsed', files.length, folder, 'scripts at ES' + v);
 }

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - OSD Tab Controller
+ * Mixfin - OSD Tab Controller
  * ============================================================================
  * Consolidates player On-Screen Display preferences previously split across
  * the Display and Layout tabs:

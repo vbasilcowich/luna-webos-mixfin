@@ -1,12 +1,12 @@
 /**
  * ============================================================================
- * Litefin - Next Up Activity Dates
+ * Mixfin - Next Up Activity Dates
  * ============================================================================
  * Resolves the date Jellyfin itself ranks a series by in Next Up: the
  * LastPlayedDate of the furthest-watched (highest season/episode) non-special
  * episode. Rewatching or marking an earlier episode does not change this date,
  * so merged Continue Watching + Next Up rows keep the series in place.
- * Mirrors the Litefin server plugin's MergedRows ranking.
+ * Mirrors the server plugin's MergedRows ranking.
  * ============================================================================
  */
 

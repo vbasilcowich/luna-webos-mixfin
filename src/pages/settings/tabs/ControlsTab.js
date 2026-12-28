@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Controls Tab Controller
+ * Mixfin - Controls Tab Controller
  * ============================================================================
  * Manages physical remote button mappings (Red, Green, Yellow, Blue keys),
  * mouse pointer emulation cursor, hover trickplay previews, scroll navigation,

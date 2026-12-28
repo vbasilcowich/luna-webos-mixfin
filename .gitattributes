@@ -4,3 +4,4 @@ integration/moonfin.patch text eol=lf -whitespace
 integration/identity.patch text eol=lf -whitespace
 integration/details.patch text eol=lf -whitespace
 integration/persistence.patch text eol=lf -whitespace
+integration/branding.patch text eol=lf -whitespace

@@ -1,12 +1,12 @@
 /**
  * ============================================================================
- * Litefin Tizen - Emulator Page
+ * Mixfin - Emulator Page
  * ============================================================================
  * Full-screen standalone emulator host designed
  * Renders JellyEmu's backend session seamlessly,
  * provides hardware-accelerated iframe containment, traps TV remote back events,
  * and display pause/exit HUD with spring
- * animations before allowing the user to return to Litefin.
+ * animations before allowing the user to return to Mixfin.
  * ============================================================================
  */
 
@@ -78,7 +78,7 @@ class EmulatorPage extends Page {
                                 id="btn-emulator-exit"
                                 tabindex="0"
                             >
-                                <span>${i18n.t('ExitGame') || 'Exit to Litefin'}</span>
+                                <span>${i18n.t('ExitGame') || 'Exit to Mixfin'}</span>
                             </button>
                         </div>
                     </div>

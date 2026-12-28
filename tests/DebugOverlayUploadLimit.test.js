@@ -9,7 +9,7 @@ if (typeof globalThis.window === 'undefined') {
 }
 if (typeof globalThis.navigator === 'undefined') {
     globalThis.navigator = {
-        userAgent: 'Litefin-Test-Runner/1.0'
+        userAgent: 'Mixfin-Test-Runner/1.0'
     };
 }
 if (typeof globalThis.localStorage === 'undefined') {
@@ -86,7 +86,7 @@ test('DebugOverlay: getLogDump strictly enforces 900,000 UTF-8 byte upload budge
     assert.ok(totalBytes <= 900000, `Expected dump bytes <= 900000, got ${totalBytes}`);
 
     // Verify header metadata is present
-    assert.ok(dump.includes('Litefin Client Log'));
+    assert.ok(dump.includes('Mixfin Client Log'));
     assert.ok(dump.includes('User Agent: '));
 
     // Verify most recent lines are retained rather than oldest

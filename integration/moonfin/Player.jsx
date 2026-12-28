@@ -10,7 +10,7 @@ import { stop as stopAudio } from '../state/audioPlayer.js'
 import { currentLocale } from '../services/i18n.js'
 import { playbackRequest, sessionFor } from './request.mjs'
 
-export default function LitefinView(props) {
+export default function MixfinPlayer(props) {
   let frame
   let timer
   let closed = false
@@ -21,7 +21,7 @@ export default function LitefinView(props) {
     closed = true
     if (!router.back()) router.to('/home', {}, { replace: true })
     if (!settings) browseRefresh()
-    if (error) toast(currentLocale().startsWith('es') ? 'No se pudo abrir Litefin. Comprueba la sesión de Jellyfin.' : 'Could not open Litefin. Check the Jellyfin session.')
+    if (error) toast(currentLocale().startsWith('es') ? 'No se pudo abrir Mixfin. Comprueba la sesión de Jellyfin.' : 'Could not open Mixfin. Check the Jellyfin session.')
   }
   onMount(async () => {
     try {
@@ -48,11 +48,11 @@ export default function LitefinView(props) {
       stopAudio()
       holdScreensaver('mixfin', true)
       frame = document.createElement('iframe')
-      frame.title = settings ? 'Litefin settings' : 'Litefin'
-      frame.id = 'mixfin-litefin'
+      frame.title = settings ? 'Mixfin settings' : 'Mixfin'
+      frame.id = 'mixfin-player'
       frame.allow = 'autoplay; fullscreen'
       frame.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#000;z-index:2147483647'
-      // The build supplies a static document with a base pointing at the Litefin assets.
+      // The build supplies a static document with a base pointing at the player assets.
       // No messages, query-string credentials or second persistent login.
       frame.mixfinStart = () => {
         delete frame.mixfinStart

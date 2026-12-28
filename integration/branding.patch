@@ -1,0 +1,640 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index f39e53a..ccbdc4a 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -689,3 +689,3 @@ const Shell = (props) => {
+             variant="exit"
+-            title={$L('Exit Moonfin?')}
++            title={$L('Exit Mixfin?')}
+             message={$L('Are you sure you want to exit?')}
+diff --git a/src/pages/Details/spotlight/cards.js b/src/pages/Details/spotlight/cards.js
+index c2636a8..4fc8506 100644
+--- a/src/pages/Details/spotlight/cards.js
++++ b/src/pages/Details/spotlight/cards.js
+@@ -231,3 +231,3 @@ class CardBuilder {
+     if (!total && !hasFacts) return null
+-    const librarySectionTitle = similarSource === 'moonfin' ? $L('Moonfin Recommends') : similarSource === 'tmdb' ? $L('TMDb') : $L('Similar')
++    const librarySectionTitle = similarSource === 'moonfin' ? $L('Mixfin Recommends') : similarSource === 'tmdb' ? $L('TMDb') : $L('Similar')
+     const factsOnly = !total
+diff --git a/src/pages/Games/Games.jsx b/src/pages/Games/Games.jsx
+index e136ea7..1cc4ae7 100644
+--- a/src/pages/Games/Games.jsx
++++ b/src/pages/Games/Games.jsx
+@@ -64,3 +64,3 @@ export default function Games(props) {
+       // A 404 means the server has no Moonfin plugin, which is worth saying plainly.
+-      st.message = e.status === 404 ? $L('This server does not have the Moonfin plugin installed.') : e.message || $L('Failed to load games')
++      st.message = e.status === 404 ? $L('This server does not have the Moonbase plugin installed.') : e.message || $L('Failed to load games')
+       return
+diff --git a/src/pages/Login.jsx b/src/pages/Login.jsx
+index c1214b1..7920bb0 100644
+--- a/src/pages/Login.jsx
++++ b/src/pages/Login.jsx
+@@ -165,3 +165,3 @@ export default function Login(props) {
+     noneFound: $L('None found'),
+-    versionLine: $L('Moonfin version {version}').replace('{version}', version),
++    versionLine: $L('Mixfin version {version}').replace('{version}', version),
+     whosWatching: $L("Who's watching?"),
+@@ -856,4 +856,4 @@ export default function Login(props) {
+             error: err.serverIsNewer
+-              ? $L('This Silo server needs a newer version of Moonfin. Update Moonfin to use it.')
+-              : $L('This Silo server is too old for this version of Moonfin. Update Silo to use it.'),
++              ? $L('This Silo server needs a newer version of Mixfin. Update Mixfin to use it.')
++              : $L('This Silo server is too old for this version of Mixfin. Update Silo to use it.'),
+             errorType: VERSION_UNSUPPORTED,
+diff --git a/src/pages/Media/Books.jsx b/src/pages/Media/Books.jsx
+index c35ad2f..0b229a9 100644
+--- a/src/pages/Media/Books.jsx
++++ b/src/pages/Media/Books.jsx
+@@ -194,4 +194,4 @@ export default function Books(props) {
+         reader
+-          ? $L('{format} books need a newer TV. Read this one in Moonfin on a phone, tablet or computer.').replace('{format}', reader.ext.toUpperCase())
+-          : $L("This TV can't read books in this format. Read this one in Moonfin on a phone, tablet or computer."),
++          ? $L('{format} books need a newer TV. Read this one in Mixfin on a phone, tablet or computer.').replace('{format}', reader.ext.toUpperCase())
++          : $L("This TV can't read books in this format. Read this one in Mixfin on a phone, tablet or computer."),
+       )
+diff --git a/src/pages/Media/Reader.jsx b/src/pages/Media/Reader.jsx
+index cffafe4..5e10a65 100644
+--- a/src/pages/Media/Reader.jsx
++++ b/src/pages/Media/Reader.jsx
+@@ -44,4 +44,4 @@ export default function Reader(props) {
+         reader
+-          ? $L('{format} books need a newer TV. Read this one in Moonfin on a phone, tablet or computer.').replace('{format}', reader.ext.toUpperCase())
+-          : $L("This TV can't read books in this format. Read this one in Moonfin on a phone, tablet or computer."),
++          ? $L('{format} books need a newer TV. Read this one in Mixfin on a phone, tablet or computer.').replace('{format}', reader.ext.toUpperCase())
++          : $L("This TV can't read books in this format. Read this one in Mixfin on a phone, tablet or computer."),
+       )
+diff --git a/src/pages/Player/playbackErrorMessage.js b/src/pages/Player/playbackErrorMessage.js
+index dee6e76..a7ac1a5 100644
+--- a/src/pages/Player/playbackErrorMessage.js
++++ b/src/pages/Player/playbackErrorMessage.js
+@@ -8,3 +8,3 @@ const playbackErrorMessage = (err) => {
+ 		case SILO_PLAYBACK_UNAVAILABLE: return $L("Playback isn't available on this Silo server.");
+-		case SILO_PLAYBACK_UPGRADE_REQUIRED: return $L('This Silo server needs a newer version of Moonfin to play.');
++		case SILO_PLAYBACK_UPGRADE_REQUIRED: return $L('This Silo server needs a newer version of Mixfin to play.');
+ 		case SILO_PLAYBACK_ENDED_ON_SERVER: return $L('Playback was ended on the Silo server.');
+diff --git a/src/pages/Player/subtitleCanvas.js b/src/pages/Player/subtitleCanvas.js
+index c3c77e3..52321db 100644
+--- a/src/pages/Player/subtitleCanvas.js
++++ b/src/pages/Player/subtitleCanvas.js
+@@ -17,3 +17,3 @@ const SECONDARY_GAP = 8
+ const FAR = 10000
+-const APP_FACE = 'Moonfin Subtitle Roboto'
++const APP_FACE = 'Mixfin Subtitle Roboto'
+ // Japanese lines use this face, since the TV's own fallback draws kanji in their Chinese forms. Its
+@@ -308,3 +308,3 @@ export const drawSubtitles = (primary, secondary, style, secondaryLoaded, onLate
+     if (!b.custom || !document.fonts) return
+-    const f = `${b.look.bold ? 700 : 500} ${b.look.size}px 'Moonfin Subtitles ${b.look.family}'`
++    const f = `${b.look.bold ? 700 : 500} ${b.look.size}px 'Mixfin Subtitles ${b.look.family}'`
+     if (waited[f]) return
+diff --git a/src/pages/Settings/screens/account.js b/src/pages/Settings/screens/account.js
+index 454d061..c5fb4a8 100644
+--- a/src/pages/Settings/screens/account.js
++++ b/src/pages/Settings/screens/account.js
+@@ -65,3 +65,3 @@ const describeConnection = (enabled, connected, connecting, version, statusText,
+   if (connected) return { text: version ? $L('Connected, version {version}').replace('{version}', version) : $L('Connected'), dot: '#22c55eff' }
+-  if (connecting) return { text: $L('Connecting to Moonfin...'), dot: '#f59e0bff' }
++  if (connecting) return { text: $L('Connecting to Moonbase...'), dot: '#f59e0bff' }
+   return { text: statusText || $L('Not connected'), dot: '#cf6679ff' }
+@@ -101,3 +101,3 @@ const toggleMoonbase = async (page) => {
+   st.connecting = true
+-  st.status = $L('Checking Moonfin plugin...')
++  st.status = $L('Checking Moonbase plugin...')
+   page.refresh()
+@@ -106,6 +106,6 @@ const toggleMoonbase = async (page) => {
+     page._ctxData.seerr = state
+-    st.status = state.authenticated ? $L('Connected via Moonfin!') : $L('Moonfin plugin found but no session. Please log in.')
++    st.status = state.authenticated ? $L('Connected via Moonbase!') : $L('Moonbase plugin found but no session. Please log in.')
+     sync.syncOnLogin().catch(() => {})
+   } catch (err) {
+-    st.status = `${$L('Moonfin connection failed:')} ${err && err.message}`
++    st.status = `${$L('Moonbase connection failed:')} ${err && err.message}`
+   }
+@@ -392,3 +392,3 @@ const seerrLogin = async (page) => {
+     f.message = $L('Signed in to {seerrLabel}.').replace('{seerrLabel}', label)
+-    syncState(page).status = $L('Connected via Moonfin!')
++    syncState(page).status = $L('Connected via Moonbase!')
+   } catch (err) {
+@@ -411,3 +411,3 @@ const seerrLogout = async (page) => {
+     f.message = $L('Signed out from {seerrLabel}.').replace('{seerrLabel}', label)
+-    syncState(page).status = $L('Moonfin plugin found but no session. Please log in.')
++    syncState(page).status = $L('Moonbase plugin found but no session. Please log in.')
+   } catch (err) {
+@@ -427,3 +427,3 @@ CUSTOM.seerrPanel = (page, row, ctx) => {
+   if (!ctx.settings.useMoonfinPlugin) {
+-    out.push({ type: 'text', style: 'authHint', k: 'seerr-hint', text: $L('Enable the Moonfin plugin first to sign in to {seerrLabel}.').replace('{seerrLabel}', label) })
++    out.push({ type: 'text', style: 'authHint', k: 'seerr-hint', text: $L('Enable the Moonbase plugin first to sign in to {seerrLabel}.').replace('{seerrLabel}', label) })
+   } else if (ctx.seerr.pluginInfo && ctx.seerr.pluginInfo.seerrEnabled === false) {
+@@ -434,6 +434,6 @@ CUSTOM.seerrPanel = (page, row, ctx) => {
+     else if (plex) method = $L('Plex Account')
+-    out.push(infoRow('seerrConnStatus', $L('Status'), $L('Connected via Moonfin')))
++    out.push(infoRow('seerrConnStatus', $L('Status'), $L('Connected via Moonbase')))
+     out.push(infoRow('seerrAuthType', $L('Sign-In Method'), method))
+     if (page._ctxData.seerrUrl) out.push(infoRow('seerrUrl', $L('{seerrLabel} URL').replace('{seerrLabel}', label), page._ctxData.seerrUrl))
+-    if (ctx.seerr.user) out.push(infoRow('seerrUser', $L('User'), ctx.seerr.user.displayName || $L('Moonfin User')))
++    if (ctx.seerr.user) out.push(infoRow('seerrUser', $L('User'), ctx.seerr.user.displayName || $L('Moonbase User')))
+     out.push(actionButtons('seerr-out', [{ sid: 'seerr-signout', label: f.submitting ? $L('Signing Out...') : $L('Sign Out'), danger: true, disabled: f.submitting, press: (pg) => seerrLogout(pg) }]))
+@@ -448,3 +448,3 @@ CUSTOM.seerrPanel = (page, row, ctx) => {
+     }
+-    out.push({ type: 'text', k: 'seerr-desc', text: $L('Sign in directly through the Moonfin plugin. No app backend is required.') })
++    out.push({ type: 'text', k: 'seerr-desc', text: $L('Sign in directly through the Moonbase plugin. No app backend is required.') })
+     out.push({
+@@ -610,3 +610,3 @@ CUSTOM.rommPanel = (page, row, ctx) => {
+     const qr = rommQr(st, pending.verificationUrlComplete || pending.verificationUrl)
+-    out.push({ type: 'text', k: 'romm-desc', text: $L('Scan the QR code with your phone, or open the address below and enter the code. Then approve Moonfin in RomM.') })
++    out.push({ type: 'text', k: 'romm-desc', text: $L('Scan the QR code with your phone, or open the address below and enter the code. Then approve Mixfin in RomM.') })
+     out.push({ type: 'text', style: 'rommCode', k: 'romm-code', text: pending.userCode })
+@@ -617,3 +617,3 @@ CUSTOM.rommPanel = (page, row, ctx) => {
+     out.push(infoRow('rommUser', $L('Status'), $L('Linked as {username}').replace('{username}', romm.username || 'RomM')))
+-    out.push({ type: 'text', style: 'authHint', k: 'romm-hint', text: $L('Unlinking makes Moonfin forget its RomM key. You can also remove the key in RomM under your API tokens.') })
++    out.push({ type: 'text', style: 'authHint', k: 'romm-hint', text: $L('Unlinking makes Mixfin forget its RomM key. You can also remove the key in RomM under your API tokens.') })
+     out.push(actionButtons('romm-btns', [{ sid: ROMM_BUTTONS.linked, label: $L('Unlink'), danger: true, press: (pg) => runRomm(pg, unlinkRomm) }]))
+@@ -630,3 +630,3 @@ CUSTOM.checkForUpdates = (page) => {
+     $L('Check for Updates'),
+-    st.state === 'checking' ? $L('Checking...') : st.message || $L('Check for the latest Moonfin release'),
++    st.state === 'checking' ? $L('Checking...') : st.message || $L('Check for the latest Mixfin release'),
+     'system_update_alt',
+@@ -1094,3 +1094,3 @@ SCREENS.diagnostics = {
+       ? getServerType() === 'emby'
+-        ? $L('This Emby server needs the Moonfin plugin, with client log upload turned on.')
++        ? $L('This Emby server needs the Moonbase plugin, with client log upload turned on.')
+         : $L('This server needs Moonbase, with client log upload turned on.')
+diff --git a/src/pages/Settings/settingsOptions.js b/src/pages/Settings/settingsOptions.js
+index 4f344c7..0651c5a 100644
+--- a/src/pages/Settings/settingsOptions.js
++++ b/src/pages/Settings/settingsOptions.js
+@@ -88,3 +88,3 @@ export const getNewReleaseKindOptions = () => [
+ export const getFeaturedBarStyleOptions = () => [
+-	{ value: 'moonfin', label: $L('Moonfin') },
++	{ value: 'moonfin', label: $L('Classic') },
+ 	{ value: 'makd', label: $L('MakD') },
+@@ -210,3 +210,3 @@ export const getScreensaverBackdropOptions = () => [
+ 	{ value: 'black', label: $L('Black') },
+-	{ value: 'moonfin', label: $L('Moonfin') },
++	{ value: 'moonfin', label: $L('Classic') },
+ 	{ value: 'calm', label: $L('Calm') },
+@@ -218,3 +218,3 @@ export const getScreensaverComponentOptions = () => [
+ 	{ value: 'none', label: $L('None') },
+-	{ value: 'moonfinLogo', label: $L('Moonfin Logo') },
++	{ value: 'moonfinLogo', label: $L('Mixfin Logo') },
+ 	{ value: 'clock', label: $L('Clock') },
+@@ -252,3 +252,3 @@ export const getLoadingAnimationImageOptions = () => [
+ 	{ value: 'none', label: $L('None') },
+-	{ value: 'moonfinLogo', label: $L('Moonfin Logo') },
++	{ value: 'moonfinLogo', label: $L('Mixfin Logo') },
+ 	{ value: 'spinner', label: $L('Spinner') },
+@@ -256,3 +256,3 @@ export const getLoadingAnimationImageOptions = () => [
+ 	{ value: 'moonPhases', label: $L('Moon Phases') },
+-	{ value: 'moonfinPhases', label: $L('Moonfin Phases') },
++	{ value: 'moonfinPhases', label: $L('Mixfin Phases') },
+ 	{ value: 'neonfinPhases', label: $L('Neonfin Phases') }
+@@ -444,3 +444,3 @@ export const getGenresRowItemFilterOptions = () => [
+ export const getRecommendationSystemSourceOptions = () => [
+-	{ value: 'local', label: $L('Moonfin Recommends') },
++	{ value: 'local', label: $L('Mixfin Recommends') },
+ 	{ value: 'server', label: $L('Server Recommends') },
+@@ -889,3 +889,3 @@ export const getAccentColorOptions = () => [
+ 	{ value: '#4b0082', label: $L('Indigo') },
+-	{ value: '#00a4dc', label: $L('Moonfin Cyan') },
++	{ value: '#00a4dc', label: $L('Mixfin Cyan') },
+ 	{ value: '#ff2e92', label: $L('Neon Magenta') },
+@@ -908,3 +908,3 @@ export const getOverlayColorOptions = () => [
+ 	{ value: 'indigo', label: $L('Indigo') },
+-	{ value: 'moonfinCyan', label: $L('Moonfin Cyan') },
++	{ value: 'moonfinCyan', label: $L('Mixfin Cyan') },
+ 	{ value: 'neonPulseMagenta', label: $L('Neon Magenta') }
+diff --git a/src/pages/Settings/settingsSchema.js b/src/pages/Settings/settingsSchema.js
+index bfd3983..cf579be 100644
+--- a/src/pages/Settings/settingsSchema.js
++++ b/src/pages/Settings/settingsSchema.js
+@@ -1,3 +1,4 @@
+ import {router as mixfinRouter} from '../../app/router.js';
+-import $L from '../../services/i18n.js';
++import $L, {currentLocale} from '../../services/i18n.js';
++import {links, origins} from '../../mixfin/Mixfin.js';
+ import {isSignInPinEnabled} from '../../utils/signInPin.js';
+@@ -357,3 +358,3 @@ export const SETTINGS_SCHEMA = [
+ 						label: () => $L('Keep Developer Mode Active'),
+-						desc: () => $L('Renew the TV\'s Developer Mode session each time Moonfin opens, so webOS doesn\'t uninstall the app when the session runs out'),
++						desc: () => $L('Renew the TV\'s Developer Mode session each time Mixfin opens, so webOS doesn\'t uninstall the app when the session runs out'),
+ 						icon: 'code',
+@@ -461,3 +462,3 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.SECTION, id: 'input', label: () => $L('Input')},
+-					{kind: KIND.OPTION, key: 'keyboardStyle', label: () => $L('Keyboard Style'), desc: () => $L("Native uses your TV's own keyboard. Classic is the original Moonfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys."), options: getKeyboardStyleOptions, fallback: () => $L('Docked'), icon: 'keyboard_alt_outlined'},
++					{kind: KIND.OPTION, key: 'keyboardStyle', label: () => $L('Keyboard Style'), desc: () => $L("Native uses your TV's own keyboard. Classic is the original Mixfin keyboard. Glass is a frosted panel with larger keys. Docked fills the bottom of the screen and shows what you type above the keys."), options: getKeyboardStyleOptions, fallback: () => $L('Docked'), icon: 'keyboard_alt_outlined'},
+ 					{kind: KIND.SECTION, id: 'behavior', label: () => $L('Behavior')},
+@@ -526,3 +527,3 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.NAV, id: 'seasonalEffects', label: () => $L('Seasonal Effects'), desc: () => $L('Visual effects and seasonal decorations'), icon: 'auto_awesome', action: (ctx) => ctx.actions.openScreen('appearance', 'seasonalEffects', 'setting-seasonalEffects')},
+-					{kind: KIND.NAV, id: 'loadingAnimation', label: () => $L('Loading Animation'), desc: () => $L('Customize the loading animations used throughout Moonfin'), icon: 'motion_photos_on_outlined', action: (ctx) => ctx.actions.openScreen('appearance', 'loadingAnimation', 'setting-loadingAnimation')},
++					{kind: KIND.NAV, id: 'loadingAnimation', label: () => $L('Loading Animation'), desc: () => $L('Customize the loading animations used throughout Mixfin'), icon: 'motion_photos_on_outlined', action: (ctx) => ctx.actions.openScreen('appearance', 'loadingAnimation', 'setting-loadingAnimation')},
+ 					{kind: KIND.NAV, id: 'screensaver', label: () => $L('Screensaver'), desc: () => $L('Enable the built-in screensaver'), icon: 'wallpaper', action: (ctx) => ctx.actions.openScreen('appearance', 'screensaver', 'setting-screensaver'), when: (ctx) => !ctx.isRoku}
+@@ -670,3 +671,3 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.SECTION, id: 'sinceYouWatched', label: () => $L('SINCE YOU WATCHED'), when: whenSinceYouWatched},
+-					{kind: KIND.OPTION, key: 'sinceYouWatchedSource', label: () => $L('Recommendation Source'), desc: () => $L('Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally'), options: getSinceYouWatchedSourceOptions, fallback: () => $L('Moonfin Recommends'), icon: 'source', when: whenSinceYouWatched},
++					{kind: KIND.OPTION, key: 'sinceYouWatchedSource', label: () => $L('Recommendation Source'), desc: () => $L('Mixfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally'), options: getSinceYouWatchedSourceOptions, fallback: () => $L('Mixfin Recommends'), icon: 'source', when: whenSinceYouWatched},
+ 					{kind: KIND.OPTION, key: 'sinceYouWatchedSourceType', label: () => $L('Source Type'), desc: () => $L('Choose type of items to recommend'), options: getSinceYouWatchedSourceTypeOptions, fallback: () => $L('Movies'), icon: 'merge_type', when: whenSinceYouWatched},
+@@ -690,3 +691,3 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.SECTION, id: 'mediaBarGeneral', label: () => $L('General')},
+-					{kind: KIND.OPTION, key: 'featuredBarStyle', label: () => $L('Media Bar Style'), desc: () => $L('Choose between various media bar styles, or turn the media bar off'), options: getFeaturedBarStyleOptions, fallback: () => $L('Moonfin'), icon: 'featured_play_list', padded: true},
++					{kind: KIND.OPTION, key: 'featuredBarStyle', label: () => $L('Media Bar Style'), desc: () => $L('Choose between various media bar styles, or turn the media bar off'), options: getFeaturedBarStyleOptions, fallback: () => $L('Classic'), icon: 'featured_play_list', padded: true},
+ 					themeLayoutRow(MEDIA_BAR_SWITCH, 'mediaBar'),
+@@ -895,3 +896,3 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.SECTION, id: 'recommendations', label: () => $L('Recommendations')},
+-					{kind: KIND.OPTION, key: 'recommendationSystemSource', label: () => $L('Recommendation System'), desc: () => $L('Moonfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally'), options: getRecommendationSystemSourceOptions, fallback: () => $L('Moonfin Recommends'), icon: 'auto_awesome'},
++					{kind: KIND.OPTION, key: 'recommendationSystemSource', label: () => $L('Recommendation System'), desc: () => $L('Mixfin scores your own library, Server takes the picks from your media server, TMDb uses Seerr, and Hybrid leads with the server then tops up locally'), options: getRecommendationSystemSourceOptions, fallback: () => $L('Mixfin Recommends'), icon: 'auto_awesome'},
+ 					...ratingsRows(''),
+@@ -936,3 +937,3 @@ export const SETTINGS_SCHEMA = [
+ 				label: () => $L('Loading Animation'),
+-				description: () => $L('Customize the loading animations used throughout Moonfin'),
++				description: () => $L('Customize the loading animations used throughout Mixfin'),
+ 				keywords: () => ['spinner', 'runner', 'moon', 'logo', 'loading'],
+@@ -940,3 +941,3 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.SECTION, id: 'loadingAnimationConfiguration', label: () => $L('Loading Animation Configuration')},
+-					{kind: KIND.OPTION, key: 'loadingAnimationImage', label: () => $L('Image'), options: getLoadingAnimationImageOptions, fallback: () => $L('Moonfin Logo'), icon: 'movie_filter_outlined'},
++					{kind: KIND.OPTION, key: 'loadingAnimationImage', label: () => $L('Image'), options: getLoadingAnimationImageOptions, fallback: () => $L('Mixfin Logo'), icon: 'movie_filter_outlined'},
+ 					{kind: KIND.OPTION, key: 'loadingAnimationSize', label: () => $L('Animation Size'), options: getScreensaverSizeOptions, fallback: () => $L('Medium'), icon: 'photo_size_select_actual_outlined', when: whenLoadingAnimation},
+@@ -961,6 +962,6 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.TOGGLE, key: 'screensaverDuringAudio', label: () => $L('Show During Music and Audiobooks'), desc: () => $L("Let the screensaver start while audio plays, so cover art doesn't sit on screen for hours."), icon: 'music_note', when: whenScreensaver},
+-					{kind: KIND.OPTION, key: 'sleepAfterIdle', label: () => $L('Let TV Sleep After'), desc: () => $L("Close Moonfin after this long without a button press so your TV's own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point."), options: getSleepAfterIdleOptions, fallback: () => $L('Off'), icon: 'bedtime', when: (ctx) => !inBrowserElement(ctx)},
++					{kind: KIND.OPTION, key: 'sleepAfterIdle', label: () => $L('Let TV Sleep After'), desc: () => $L("Close Mixfin after this long without a button press so your TV's own screensaver and sleep timer can take over. Anything paused is stopped first, so it keeps its resume point."), options: getSleepAfterIdleOptions, fallback: () => $L('Off'), icon: 'bedtime', when: (ctx) => !inBrowserElement(ctx)},
+ 					{kind: KIND.SECTION, id: 'screensaverVisual', label: () => $L('Visual Components'), when: whenScreensaver},
+ 					{kind: KIND.OPTION, key: 'screensaverBackdrop', label: () => $L('Backdrop'), options: getScreensaverBackdropOptions, fallback: () => $L('Library Art'), icon: 'auto_awesome', when: whenScreensaver},
+-					{kind: KIND.OPTION, key: 'screensaverComponent', label: () => $L('Additional Component'), options: getScreensaverComponentOptions, fallback: () => $L('Moonfin Logo'), icon: 'widgets_outlined', when: whenScreensaver},
++					{kind: KIND.OPTION, key: 'screensaverComponent', label: () => $L('Additional Component'), options: getScreensaverComponentOptions, fallback: () => $L('Mixfin Logo'), icon: 'widgets_outlined', when: whenScreensaver},
+ 					{kind: KIND.OPTION, key: 'screensaverMovement', label: () => $L('Component Movement'), options: getScreensaverMovementOptions, fallback: () => $L('Moderate'), icon: 'speed_rounded', when: whenScreensaverComponent},
+@@ -1102,3 +1103,3 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.SECTION, id: 'audioOutput', label: () => $L('Audio Output')},
+-					{kind: KIND.TEXT, id: 'xboxAudioOutput', text: () => $L("Unless Passthrough is on, Moonfin decodes all sound on the console and sends it on as PCM, so TrueHD, DTS-HD and Atmos do not reach a receiver as they are. What the receiver shows follows the console's own audio settings."), when: (ctx) => ctx.isXbox && !xboxPassesThrough(ctx)},
++					{kind: KIND.TEXT, id: 'xboxAudioOutput', text: () => $L("Unless Passthrough is on, Mixfin decodes all sound on the console and sends it on as PCM, so TrueHD, DTS-HD and Atmos do not reach a receiver as they are. What the receiver shows follows the console's own audio settings."), when: (ctx) => ctx.isXbox && !xboxPassesThrough(ctx)},
+ 					{kind: KIND.TOGGLE, key: 'xboxPassthrough', label: () => $L('Passthrough (Experimental)'), desc: () => $L("Send TrueHD, DTS and Dolby Digital tracks to your receiver as they are. Needs Allow passthrough on in the console's audio settings. Takes effect on the next playback"), icon: 'surround_sound', when: whenXboxPassthrough, keywords: () => ['silent', 'silence', 'no sound']},
+@@ -1500,11 +1501,10 @@ export const SETTINGS_SCHEMA = [
+ 					{kind: KIND.CUSTOM, id: 'checkForUpdates', render: 'checkForUpdates'},
+-					{kind: KIND.NAV, id: 'sourceCode', label: () => $L('Source Code'), desc: () => 'github.com/Moonfin-Client/Smart-TV', icon: 'code', action: (ctx) => ctx.actions.openQrLink($L('Source Code'), 'https://github.com/Moonfin-Client/Smart-TV', 'setting-sourceCode')},
+-					{kind: KIND.NAV, id: 'reportIssue', label: () => $L('Report an Issue'), desc: () => $L('Open the issue tracker on GitHub'), icon: 'bug_report', action: (ctx) => ctx.actions.openQrLink($L('Report an Issue'), 'https://github.com/Moonfin-Client/Smart-TV/issues', 'setting-reportIssue')},
++					{kind: KIND.NAV, id: 'sourceCode', label: () => $L('Source Code'), desc: () => links.repo.slice(8), icon: 'code', action: (ctx) => ctx.actions.openQrLink($L('Source Code'), links.repo, 'setting-sourceCode')},
++					{kind: KIND.NAV, id: 'reportIssue', label: () => $L('Report an Issue'), desc: () => $L('Open the issue tracker on GitHub'), icon: 'bug_report', action: (ctx) => ctx.actions.openQrLink($L('Report an Issue'), links.issues, 'setting-reportIssue')},
+ 					{kind: KIND.NAV, id: 'diagnosticsLogging', label: () => $L('Diagnostics & Logging'), desc: () => $L('Capture media, login and network logs and send them to the server as a report'), icon: 'troubleshoot', action: (ctx) => ctx.actions.openScreen('about', 'diagnostics', 'setting-diagnosticsLogging')},
+ 					{kind: KIND.NAV, id: 'runSetupAgain', label: () => $L('Run setup again'), icon: 'auto_awesome', when: (ctx) => !!ctx.actions.runSetupAgain, action: (ctx) => ctx.actions.runSetupAgain()},
+-					{kind: KIND.NAV, id: 'joinDiscord', label: () => $L('Join Discord'), desc: () => $L('Chat with the community'), icon: 'forum', action: (ctx) => ctx.actions.openQrLink($L('Join Discord'), 'https://discord.gg/moonfin', 'setting-joinDiscord')},
+-					{kind: KIND.NAV, id: 'supportMoonfin', label: () => $L('Support Moonfin'), desc: () => $L('Donate a coffee to the developer'), icon: 'favorite', action: (ctx) => ctx.actions.openQrLink($L('Support Moonfin'), 'https://buymeacoffee.com/moonfin', 'setting-supportMoonfin')},
+ 					{kind: KIND.SECTION, id: 'legal', label: () => $L('LEGAL')},
+-					{kind: KIND.NAV, id: 'licenses', label: () => $L('Licenses'), desc: () => $L('Open-source license notices'), icon: 'description', action: (ctx) => ctx.actions.openQrLink($L('Licenses'), 'https://github.com/Moonfin-Client/Smart-TV/blob/main/LICENSE', 'setting-licenses')},
+-					{kind: KIND.NAV, id: 'privacyPolicy', label: () => $L('Privacy Policy'), desc: () => $L('How Moonfin handles your data'), icon: 'privacy_tip', action: (ctx) => ctx.actions.openQrLink($L('Privacy Policy'), 'https://moonfin.io/privacy', 'setting-privacyPolicy')},
++					{kind: KIND.TEXT, id: 'mixfinOrigins', text: () => origins(currentLocale())},
++					{kind: KIND.NAV, id: 'licenses', label: () => $L('Licenses'), desc: () => $L('Open-source license notices'), icon: 'description', action: (ctx) => ctx.actions.openQrLink($L('Licenses'), links.notices, 'setting-licenses')},
++					{kind: KIND.NAV, id: 'privacyPolicy', label: () => $L('Privacy Policy'), desc: () => $L('How Mixfin handles your data'), icon: 'privacy_tip', action: (ctx) => ctx.actions.openQrLink($L('Privacy Policy'), links.privacy, 'setting-privacyPolicy')},
+ 					{kind: KIND.SECTION, id: 'server', label: () => $L('Server')},
+diff --git a/src/pages/Shell/MoonbaseDialog.jsx b/src/pages/Shell/MoonbaseDialog.jsx
+index f1371ef..af457ce 100644
+--- a/src/pages/Shell/MoonbaseDialog.jsx
++++ b/src/pages/Shell/MoonbaseDialog.jsx
+@@ -101,3 +101,3 @@ export default function MoonbaseDialog(props) {
+     let y = dp(4)
+-    y += lines($L('Moonbase is free and runs on your server. With it, Moonfin gets:'), PAD, y, colW, t.os(0.7))
++    y += lines($L('Moonbase is free and runs on your server. With it, Mixfin gets:'), PAD, y, colW, t.os(0.7))
+     moonbaseFeatures(props.serverType).forEach((feature) => {
+diff --git a/src/pages/Shell/SetupWizard.jsx b/src/pages/Shell/SetupWizard.jsx
+index 1d0d3d2..796cf25 100644
+--- a/src/pages/Shell/SetupWizard.jsx
++++ b/src/pages/Shell/SetupWizard.jsx
+@@ -813,3 +813,3 @@ export default function SetupWizard() {
+               >
+-                {s.moonbaseInstalled ? $L('Installed') : $L('A free server plugin that unlocks more of Moonfin')}
++                {s.moonbaseInstalled ? $L('Installed') : $L('A free server plugin that unlocks more of Mixfin')}
+               </text>
+diff --git a/src/platform/tizen/deviceProfile.js b/src/platform/tizen/deviceProfile.js
+index b6cbcb2..a8c4e70 100644
+--- a/src/platform/tizen/deviceProfile.js
++++ b/src/platform/tizen/deviceProfile.js
+@@ -726,3 +726,3 @@ export const getJellyfinDeviceProfile = async (options = {}) => {
+ 	return {
+-		Name: `Moonfin Tizen ${caps.tizenVersion}`,
++		Name: `Mixfin Tizen ${caps.tizenVersion}`,
+ 		MaxStreamingBitrate: maxBitrate,
+diff --git a/src/platform/vega/deviceProfile.js b/src/platform/vega/deviceProfile.js
+index cc57d23..4f802e3 100644
+--- a/src/platform/vega/deviceProfile.js
++++ b/src/platform/vega/deviceProfile.js
+@@ -218,3 +218,3 @@ export const getJellyfinDeviceProfile = async () => {
+ 	return {
+-		Name: 'Moonfin Fire TV',
++		Name: 'Mixfin Fire TV',
+ 		MaxStreamingBitrate: MAX_BITRATE,
+diff --git a/src/platform/webos/deviceProfile.js b/src/platform/webos/deviceProfile.js
+index ff6a4c5..deb70b1 100644
+--- a/src/platform/webos/deviceProfile.js
++++ b/src/platform/webos/deviceProfile.js
+@@ -875,3 +875,3 @@ export const getJellyfinDeviceProfile = async (options = {}) => {
+ 	return {
+-		Name: `Moonfin webOS ${caps.webosVersion}`,
++		Name: `Mixfin webOS ${caps.webosVersion}`,
+ 		MaxStreamingBitrate: maxStreamingBitrate,
+diff --git a/src/platform/webos/video.js b/src/platform/webos/video.js
+index bbe5aba..89c235c 100644
+--- a/src/platform/webos/video.js
++++ b/src/platform/webos/video.js
+@@ -429,3 +429,3 @@ let _keepAwakeActivityId = null;
+ // never appears mid stream.
+-const SCREENSAVER_CLIENT = 'moonfin';
++const SCREENSAVER_CLIENT = 'mixfin';
+ let _screenSaverBlocked = false;
+diff --git a/src/platform/xbox/deviceProfile.js b/src/platform/xbox/deviceProfile.js
+index 072aa1b..3c3a9f4 100644
+--- a/src/platform/xbox/deviceProfile.js
++++ b/src/platform/xbox/deviceProfile.js
+@@ -244,3 +244,3 @@ export const getJellyfinDeviceProfile = async () => {
+ 	return {
+-		Name: 'Moonfin Xbox',
++		Name: 'Mixfin Xbox',
+ 		MaxStreamingBitrate: 120_000_000,
+diff --git a/src/services/jellyfinApi.js b/src/services/jellyfinApi.js
+index 6e2b20b..fb60f2f 100644
+--- a/src/services/jellyfinApi.js
++++ b/src/services/jellyfinApi.js
+@@ -1 +1,2 @@
++import {webOSClient} from '../mixfin/Mixfin.js';
+ import packageJson from '../../package.json';
+@@ -19,7 +20,7 @@ const APP_VERSION = packageJson.version;
+ const PLATFORM_IDENTITY = {
+-	tizen: {appName: 'Moonfin for Tizen', deviceName: 'Samsung Smart TV', tag: 'tizen'},
+-	roku: {appName: 'Moonfin for Roku', deviceName: 'Roku', tag: 'roku'},
+-	vega: {appName: 'Moonfin for Fire TV', deviceName: 'Fire TV', tag: 'vega'},
+-	webos: {appName: 'Mixfin for webOS', deviceName: 'LG Smart TV', tag: 'webos'},
+-	xbox: {appName: 'Moonfin for Xbox', deviceName: 'Xbox', tag: 'xbox'}
++	tizen: {appName: 'Mixfin for Tizen', deviceName: 'Samsung Smart TV', tag: 'tizen'},
++	roku: {appName: 'Mixfin for Roku', deviceName: 'Roku', tag: 'roku'},
++	vega: {appName: 'Mixfin for Fire TV', deviceName: 'Fire TV', tag: 'vega'},
++	webos: {appName: webOSClient, deviceName: 'LG Smart TV', tag: 'webos'},
++	xbox: {appName: 'Mixfin for Xbox', deviceName: 'Xbox', tag: 'xbox'}
+ };
+diff --git a/src/services/seerrApi.js b/src/services/seerrApi.js
+index a61b625..4016d20 100644
+--- a/src/services/seerrApi.js
++++ b/src/services/seerrApi.js
+@@ -117,3 +117,3 @@ const moonfinRequest = async (endpoint, options = {}) => {
+ 	if (!jellyfinServerUrl || !jellyfinAccessToken) {
+-		throw new Error('Moonfin not configured');
++		throw new Error('Moonbase not configured');
+ 	}
+@@ -141,3 +141,3 @@ const moonfinRequest = async (endpoint, options = {}) => {
+ 	if (!result.success) {
+-		throw new Error(result.error || 'Moonfin proxy request failed');
++		throw new Error(result.error || 'Moonbase proxy request failed');
+ 	}
+@@ -145,3 +145,3 @@ const moonfinRequest = async (endpoint, options = {}) => {
+ 	if (result.status >= 400) {
+-		let errorMessage = `Moonfin proxy error: ${result.status}`;
++		let errorMessage = `Moonbase proxy error: ${result.status}`;
+ 		let errorCode = null;
+@@ -197,3 +197,3 @@ const moonfinAuthRequest = async (url, method, headers, body, timeout = 15000) =
+ 	if (result.status >= 400) {
+-		let errorMessage = `Moonfin request failed: ${result.status}`;
++		let errorMessage = `Moonbase request failed: ${result.status}`;
+ 		let errorCode = null;
+@@ -218,3 +218,3 @@ export const getMoonfinStatus = async () => {
+ 	if (!jellyfinServerUrl || !jellyfinAccessToken) {
+-		throw new Error('Moonfin not configured');
++		throw new Error('Moonbase not configured');
+ 	}
+@@ -236,3 +236,3 @@ export const getMoonfinStatus = async () => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin status check failed: ${result.status}`);
++		const error = new Error(`Moonbase status check failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -244,3 +244,3 @@ export const getMoonfinStatus = async () => {
+ 	} catch (e) {
+-		throw new Error('Invalid response from Moonfin');
++		throw new Error('Invalid response from Moonbase');
+ 	}
+@@ -251,3 +251,3 @@ export const moonfinLogin = async (username, password, authType = 'jellyfin', au
+ 	if (!jellyfinServerUrl || !jellyfinAccessToken) {
+-		throw new Error('Moonfin not configured');
++		throw new Error('Moonbase not configured');
+ 	}
+@@ -277,3 +277,3 @@ export const moonfinLogout = async () => {
+ 	if (!jellyfinServerUrl || !jellyfinAccessToken) {
+-		throw new Error('Moonfin not configured');
++		throw new Error('Moonbase not configured');
+ 	}
+@@ -316,3 +316,3 @@ const pingOnce = async (sUrl, sToken, profile) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin ping failed: ${result.status}`);
++		const error = new Error(`Moonbase ping failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -324,3 +324,3 @@ const pingOnce = async (sUrl, sToken, profile) => {
+ 	} catch (e) {
+-		throw new Error('Invalid response from Moonfin Ping');
++		throw new Error('Invalid response from Moonbase Ping');
+ 	}
+@@ -353,3 +353,3 @@ export const getMoonfinMessages = async (serverUrl, token) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin messages failed: ${result.status}`);
++		const error = new Error(`Moonbase messages failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -361,3 +361,3 @@ export const getMoonfinMessages = async (serverUrl, token) => {
+ 	} catch (e) {
+-		throw new Error('Invalid response from Moonfin Messages');
++		throw new Error('Invalid response from Moonbase Messages');
+ 	}
+@@ -393,3 +393,3 @@ export const removeArrQueueItem = async (service, queueId) => {
+ 	if (!jellyfinServerUrl || !jellyfinAccessToken) {
+-		throw new Error('Moonfin not configured');
++		throw new Error('Moonbase not configured');
+ 	}
+@@ -403,3 +403,3 @@ export const removeArrQueueItem = async (service, queueId) => {
+ 	if (result.status === 404 || (result.status >= 200 && result.status < 300)) return true;
+-	let message = `Moonfin queue removal failed: ${result.status}`;
++	let message = `Moonbase queue removal failed: ${result.status}`;
+ 	try {
+@@ -435,3 +435,3 @@ export const getMoonfinConfig = async (serverUrl, token) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin config failed: ${result.status}`);
++		const error = new Error(`Moonbase config failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -443,3 +443,3 @@ export const getMoonfinConfig = async (serverUrl, token) => {
+ 	} catch (e) {
+-		throw new Error('Invalid response from Moonfin Config');
++		throw new Error('Invalid response from Moonbase Config');
+ 	}
+@@ -466,3 +466,3 @@ export const getMoonfinSettings = async (serverUrl, token) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin settings fetch failed: ${result.status}`);
++		const error = new Error(`Moonbase settings fetch failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -474,3 +474,3 @@ export const getMoonfinSettings = async (serverUrl, token) => {
+ 	} catch (e) {
+-		throw new Error('Invalid response from Moonfin Settings');
++		throw new Error('Invalid response from Moonbase Settings');
+ 	}
+@@ -499,3 +499,3 @@ export const getMoonfinResolvedProfile = async (profileName, serverUrl, token) =
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin resolved profile fetch failed: ${result.status}`);
++		const error = new Error(`Moonbase resolved profile fetch failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -507,3 +507,3 @@ export const getMoonfinResolvedProfile = async (profileName, serverUrl, token) =
+ 	} catch (e) {
+-		throw new Error('Invalid response from Moonfin Settings');
++		throw new Error('Invalid response from Moonbase Settings');
+ 	}
+@@ -533,3 +533,3 @@ export const deleteMoonfinProfile = async (profileName, serverUrl, token) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin profile reset failed: ${result.status}`);
++		const error = new Error(`Moonbase profile reset failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -564,3 +564,3 @@ export const saveMoonfinProfile = async (profileName, profile, serverUrl, token)
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin profile save failed: ${result.status}`);
++		const error = new Error(`Moonbase profile save failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -583,3 +583,3 @@ export const getMoonfinNotificationPrefs = async (serverUrl, token) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin notification prefs fetch failed: ${result.status}`);
++		const error = new Error(`Moonbase notification prefs fetch failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -599,3 +599,3 @@ export const saveMoonfinNotificationPrefs = async (prefs, serverUrl, token) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin notification prefs save failed: ${result.status}`);
++		const error = new Error(`Moonbase notification prefs save failed: ${result.status}`);
+ 		error.status = result.status;
+@@ -616,3 +616,3 @@ const notificationCall = async (serverUrl, token, method, path, body) => {
+ 	if (result.status >= 400) {
+-		const error = new Error(`Moonfin notifications ${method} ${path} failed: ${result.status}`);
++		const error = new Error(`Moonbase notifications ${method} ${path} failed: ${result.status}`);
+ 		error.status = result.status;
+diff --git a/src/services/serverLogger.js b/src/services/serverLogger.js
+index 241e802..68e57cc 100644
+--- a/src/services/serverLogger.js
++++ b/src/services/serverLogger.js
+@@ -78,3 +78,3 @@ const loadDeviceInfo = async () => {
+ const platformName = {tizen: 'Tizen', vega: 'Fire TV', xbox: 'Xbox'}[getPlatform()] || 'webOS';
+-const logEndpointName = `moonfin-${getPlatform()}-log`;
++const logEndpointName = `mixfin-${getPlatform()}-log`;
+ 
+@@ -82,3 +82,3 @@ const formatLogAsText = (entry) => {
+ 	const lines = [
+-`=== Moonfin for ${platformName} Log ===`,
++`=== Mixfin for ${platformName} Log ===`,
+ `Timestamp: ${entry.timestamp}`,
+@@ -170,3 +170,3 @@ const exportText = () => {
+ 	const lines = [
+-`=== Moonfin for ${platformName} diagnostic report ===`,
++`=== Mixfin for ${platformName} diagnostic report ===`,
+ `Generated: ${getTimestamp()}`,
+diff --git a/src/services/siloPlayback.js b/src/services/siloPlayback.js
+index b079fdf..49a2977 100644
+--- a/src/services/siloPlayback.js
++++ b/src/services/siloPlayback.js
+@@ -622,3 +622,3 @@ const sendWithRetries = async (send, budgetMs, retryable, wait = sleep) => {
+ export const SILO_PLAYBACK_UNAVAILABLE = "Playback isn't available on this Silo server.";
+-export const SILO_PLAYBACK_UPGRADE_REQUIRED = 'This Silo server needs a newer version of Moonfin to play.';
++export const SILO_PLAYBACK_UPGRADE_REQUIRED = 'This Silo server needs a newer version of Mixfin to play.';
+ export const SILO_PLAYBACK_ENDED_ON_SERVER = 'Playback was ended on the Silo server.';
+diff --git a/src/services/siloPlaybackControl.check.mjs b/src/services/siloPlaybackControl.check.mjs
+index 1c6e16d..a9be93b 100644
+--- a/src/services/siloPlaybackControl.check.mjs
++++ b/src/services/siloPlaybackControl.check.mjs
+@@ -103,3 +103,3 @@ describe('the lane', () => {
+       session_id: 's1',
+-      client: { name: 'Moonfin', version: '3.2.0' },
++      client: { name: 'Mixfin', version: '3.2.0' },
+       capabilities: {
+diff --git a/src/services/siloPlaybackControl.js b/src/services/siloPlaybackControl.js
+index 0ea2415..6fc4c3b 100644
+--- a/src/services/siloPlaybackControl.js
++++ b/src/services/siloPlaybackControl.js
+@@ -286,3 +286,3 @@ const createLane = (lane) => {
+ 			session_id: lane.sessionId,
+-			client: {name: 'Moonfin', version: String(lane.appVersion || '0')},
++			client: {name: 'Mixfin', version: String(lane.appVersion || '0')},
+ 			capabilities: {commands: SILO_PLAYBACK_CONTROL_COMMANDS}
+diff --git a/src/services/subtitleFonts.js b/src/services/subtitleFonts.js
+index e40290f..e99b328 100644
+--- a/src/services/subtitleFonts.js
++++ b/src/services/subtitleFonts.js
+@@ -55,3 +55,3 @@ const loadFace = (font, bold) => {
+ 			const url = window.URL.createObjectURL(new window.Blob([bytes], {type: 'font/ttf'}));
+-			addRule(`@font-face { font-family: 'Moonfin Subtitles ${font.family}'; font-weight: ${bold ? 700 : 400}; src: url('${url}') format('truetype'); }`);
++			addRule(`@font-face { font-family: 'Mixfin Subtitles ${font.family}'; font-weight: ${bold ? 700 : 400}; src: url('${url}') format('truetype'); }`);
+ 			faces[key] = 'loaded';
+@@ -71,3 +71,3 @@ export const subtitleFontFamily = (family, bold) => {
+ 	if (bold) loadFace(font, true);
+-	return `'Moonfin Subtitles ${family}', ${APP_FONT}`;
++	return `'Mixfin Subtitles ${family}', ${APP_FONT}`;
+ };
+diff --git a/src/services/themeStoreApi.js b/src/services/themeStoreApi.js
+index 53fad06..500a087 100644
+--- a/src/services/themeStoreApi.js
++++ b/src/services/themeStoreApi.js
+@@ -6,3 +6,3 @@ const headers = {
+ 	'Accept': 'application/json',
+-	'User-Agent': 'Moonfin-Client'
++	'User-Agent': 'Mixfin'
+ };
+diff --git a/src/services/versionChecker.js b/src/services/versionChecker.js
+index d711255..fc00931 100644
+--- a/src/services/versionChecker.js
++++ b/src/services/versionChecker.js
+@@ -10,3 +10,4 @@ const APP_VERSION = packageJson.version;
+ 
+-const GITHUB_RELEASES_URL = 'https://api.github.com/repos/vbasilcowich/luna-webos-mixfin/releases';
++import {links} from '../mixfin/Mixfin.js';
++const GITHUB_RELEASES_URL = links.releases;
+ const CHECK_COOLDOWN_HOURS = 24;
+@@ -101,3 +102,3 @@ const fetchLatestRelease = async () => {
+ 				'Accept': 'application/vnd.github+json',
+-				'User-Agent': 'Moonfin-Client'
++				'User-Agent': 'Mixfin'
+ 			}
+diff --git a/src/theme/builtin/moonfin.theme.json b/src/theme/builtin/moonfin.theme.json
+index 6e1ed0a..dd61c75 100644
+--- a/src/theme/builtin/moonfin.theme.json
++++ b/src/theme/builtin/moonfin.theme.json
+@@ -3,3 +3,3 @@
+   "id": "moonfin",
+-  "displayName": "Moonfin",
++  "displayName": "Midnight",
+   "colors": {
+diff --git a/src/theme/builtinThemes.js b/src/theme/builtinThemes.js
+index e690f1b..f2f2f48 100644
+--- a/src/theme/builtinThemes.js
++++ b/src/theme/builtinThemes.js
+@@ -229,3 +229,3 @@ export default {
+ 		"id": "moonfin",
+-		"displayName": "Moonfin",
++		"displayName": "Midnight",
+ 		"colors": {
+diff --git a/src/ui/components/account/setupSteps.js b/src/ui/components/account/setupSteps.js
+index 30a4b4a..dcbe257 100644
+--- a/src/ui/components/account/setupSteps.js
++++ b/src/ui/components/account/setupSteps.js
+@@ -35,3 +35,3 @@ export const STEP_INFO = {
+ 		options: () => [
+-			{value: 'moonfin', label: $L('Moonfin'), desc: $L('Large artwork with the title, details and overview laid over it.')},
++			{value: 'moonfin', label: $L('Classic'), desc: $L('Large artwork with the title, details and overview laid over it.')},
+ 			{value: 'makd', label: $L('MakD'), desc: $L('Large artwork led by a big title logo.')},
+diff --git a/src/ui/components/calendar/calendarLook.js b/src/ui/components/calendar/calendarLook.js
+index 2195278..5651163 100644
+--- a/src/ui/components/calendar/calendarLook.js
++++ b/src/ui/components/calendar/calendarLook.js
+@@ -142,3 +142,3 @@ const problemText = (problem) => {
+     case PROBLEM.needsAdminSeerr:
+-      return $L('An admin needs to sign in to {seerr} in Moonfin before the calendar can load.').replace(
++      return $L('An admin needs to sign in to {seerr} in Mixfin before the calendar can load.').replace(
+         '{seerr}',
+diff --git a/src/utils/connectionErrors.js b/src/utils/connectionErrors.js
+index 4dbe9e7..1c807e5 100644
+--- a/src/utils/connectionErrors.js
++++ b/src/utils/connectionErrors.js
+@@ -63,3 +63,3 @@ export function getSignInMessage (err) {
+ 	if (err?.status === 426 || (err?.problem && err.code === 'client_upgrade_required')) {
+-		return $L('This Silo server needs a newer version of Moonfin. Update Moonfin to use it.');
++		return $L('This Silo server needs a newer version of Mixfin. Update Mixfin to use it.');
+ 	}
+diff --git a/src/utils/deviceProbe.js b/src/utils/deviceProbe.js
+index 724d20a..a4495d4 100644
+--- a/src/utils/deviceProbe.js
++++ b/src/utils/deviceProbe.js
+@@ -16,3 +16,3 @@ export const openDeviceProbe = (navigate = (url) => window.location.assign(url))
+ 		returnTo: window.location.href,
+-		upload: serverLogger.documentRequest(`moonfin-${getPlatform()}-probe`)
++		upload: serverLogger.documentRequest(`mixfin-${getPlatform()}-probe`)
+ 	};

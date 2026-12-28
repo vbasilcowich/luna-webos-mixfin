@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - CssPruner (inactive style variants out of the rule set)
+ * Mixfin - CssPruner (inactive style variants out of the rule set)
  * ============================================================================
  * Every look setting is an attribute on <html> (data-layout-sidebar,
  * data-layout-media-rows, data-theme-mode, data-layout-tier, ...) and every

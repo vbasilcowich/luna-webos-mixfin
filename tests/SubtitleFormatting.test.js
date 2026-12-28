@@ -88,7 +88,7 @@ test('Toggling override setting during playback dynamically toggles colors when 
     const cues = SubtitleParser.parse(vttContent);
     assert.equal(cues[0].text, '<span style="color: #808080;">Subtitle content</span>');
 
-    // Displayed cue with override ON: color is stripped so it inherits Litefin color
+    // Displayed cue with override ON: color is stripped so it inherits Mixfin color
     assert.equal(sanitizeSubtitleText(cues[0].text), '<span>Subtitle content</span>');
 
     // 2. User toggles override to OFF in the OSD during playback
@@ -140,12 +140,12 @@ test('Classes without defined colors cleanly fall back without setting color', (
     const cues = SubtitleParser.parse(vttContent);
     assert.equal(cues.length, 1);
     // Preserves class="narration" but does NOT inject an empty or hardcoded color,
-    // so it cleanly inherits Litefin's configured subtitle color!
+    // so it cleanly inherits Mixfin's configured subtitle color!
     assert.equal(cues[0].text, '<span class="narration">Speaker text</span>');
 });
 
 test('subtitleOverrideColors controls whether tag colors are applied or overridden', async () => {
-    // 1. By default (true): tag colors are overridden and stripped, falling back to Litefin color
+    // 1. By default (true): tag colors are overridden and stripped, falling back to Mixfin color
     storageMap.clear();
     assert.equal(PlayerSettings.get('subtitleOverrideColors'), true);
     const overridden = sanitizeSubtitleText('<c.color808080>Subtitle content</c>');

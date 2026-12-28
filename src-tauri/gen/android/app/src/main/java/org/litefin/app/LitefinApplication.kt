@@ -12,7 +12,7 @@ import java.util.concurrent.Executors
 
 /**
  * =============================================================================
- * Litefin - Application Entry Point
+ * Mixfin - Application Entry Point
  * =============================================================================
  * Host the earliest possible hook in the Android process lifecycle to kick off
  * WebView engine initialization on a background thread via
@@ -24,7 +24,7 @@ import java.util.concurrent.Executors
  * delays the first frame. Starting it here — before Tauri's activity even
  * inflates its layout — moves the bulk of that work off the critical path.
  *
- * The WebView IS the Litefin UI (critical path), so per the Android guidance
+ * The WebView IS the Mixfin UI (critical path), so per the Android guidance
  * we fire-and-forget: we do NOT wait for the callback before returning.
  * `MainActivity.onWebViewCreate` proceeds whenever tao is ready; by then the
  * engine containers have usually finished initializing on the worker thread.

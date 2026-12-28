@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin Client Plugin - Version Resolution
+ * Mixfin Client Plugin - Version Resolution
  * ============================================================================
- * Works out the version a Litefin Client Plugin build is published with.
+ * Works out the version a Mixfin Client Plugin build is published with.
  *
  * Jellyfin compares plugin versions as four-part .NET versions, and two rules
  * follow from that:

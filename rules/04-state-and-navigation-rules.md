@@ -1,4 +1,4 @@
-# Litefin State, Navigation & Focus Rules
+# Mixfin State, Navigation & Focus Rules
 
 ## 1. The Root Cause of Navigation Spaghetti
 In the current codebase, hundreds of lines in [`LibraryPage.js`](src/pages/LibraryPage.js), [`DetailsPage.js`](src/pages/DetailsPage.js), and [`PlayerPage.js`](src/pages/PlayerPage.js) are dedicated to manual `keydown` listener boilerplate:
@@ -12,7 +12,7 @@ This ad-hoc approach bloats page controllers, causes focus traps, and creates in
 ---
 
 ## 2. Spatial Navigation Architecture
-Litefin provides centralized spatial navigation via [`FocusManager`](src/ui/FocusManager.js) and [`SpatialNavigator`](src/ui/SpatialNavigator.js).
+Mixfin provides centralized spatial navigation via [`FocusManager`](src/ui/FocusManager.js) and [`SpatialNavigator`](src/ui/SpatialNavigator.js).
 
 ### The Four Navigation Laws
 1. **Never write manual Arrow Up/Down/Left/Right switches in Page classes.**

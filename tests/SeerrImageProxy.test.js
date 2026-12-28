@@ -7,7 +7,7 @@ import test from 'node:test';
  * ============================================================================
  * Unit Tests: Seerr Image Proxy
  * ============================================================================
- * TMDB image URLs are rewritten onto the Litefin server plugin's Seerr image
+ * TMDB image URLs are rewritten onto the server plugin's Seerr image
  * proxy only while the plugin advertises it for the current server, so
  * airgapped clients never reach out to image.tmdb.org.
  * ============================================================================

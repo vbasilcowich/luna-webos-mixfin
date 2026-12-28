@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Mobile Portrait Navigation Stylesheet
+ * Mixfin - Mobile Portrait Navigation Stylesheet
  * ============================================================================
  * Styles for the dedicated mobile top bar, bottom navigation bar, and
  * overlay sheets in portrait orientation on Android touch devices.
@@ -100,7 +100,7 @@ html[data-litefin-portrait] .mobile-topbar:not(.hidden),
 }
 
 /*
- * Back Button (Positioned to the immediate left of Litefin logo)
+ * Back Button (Positioned to the immediate left of Mixfin logo)
  * Circular translucent button that appears whenever
  * the user can navigate back in history or return from a sub-detail view.
  */

@@ -1,5 +1,5 @@
 // =============================================================================
-// Litefin - Native Jellyfin Server UDP Discovery & Wake-on-LAN Subsystem
+// Mixfin - Native Jellyfin Server UDP Discovery & Wake-on-LAN Subsystem
 // =============================================================================
 // Provides zero-overhead, ultra-fast server auto-discovery across local networks
 // directly via Rust standard library UDP sockets (std::net::UdpSocket).

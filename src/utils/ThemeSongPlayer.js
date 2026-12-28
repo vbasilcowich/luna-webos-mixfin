@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Background Theme Song Player
+ * Mixfin - Background Theme Song Player
  * ============================================================================
  * Optimized HTML5 background audio controller singleton.
  * Orchestrates premium, smooth volumetric fades on TV systems,

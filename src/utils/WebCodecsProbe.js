@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - WebCodecs Decode Probe
+ * Mixfin - WebCodecs Decode Probe
  * ============================================================================
  * Some engines advertise a codec through WebCodecs and then fail every decode()
  * call. WebKitGTK/WPE up to 2.54.0 do this for AV1: VideoDecoder.configure()

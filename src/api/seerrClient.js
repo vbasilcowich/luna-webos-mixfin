@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin Tizen - Seerr Server Plugin Client
+ * Mixfin - Seerr Server Plugin Client
  * ============================================================================
- * Talks to Seerr through the authenticated Litefin Jellyfin server plugin.
+ * Talks to Seerr through the authenticated Jellyfin server plugin.
  * The Seerr URL and API key stay on the server; the TV only uses its existing
  * Jellyfin session through ApiClient.
  * ============================================================================
@@ -93,7 +93,7 @@ export class SeerrClient {
     }
 
     /**
-     * Probes the Litefin server plugin and caches its public Seerr status once per session.
+     * Probes the server plugin and caches its public Seerr status once per session.
      * @param {boolean} [force=false]
      * @returns {Promise<{configured: boolean, available: boolean}>}
      */
@@ -188,7 +188,7 @@ export class SeerrClient {
                 // Do NOT cache failure in this._status — the request may have failed due to
                 // an auth race condition (sidebar probing before session is fully restored).
                 // Leaving this._status null allows the next caller to retry cleanly.
-                log.debug('Litefin Seerr plugin endpoint is unavailable or not yet ready', err);
+                log.debug('Seerr plugin endpoint is unavailable or not yet ready', err);
                 return { configured: false, available: false };
             } finally {
                 this._statusPromise = null;
@@ -211,10 +211,10 @@ export class SeerrClient {
     }
 
     /**
-     * Checks whether Seerr metadata queries should use Litefin's active display language.
+     * Checks whether Seerr metadata queries should use Mixfin's active display language.
      * When disabled by the user, Seerr falls back to its own server/user profile language.
      *
-     * @returns {boolean} True when Litefin's app language should be sent to Seerr
+     * @returns {boolean} True when Mixfin's app language should be sent to Seerr
      * @private
      */
     _isAppLanguageEnabled() {
@@ -291,7 +291,7 @@ export class SeerrClient {
     }
 
     /**
-     * Makes an authenticated call through the Litefin server plugin.
+     * Makes an authenticated call through the server plugin.
      * @param {string} path - Path after /Litefin/Seerr
      * @param {Object} [options] - Request method, body, `fresh` to bypass the cached GET response,
      *   and `silent` for expected failures (capability probes) that should not log errors
@@ -461,7 +461,7 @@ export class SeerrClient {
     }
 
     /**
-     * Builds the query suffix for filters only understood by newer Litefin server plugins
+     * Builds the query suffix for filters only understood by newer server plugins
      * (keyword lists and streaming providers). Older plugins ignore unknown parameters.
      *
      * @param {Object} options - Discover options

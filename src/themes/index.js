@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Theme Index
+ * Mixfin - Theme Index
  * ============================================================================
  * Imports all classic themes for bundling.
  * Only the base dark theme is loaded by default;

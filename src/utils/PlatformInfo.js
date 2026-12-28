@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin - Platform Info Utility
+ * Mixfin - Platform Info Utility
  * ============================================================================
- * Centralized, single-source-of-truth platform detection for the Litefin client.
+ * Centralized, single-source-of-truth platform detection for the Mixfin client.
  *
  * All platform identifiers, operating system versions, and layout tiers are
  * evaluated strictly once upon startup and cached in memory. Component and
@@ -729,7 +729,7 @@ class PlatformInfo {
      * =========================================================================
      * Tauri Shell Runtime Detection
      * =========================================================================
-     * Detects if Litefin is currently running inside a Tauri v2 native shell.
+     * Detects if Mixfin is currently running inside a Tauri v2 native shell.
      * Evaluates true across all Tauri distribution targets:
      *  - Desktop targets (Windows, macOS, Linux)
      *  - Android TV & Amazon Fire TV targets

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Description Modal Component
+ * Mixfin - Description Modal Component
  * ============================================================================
  * Displays full item overview description in a wide, scrollable dialog.
  * Designed following TV/desktop UI best practices:

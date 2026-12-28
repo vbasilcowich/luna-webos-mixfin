@@ -32,7 +32,7 @@ def fix(source, dest):
                 for old in OLD_IDS:
                     assert not any(x==old or x.startswith(old+'.') for x in n.split('/')), 'Unsafe installed path: '+n
             app=json.load(a.extractfile(paths[APP+'appinfo.json']))
-            assert app['id']==APP_ID and app['title']=='Litefin Starfish' and app['transparent'] is True
+            assert app['id']==APP_ID and app['title']=='Mixfin Starfish' and app['transparent'] is True
             pkg=json.load(a.extractfile(paths[PACKAGE]))
             assert pkg['id']==APP_ID and pkg['app']==APP_ID
             assert set(pkg['services'])=={APP_ID+'.service',APP_ID+'.starfish'}

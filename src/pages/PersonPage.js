@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Person Page
+ * Mixfin - Person Page
  * ============================================================================
  * Display cast/crew details and their works (Movies -> Shows -> Episodes).
  * ============================================================================
@@ -767,7 +767,7 @@ class PersonPage extends Page {
      */
     async _loadRolesInBackground() {
         try {
-            // Check if items already have roles attached via Litefin plugin
+            // Check if items already have roles attached via plugin
             const hasPrePopulatedRoles = this._items?.some((item) => item.People && item.People.length > 0);
 
             if (hasPrePopulatedRoles) {

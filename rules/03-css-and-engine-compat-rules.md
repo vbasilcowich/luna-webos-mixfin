@@ -1,7 +1,7 @@
-# Litefin CSS & Browser Engine Compatibility Rules
+# Mixfin CSS & Browser Engine Compatibility Rules
 
 ## 1. Engine Tier Architecture & Real-World Baseline
-Litefin supports a wide spectrum of television engines and mobile/desktop platforms:
+Mixfin supports a wide spectrum of television engines and mobile/desktop platforms:
 
 | Tier | Engine Range | Target OS Examples | CSS Capabilities & Limits |
 | :--- | :--- | :--- | :--- |
@@ -14,7 +14,7 @@ Litefin supports a wide spectrum of television engines and mobile/desktop platfo
 ## 2. Reconciling Existing CSS Debt vs Strict Compat Rules
 
 ### The CSS Custom Properties (`var(--)`) Policy
-- **Existing Reality:** The Litefin codebase contains over 1,500 usages of `var(--...)`.
+- **Existing Reality:** The Mixfin codebase contains over 1,500 usages of `var(--...)`.
 - **How It Works:** On legacy runtimes, [`CssVarsPolyfill.js`](src/utils/CssVarsPolyfill.js) parses stylesheets and applies values at runtime. In ultra-legacy builds, `webpack.config.cjs` uses `style-loader` to avoid `file://` CORS errors during ponyfill fetching.
 - **Rule for Refactored & New Code:**
   - DO NOT execute a breaking mass-removal of CSS variables.

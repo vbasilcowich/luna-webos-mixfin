@@ -1,7 +1,7 @@
 /**
  * src/plugins/installed/local-intros/index.js
  * ============================================================================
- * Litefin Plugin — Local Intros
+ * Plugin — Local Intros
  * ============================================================================
  * Supports the Jellyfin Local Intros plugin by fetching and prepending
  * pre-roll videos to the playback queue.

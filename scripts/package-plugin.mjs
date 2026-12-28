@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Client Plugin - Automated Packaging Script
+ * Mixfin Client Plugin - Automated Packaging Script
  * ============================================================================
  * Automates compiling the web client bundle across supported tiers (Modern,
  * Normal, Legacy, Ultra-Legacy), publishing the .NET 8 server plugin with
@@ -25,7 +25,7 @@ const rootDir = path.resolve(__dirname, '..');
 // ============================================================================
 // 1. Version, Tier, and Argument Parsing
 // ============================================================================
-// Retrieve version from config.xml (Single Source of Truth for all Litefin platforms)
+// Retrieve version from config.xml (Single Source of Truth for all Mixfin platforms)
 let version = '1.0.0';
 const configXmlPath = path.join(rootDir, 'config.xml');
 if (fs.existsSync(configXmlPath)) {
@@ -77,48 +77,48 @@ let changelog = changelogArg ? changelogArg.replace('--changelog=', '').trim() :
 // Supported build tiers and tier-specific configuration matrix
 const TIER_CONFIGS = {
     modern: {
-        name: 'Litefin Client',
-        betaName: 'Litefin Client Beta',
+        name: 'Mixfin Client',
+        betaName: 'Mixfin Client Beta',
         zipSuffix: '',
         webpackConfig: 'web',
         distDir: path.join(rootDir, 'dist', 'web'),
         guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d123',
         betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d199',
-        description: 'Embedded modern Litefin client with Movi WebAssembly video player.',
-        overview: 'Access Litefin directly in your browser at /litefin.'
+        description: 'Embedded modern Mixfin client with Movi WebAssembly video player.',
+        overview: 'Access Mixfin directly in your browser at /litefin.'
     },
     normal: {
-        name: 'Litefin Client (Normal)',
-        betaName: 'Litefin Client Beta (Normal)',
+        name: 'Mixfin Client (Normal)',
+        betaName: 'Mixfin Client Beta (Normal)',
         zipSuffix: '-Normal',
         webpackConfig: 'normal',
         distDir: path.join(rootDir, 'dist', 'normal'),
         guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d124',
         betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d198',
-        description: 'Embedded Litefin client (Normal tier for Chromium 63+ / Tizen 5.0+).',
-        overview: 'Access Litefin directly in your browser at /litefin (Chromium 63+ compatible).'
+        description: 'Embedded Mixfin client (Normal tier for Chromium 63+ / Tizen 5.0+).',
+        overview: 'Access Mixfin directly in your browser at /litefin (Chromium 63+ compatible).'
     },
     legacy: {
-        name: 'Litefin Client (Legacy)',
-        betaName: 'Litefin Client Beta (Legacy)',
+        name: 'Mixfin Client (Legacy)',
+        betaName: 'Mixfin Client Beta (Legacy)',
         zipSuffix: '-Legacy',
         webpackConfig: 'legacy',
         distDir: path.join(rootDir, 'dist', 'legacy'),
         guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d125',
         betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d197',
-        description: 'Embedded Litefin client (Legacy tier for Chromium 38+ / Tizen 3.0+ / webOS 4.0+).',
-        overview: 'Access Litefin directly in your browser at /litefin (Chromium 38+ / ES5 compatible).'
+        description: 'Embedded Mixfin client (Legacy tier for Chromium 38+ / Tizen 3.0+ / webOS 4.0+).',
+        overview: 'Access Mixfin directly in your browser at /litefin (Chromium 38+ / ES5 compatible).'
     },
     'ultra-legacy': {
-        name: 'Litefin Client (Ultra-Legacy)',
-        betaName: 'Litefin Client Beta (Ultra-Legacy)',
+        name: 'Mixfin Client (Ultra-Legacy)',
+        betaName: 'Mixfin Client Beta (Ultra-Legacy)',
         zipSuffix: '-Ultra-Legacy',
         webpackConfig: 'ultra-legacy',
         distDir: path.join(rootDir, 'dist', 'ultra-legacy'),
         guid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d126',
         betaGuid: 'b4a2c918-7e3f-4d92-a1b8-6e54f0a9d196',
-        description: 'Embedded Litefin client (Ultra-Legacy tier for Chromium 26+ / Tizen 2.3+ / webOS 1.0+).',
-        overview: 'Access Litefin directly in your browser at /litefin (Chromium 26+ / heavy polyfills).'
+        description: 'Embedded Mixfin client (Ultra-Legacy tier for Chromium 26+ / Tizen 2.3+ / webOS 1.0+).',
+        overview: 'Access Mixfin directly in your browser at /litefin (Chromium 26+ / heavy polyfills).'
     }
 };
 
@@ -177,7 +177,7 @@ console.log(`======================================================\n`);
 // 2. Build the Web Client (Tier-Specific Webpack Target)
 // ============================================================================
 // Compiles client code for the selected browser runtime tier
-console.log(`>>> [1/5] Compiling Litefin web client bundle [${currentConfig.name}]...`);
+console.log(`>>> [1/5] Compiling Mixfin web client bundle [${currentConfig.name}]...`);
 try {
     execSync(`npx webpack --config webpack.config.cjs --config-name ${currentConfig.webpackConfig}`, {
         cwd: rootDir,
@@ -266,8 +266,8 @@ const meta = {
     guid: pluginGuid,
     name: pluginName,
     overview: currentConfig.overview,
-    owner: 'MoazSalem',
-    imageUrl: 'https://raw.githubusercontent.com/MoazSalem/litefin/development/assets/icon_oblong.png',
+    owner: 'vbasilcowich',
+    imageUrl: 'https://raw.githubusercontent.com/vbasilcowich/luna-webos-mixfin/main/assets/luna-130.png',
     targetAbi: '10.10.0.0',
     timestamp: timestamp,
     version: pluginVersion,
@@ -282,7 +282,7 @@ fs.writeFileSync(path.join(publishDir, 'meta.json'), JSON.stringify(meta, null, 
 // 5. Create Plugin Release ZIP Archive
 // ============================================================================
 console.log('\n>>> [4/5] Compressing plugin release archive...');
-const zipName = `Litefin.Client.Plugin${currentConfig.zipSuffix}_${version}.zip`;
+const zipName = `Mixfin.Client.Plugin${currentConfig.zipSuffix}_${version}.zip`;
 const zipPath = path.join(rootDir, zipName);
 
 if (fs.existsSync(zipPath)) {
@@ -306,13 +306,13 @@ console.log(`Created archive: ${zipName} (${fs.statSync(zipPath).size} bytes)`);
 // ============================================================================
 // 6. Calculate MD5 Checksum and Update Repository Manifest
 // ============================================================================
-console.log('\n>>> [5/5] Updating litefin-plugin-manifest.json...');
+console.log('\n>>> [5/5] Updating mixfin-plugin-manifest.json...');
 const zipBuffer = fs.readFileSync(zipPath);
 const md5Hash = crypto.createHash('md5').update(zipBuffer).digest('hex');
 
 console.log(`MD5 Checksum: ${md5Hash}`);
 
-const manifestPath = path.join(rootDir, 'litefin-plugin-manifest.json');
+const manifestPath = path.join(rootDir, 'mixfin-plugin-manifest.json');
 let manifest = [];
 
 if (fs.existsSync(manifestPath)) {
@@ -335,9 +335,9 @@ if (!pluginEntry) {
         name: pluginName,
         description: currentConfig.description,
         overview: currentConfig.overview,
-        owner: 'MoazSalem',
+        owner: 'vbasilcowich',
         category: 'General',
-        imageUrl: 'https://raw.githubusercontent.com/MoazSalem/litefin/development/assets/icon_oblong.png',
+        imageUrl: 'https://raw.githubusercontent.com/vbasilcowich/luna-webos-mixfin/main/assets/luna-130.png',
         versions: []
     };
     manifest.push(pluginEntry);
@@ -346,9 +346,10 @@ if (!pluginEntry) {
     // Refresh Existing Catalog Metadata
     // ------------------------------------------------------------------------
     pluginEntry.name = pluginName;
+    pluginEntry.owner = meta.owner;
     pluginEntry.description = currentConfig.description;
     pluginEntry.overview = currentConfig.overview;
-    pluginEntry.imageUrl = 'https://raw.githubusercontent.com/MoazSalem/litefin/development/assets/icon_oblong.png';
+    pluginEntry.imageUrl = 'https://raw.githubusercontent.com/vbasilcowich/luna-webos-mixfin/main/assets/luna-130.png';
 }
 
 // Remove any existing version entry for this exact version to ensure idempotence
@@ -358,8 +359,8 @@ pluginEntry.versions = (pluginEntry.versions || []).filter((v) => v.version !== 
 const releaseTag = process.env.TAG_NAME || process.env.GITHUB_REF_NAME;
 const tagForUrl = releaseTag ? releaseTag : (version.startsWith('v') ? version : `v${version}`);
 
-// Target GitHub repository for download artifacts (defaults to MoazSalem/litefin)
-const targetRepo = process.env.PLUGIN_REPO || process.env.GITHUB_REPOSITORY || 'MoazSalem/litefin';
+// Target GitHub repository for download artifacts (defaults to vbasilcowich/luna-webos-mixfin)
+const targetRepo = process.env.PLUGIN_REPO || process.env.GITHUB_REPOSITORY || 'vbasilcowich/luna-webos-mixfin';
 
 // ----------------------------------------------------------------------------
 // Compile Version Manifest Entry
@@ -382,5 +383,5 @@ console.log(`Manifest updated at: ${manifestPath}`);
 console.log('\n======================================================');
 console.log(` Build and packaging completed for ${currentConfig.name}!`);
 console.log(` Plugin Archive: ${zipName}`);
-console.log(` Manifest: litefin-plugin-manifest.json`);
+console.log(` Manifest: mixfin-plugin-manifest.json`);
 console.log('======================================================\n');

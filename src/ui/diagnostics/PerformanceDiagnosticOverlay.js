@@ -986,7 +986,7 @@ export class PerformanceDiagnosticOverlay {
 
     /**
      * Resolves the active root display scaling / CSS zoom factor.
-     * Accounts for Litefin's responsive auto-fit 1080p canvas engine on desktop,
+     * Accounts for Mixfin's responsive auto-fit 1080p canvas engine on desktop,
      * mobile webviews, and television framebuffer scaling.
      * @private
      * @returns {number} Active zoom ratio (e.g. 0.67 for 1080p auto-fit in 720p window)

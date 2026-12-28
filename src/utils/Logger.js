@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Logger
+ * Mixfin - Logger
  * ============================================================================
  * Centralized logging utility to replace direct console usage.
  * Features:

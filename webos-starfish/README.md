@@ -1,22 +1,18 @@
 # Integrated Starfish (webOS-only review)
 
-This is an **opt-in, draft architecture**, a follow-up to companion [PR #720](https://github.com/MoazSalem/litefin/pull/720).
-It is a separate experimental webOS **IPK** with the Litefin web application and
-a native Luna service in the same package. It installs alongside ordinary Litefin
-under app ID `org.litefin.starfish`; it is not an Android APK, a browser
-replacement, or a public SDK player.
+This separate prototype comes from [Litefin](https://github.com/MoazSalem/litefin/pull/720). Its staging tools expect the upstream app ID and use the standalone `org.litefin.starfish` test namespace. It is outside Mixfin's Normal IPK build. See the [Mixfin guide](../LUNA.md) for the LG client.
 
 ## Architecture and scope
 
 - `src/player/core/StarfishPlayer.js`: adapter over WebOSPlayer; existing HTML OSD,
-  Jellyfin session reporting and normal player remain in Litefin.
+  Jellyfin session reporting and normal player remain in the client.
 - `src/webos/StarfishSession.js`: service events/status, pause, resume, seek and
   audio switching with restart fallback. The service retains buffer/decoder state
   where the device supports native seeking.
 - `src/webos/StarfishRouting.js`: opt-in routing for a single original movie/episode
   file (H.264/HEVC, MKV/MP4/M4V), private IPv4 HTTP Jellyfin original-file endpoint.
   Auto mode additionally requires P7 or ≥50 Mbps. Unsupported inputs use the
-  normal Litefin selection at routing time; after native start a failure is
+  normal player selection at routing time; after native start a failure is
   reported, not silently relabelled as successful playback.
 - `native/`: GPL-3.0-or-later service, copied from the working Phase4 Buffered
   source. FFmpeg demux/bitstream conversion, bounded separate A/V packet queues
@@ -25,7 +21,7 @@ replacement, or a public SDK player.
 - `phase3d-reference/`: exact source/header subset used by the native build and
   HTTP tests; original standalone Phase3D asynchronous HTTP/Range read-ahead and
   logging code. No standalone executable, assets, or companion launcher.
-- `UsbPlayback.js`, `UsbOsdPlayer.js`: local USB browser and the Litefin OSD with
+- `UsbPlayback.js`, `UsbOsdPlayer.js`: local USB browser and the player OSD with
   implemented local controls, persistent resume and embedded audio track titles;
   server-only actions are intentionally hidden.
 - Normal builds do not ship the native service. Starfish settings and USB menu
@@ -49,7 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\webos-starfish\BUILD-REVIE
 ```
 
 The script exports HEAD into a disposable Windows staging directory, adjusts
-only the staging webOS identity to `org.litefin.starfish` (title Litefin Starfish),
+only the staging webOS identity to `org.litefin.starfish` (title Mixfin Starfish),
 builds the native service inside WSL, runs tests, builds the Normal webOS
 frontend (for older Chromium; use `-Frontend modern` for Modern), and verifies
 the final IPK. It does not install, push, or modify the
@@ -73,9 +69,9 @@ python3 webos-starfish/TEST-IPK.py
 python3 webos-starfish/TEST-STAGING.py
 ```
 
-## Separate experimental CI artifact
+## Upstream experimental CI artifact
 
-`.github/workflows/webos-starfish-experimental.yml` builds the Modern
+The upstream workflow (outside this repository) builds the Modern
 frontend by default; manual runs may select Normal. It uses a pinned ARM32
 soft-float GCC 12.2 SDK and the existing pinned FFmpeg build, stages the
 experimental identity without editing ordinary source files, and verifies the

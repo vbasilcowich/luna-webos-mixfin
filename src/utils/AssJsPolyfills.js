@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - ASS.js Platform Polyfills
+ * Mixfin - ASS.js Platform Polyfills
  * ============================================================================
  * Polyfills for Web APIs that ASS.js depends on but are missing in older
  * Chromium versions on Tizen and webOS smart TVs.

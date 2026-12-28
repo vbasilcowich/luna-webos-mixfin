@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Tab Controller
+ * Mixfin - Home Tab Controller
  * ============================================================================
  * Manages Home Screen settings, featured Hero Carousel controls, custom
  * collection and trending row integration, library card thumbnail modes,

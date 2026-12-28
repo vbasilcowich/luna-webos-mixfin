@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Gamepad & Controller Manager
+ * Mixfin - Gamepad & Controller Manager
  * ============================================================================
  * Provides unified, plug-and-play controller support across desktop shells
  * (Tauri v2 on Windows, macOS, Linux) and standard modern web browsers.
@@ -16,7 +16,7 @@
  * - Zero-overhead polling: Only loops via requestAnimationFrame when >=1 pad is connected.
  * - Hardware deadzone filtering to completely eliminate analog stick drift.
  * - Tactile repeat timing: Immediate response, 380ms hold delay, 110ms auto-repeat.
- * - Bridges directly into Litefin EventBus (key:enter, key:back, key:playPause, etc.).
+ * - Bridges directly into Mixfin EventBus (key:enter, key:back, key:playPause, etc.).
  * - Apple-style toast feedback on controller connect and disconnect.
  * ============================================================================
  */
@@ -386,7 +386,7 @@ class GamepadManager {
     }
 
     /**
-     * Emits directional spatial navigation event through Litefin EventBus.
+     * Emits directional spatial navigation event through Mixfin EventBus.
      * @private
      */
     _fireDirection(dir) {
@@ -444,7 +444,7 @@ class GamepadManager {
     }
 
     /**
-     * Dispatches action button events directly to Litefin's subsystem handlers.
+     * Dispatches action button events directly to Mixfin's subsystem handlers.
      *
      * @param {number} btnIdx - W3C button index
      * @private

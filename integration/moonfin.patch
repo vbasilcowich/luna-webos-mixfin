@@ -73,16 +73,16 @@ index a2b5821..48df0cc 100644
  ];
  
 +const playback = SETTINGS_SCHEMA.find(category => category.id === 'playback');
-+playback.description = () => 'Litefin';
++playback.description = () => 'Mixfin';
 +playback.alwaysMenu = false;
 +playback.subcategories = [{
 +    id: 'player',
-+    label: () => 'Litefin',
++    label: () => 'Mixfin',
 +    icon: 'play_circle',
 +    rows: [
-+        {kind: KIND.NAV, id: 'litefinVideo', label: () => $L('Player'), desc: () => 'Litefin · DTS · Direct Play', icon: 'play_circle', action: () => mixfinRouter.to('/litefin/player')},
-+        {kind: KIND.NAV, id: 'litefinSubtitles', label: () => $L('Subtitles'), icon: 'closed_caption', action: () => mixfinRouter.to('/litefin/subtitles')},
-+        {kind: KIND.NAV, id: 'litefinOsd', label: () => 'Litefin OSD', icon: 'tune', action: () => mixfinRouter.to('/litefin/osd')}
++        {kind: KIND.NAV, id: 'playerVideo', label: () => $L('Player'), desc: () => 'Mixfin · DTS · Direct Play', icon: 'play_circle', action: () => mixfinRouter.to('/player-settings/player')},
++        {kind: KIND.NAV, id: 'playerSubtitles', label: () => $L('Subtitles'), icon: 'closed_caption', action: () => mixfinRouter.to('/player-settings/subtitles')},
++        {kind: KIND.NAV, id: 'playerOsd', label: () => 'Mixfin OSD', icon: 'tune', action: () => mixfinRouter.to('/player-settings/osd')}
 +    ]
 +}];
 +
@@ -151,7 +151,7 @@ index 90b6647..3b3bdc9 100644
 @@ -66,4 +66,5 @@ defineRoutes([
    { path: '/settings', component: Settings },
    { path: '/player/:id', component: Player },
-+  { path: '/litefin/:tab', component: Player },
++  { path: '/player-settings/:tab', component: Player },
    { path: '/livetv', component: LiveTV, keepAlive: true },
    { path: '/recordings', component: Recordings, keepAlive: true },
 diff --git a/src/services/jellyfinApi.js b/src/services/jellyfinApi.js

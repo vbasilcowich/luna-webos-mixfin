@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Taste Recommendations
+ * Mixfin - Taste Recommendations
  * ============================================================================
  *
  * Builds the actor / director / studio / genre recommendation rows for Home.

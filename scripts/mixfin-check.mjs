@@ -5,7 +5,7 @@ export async function exercise({ page, entry, movies, direct, press, capture, re
     const route = (path) => page.waitForFunction((p) => window.__moonfin?.router.state.path === p, path);
     const open = (path, data) => page.evaluate(([p, d]) => window.__moonfin.router.to(p, d), [path, data]);
     const back = () => page.evaluate(() => window.__moonfin.router.back());
-    const frame = page.frameLocator('#mixfin-litefin');
+    const frame = page.frameLocator('#mixfin-player');
     await page.goto(entry);
     await route('/home');
     await page.waitForFunction(() => window.__moonfin.getStore().libraries.length > 0);
@@ -36,11 +36,11 @@ export async function exercise({ page, entry, movies, direct, press, capture, re
         });
     await frame.locator('#app').waitFor({ state: 'attached' });
     await page.waitForFunction(() =>
-        document.getElementById('mixfin-litefin')?.contentDocument?.querySelector('video')
+        document.getElementById('mixfin-player')?.contentDocument?.querySelector('video')
     );
     if (direct) {
         await page.waitForFunction(
-            () => document.getElementById('mixfin-litefin').contentDocument.querySelector('video')?.currentTime > 1
+            () => document.getElementById('mixfin-player').contentDocument.querySelector('video')?.currentTime > 1
         );
     } else {
         assert.ok(selections.some(([audio, subs]) => audio === 2 && subs === 3));
@@ -70,7 +70,7 @@ export async function exercise({ page, entry, movies, direct, press, capture, re
     );
     assert.match(description, /canPlayType\(mlpa\)/);
     assert.doesNotMatch(description, /Device supports|No funciona en WebOS/i);
-    await capture('Litefin');
+    await capture('Player');
     await page.keyboard.press('Escape');
     await route('/settings');
     await page.waitForTimeout(900);
@@ -78,5 +78,5 @@ export async function exercise({ page, entry, movies, direct, press, capture, re
     await capture('Reloj');
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('mixfin_settings')).showClock === false);
     assert.deepEqual(errors, []);
-    console.log('OK: integrated UI and Litefin', direct ? 'H.264/AAC' : 'track handoff');
+    console.log('OK: Mixfin interface and player', direct ? 'H.264/AAC' : 'track handoff');
 }

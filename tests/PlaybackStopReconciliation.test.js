@@ -174,7 +174,7 @@ test('multi-item playback stop preservation keeps previous item stop snapshot wh
     // ------------------------------------------------------------------------
     // In-Memory State Manager Simulation
     // ------------------------------------------------------------------------
-    // Emulates Litefin StateManager instance storing recent playback stop metadata
+    // Emulates Mixfin StateManager instance storing recent playback stop metadata
     const mockState = new Map();
 
     // Step 1: User watches Movie "Sigma" and exits at ~23 minutes (14,199,970,000 ticks)

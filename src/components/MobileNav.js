@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Mobile Navigation Component
+ * Mixfin - Mobile Navigation Component
  * ============================================================================
  * Responsive navigation system specifically engineered for mobile portrait
  * viewports on Android and touch-enabled devices.
@@ -103,7 +103,7 @@ export class MobileNav extends Component {
                 <!-- ========================================================= -->
                 <header class="mobile-topbar" id="mobile-topbar">
                     <div class="mobile-topbar-left">
-                        <!-- Back button to the left of Litefin brand (revealed when backward navigation is available) -->
+                        <!-- Back button to the left of Mixfin brand (revealed when backward navigation is available) -->
                         <button class="mobile-topbar-btn mobile-topbar-back hidden" id="mobile-topbar-back" aria-label="${i18n.t('Back') || 'Back'}" tabindex="0">
                             <div class="mobile-topbar-icon-wrap">
                                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -114,9 +114,9 @@ export class MobileNav extends Component {
 
                         <div class="mobile-topbar-logo-wrap" id="mobile-topbar-logo" role="button" tabindex="0">
                             <div class="mobile-topbar-logo-icon">
-                                <img src="assets/icon-130.png" class="mobile-topbar-logo-img" alt="Litefin" />
+                                <img src="assets/icon-130.png" class="mobile-topbar-logo-img" alt="Mixfin" />
                             </div>
-                            <span class="mobile-topbar-brand">Litefin</span>
+                            <span class="mobile-topbar-brand">Mixfin</span>
                         </div>
                     </div>
 

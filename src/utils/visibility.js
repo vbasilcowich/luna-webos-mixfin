@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Visibility Helpers
+ * Mixfin - Visibility Helpers
  * ============================================================================
  * Shared logic for determining visibility of UI elements based on user
  * preferences and item state.

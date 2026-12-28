@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Player Page
+ * Mixfin - Player Page
  * ============================================================================
  * Full-screen video player page with OSD (On-Screen Display) controls.
  * Hosts the Jellyfin Player and manages playback lifecycle.
@@ -414,7 +414,7 @@ class PlayerPage extends Page {
              * -----------------------------------------------------------------
              * Server System Configuration Prefetch (Completion Threshold)
              * -----------------------------------------------------------------
-             * When the user configures Litefin to respect the Jellyfin server's
+             * When the user configures Mixfin to respect the Jellyfin server's
              * MaxResumePct setting, ensure the server configuration is fetched
              * and cached in the background so stop reporting resolves smoothly.
              * -----------------------------------------------------------------
@@ -1971,7 +1971,7 @@ class PlayerPage extends Page {
         const mediaSessionMetadata = {
             title: item.Name,
             artist: item.ProductionYear ? item.ProductionYear.toString() : '',
-            album: item.SeriesName || 'Litefin',
+            album: item.SeriesName || 'Mixfin',
             artworkUrl: api.getImageUrl(item.Id, 'Primary', { maxWidth: 400 })
         };
         const mediaSessionCallbacks = {
@@ -5091,7 +5091,7 @@ class PlayerPage extends Page {
      * based on user preference and server configuration.
      *
      * Options:
-     *   - '80' (default): 0.80 (Litefin Default - credits and ED sequence friendly)
+     *   - '80' (default): 0.80 (Mixfin Default - credits and ED sequence friendly)
      *   - 'server': Respects Jellyfin server's configured MaxResumePct (default 90%)
      *   - '85' / '90' / '95': Explicit custom percentage values
      *   - '100': 1.0 (Strict completion only)

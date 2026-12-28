@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Language Manager
+ * Mixfin - Language Manager
  * ============================================================================
  * Centralized utility for managing favorite languages and language matching
  * across the application. Provides bidirectional mapping between ISO 639-1

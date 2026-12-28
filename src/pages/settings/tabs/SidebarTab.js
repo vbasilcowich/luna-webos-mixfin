@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Sidebar Tab Controller
+ * Mixfin - Sidebar Tab Controller
  * ============================================================================
  * Manages Navigation Sidebar settings: layout modes (classic, modern, collapsed,
  * floating), item alignment, initial sidebar focus target, color schemes,
@@ -145,11 +145,11 @@ export class SidebarTab {
                 ${this._item(i18n.t('LabelCollapsedSidebarColor') || 'Collapsed Sidebar Color', i18n.t('CollapsedSidebarColorDescription') || 'Background style for collapsed sidebar.', this._drop('collapsed-sidebar-color-select', bgStyles, storage.getItem('pref:collapsedSidebarColor') || 'transparent'))}
                 ${this._item(i18n.t('LabelExpandedSidebarColor') || 'Expanded Sidebar Color', i18n.t('ExpandedSidebarColorDescription') || 'Background style for expanded sidebar.', this._drop('expanded-sidebar-color-select', bgStyles, storage.getItem('pref:expandedSidebarColor') || 'theme'))}
                 ${this._item(i18n.t('LabelBottomNavBarColor') || 'Bottom Nav Bar Color', i18n.t('BottomNavBarColorDescription') || 'Background style for mobile bottom nav bar.', this._drop('bottom-nav-bar-color-select', bgStyles, storage.getItem('pref:bottomNavBarColor') || storage.getItem('pref:collapsedSidebarColor') || 'theme'))}
-                ${this._item(i18n.t('LabelLogoSettings') || 'Litefin Logo', i18n.t('LogoSettingsDescription') || 'Top sidebar logo behavior.', this._drop('sidebar-logo-settings-select', logoOpts, logoVal))}
+                ${this._item(i18n.t('LabelLogoSettings') || 'Mixfin Logo', i18n.t('LogoSettingsDescription') || 'Top sidebar logo behavior.', this._drop('sidebar-logo-settings-select', logoOpts, logoVal))}
                 ${this._item(i18n.t('KeepSidebarNavButton') || 'Keep Dedicated Sidebar Button', i18n.t('KeepSidebarNavButtonDescription') || 'Do not hide Home or Settings button when logo is mapped.', this._toggle('toggle-keep-sidebar-button', storage.getItem('pref:keepSidebarNavButton') === 'true'), 'keep-sidebar-button-item')}
                 ${this._item(i18n.t('SidebarBackButton') || 'Sidebar Back Button', i18n.t('SidebarBackButtonDescription') || 'Show back button above logo.', this._drop('sidebar-back-button-select', backOpts, storage.getItem('pref:sidebarBackButton') || 'auto'))}
                 ${this._item(i18n.t('SidebarIconShadows') || 'Sidebar Icon Shadows', i18n.t('SidebarIconShadowsDescription') || 'Add subtle drop shadows to sidebar icons.', this._drop('sidebar-icon-shadows-select', shadowOpts, layoutManager.getSidebarIconShadows() ? 'shadow' : 'none'))}
-                ${this._item(i18n.t('SidebarLogoColor') || 'Sidebar Logo Color', i18n.t('SidebarLogoColorDescription') || 'Choose color for the Litefin logo.', this._drop('sidebar-logo-color-select', logoColors, layoutManager.getSidebarLogoColor()))}
+                ${this._item(i18n.t('SidebarLogoColor') || 'Sidebar Logo Color', i18n.t('SidebarLogoColorDescription') || 'Choose color for the Mixfin logo.', this._drop('sidebar-logo-color-select', logoColors, layoutManager.getSidebarLogoColor()))}
                 ${this._item(i18n.t('DisableSidebarAnimation') || 'Disable Sidebar Animation', i18n.t('DisableSidebarAnimationDescription') || 'Sidebar opens and closes instantly.', this._toggle('toggle-disable-sidebar-animation', storage.getItem('pref:disableSidebarAnimation') === 'true'))}
                 ${this._item(i18n.t('ShowCollapsedLibraryIcons') || 'Show Collapsed Library Icons', i18n.t('ShowCollapsedLibraryIconsDescription') || 'Show library icons even when collapsed.', this._toggle('toggle-show-collapsed-library-icons', storage.getItem('pref:showCollapsedLibraryIcons') === 'true'))}
                 ${this._item(i18n.t('HideSidebarLibraryHeader') || 'Hide Sidebar Library Header', i18n.t('HideSidebarLibraryHeaderDescription') || 'Hide My Media title and divider.', this._toggle('toggle-hide-sidebar-library-header', storage.getItem('pref:hideSidebarLibraryHeader') === 'true'))}

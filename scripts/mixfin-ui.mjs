@@ -24,6 +24,9 @@ export function prepare() {
     const version = JSON.parse(read('appinfo.json')).version;
     const key = createHash('sha256').update(revision).update(version);
     for (const name of [
+        'scripts/mixfin-ui.mjs',
+        'src/utils/Mixfin.js',
+        'integration/branding.patch',
         'integration/moonfin.patch',
         'integration/identity.patch',
         'integration/details.patch',
@@ -59,7 +62,6 @@ export function prepare() {
         'scripts',
         'public',
         'LICENSE',
-        'PRIVACY_POLICY.md',
         'README.md',
         'package.json',
         'package-lock.json',
@@ -67,13 +69,16 @@ export function prepare() {
         'vite.config.js'
     ]);
     run(scratch, 'tar', ['-xf', archive]);
-    // Do not let git apply discover the enclosing Litefin working tree.
+    // Do not let git apply discover the enclosing Mixfin working tree.
     run(scratch, 'git', ['init', '--quiet']);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/moonfin.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/identity.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/details.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/persistence.patch')]);
+    run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/branding.patch')]);
     cpSync('integration/moonfin', join(scratch, 'src/mixfin'), { recursive: true });
+    cpSync('src/utils/Mixfin.js', join(scratch, 'src/mixfin/Mixfin.js'));
+    localizeInterface(join(scratch, 'public/resources'));
     const vite = join(scratch, 'vite.config.js');
     const config = read(vite);
     if (!config.includes('  define: {')) throw new Error('Missing Vite definitions');
@@ -89,6 +94,9 @@ export function prepare() {
             ? run(scratch, process.execPath, [process.env.npm_execpath, ...args])
             : run(scratch, 'npm', args);
     npm(['ci', '--no-audit', '--no-fund']);
+    // Vite, diagnostics, updates and the Jellyfin client read the staged package version.
+    const pkg = join(scratch, 'package.json');
+    writeFileSync(pkg, JSON.stringify({ ...JSON.parse(read(pkg)), name: 'mixfin', version }, null, 2));
     npm(['run', 'build:webos']);
     writeFileSync(join(scratch, 'complete'), revision);
     renameSync(scratch, build);
@@ -109,7 +117,6 @@ function notices(base, target) {
         for (const name of names) parts.push(read(join(base, dir, name)));
     }
     writeFileSync(join(target, 'licenses/Moonfin-components.txt'), parts.join('\n\n'));
-    cpSync(join(base, 'PRIVACY_POLICY.md'), join(target, 'licenses/Moonfin-privacy.md'));
 }
 
 // Reuse existing texture slots so loaders, screen savers and profile settings keep their IDs.
@@ -123,34 +130,32 @@ function stageBrand(target, ui) {
     artwork('banner-240', join(ui, 'resources/banner-dark-small.webp'));
     artwork('tide', join(ui, 'resources/mixfin-tide.webp'));
 
-    // The local fallback and player preferences use Litefin's HTML skin and indexed translations.
     const fallback = join(target, 'index.html');
     writeFileSync(
         fallback,
-        read(fallback)
-            .replace('</head>', '<link rel="stylesheet" href="assets/mixfin/shell.css"></head>')
-            .replace('<title>Litefin</title>', '<title>Mixfin</title>')
-            .replace('Litefin - Native Jellyfin Client for Samsung Tizen TVs', 'Mixfin for LG webOS')
+        read(fallback).replace('</head>', '<link rel="stylesheet" href="assets/mixfin/shell.css"></head>')
     );
-    const locales = join(target, 'locales');
-    const keys = JSON.parse(read(join(locales, '_keys.json')));
-    const positions = [
-        'ConfirmAppExitMessage',
-        'ExitGame',
-        'LabelLogoSettings',
-        'SidebarLogoColor',
-        'SidebarLogoColorDescription',
-        'SidebarBackButtonDescription',
-        'SeerrUseAppLanguageDescription'
-    ].map((k) => keys.indexOf(k));
-    for (const name of readdirSync(locales)) {
-        if (!name.endsWith('.json') || name.startsWith('_')) continue;
-        const path = join(locales, name);
-        const strings = JSON.parse(read(path));
-        for (const i of positions) {
-            if (typeof strings[i] === 'string') strings[i] = strings[i].replace(/Litefin/gi, 'Mixfin');
+}
+
+// The interface uses English text as translation keys. Match the labels in branding.patch.
+// Only touch the bundled dictionaries. Server content and stored setting IDs are opaque.
+function localizeInterface(resources) {
+    const removed = new Set(['Join Discord', 'Chat with the community', 'Support Moonfin', 'Donate a coffee to the developer']);
+    for (const locale of ['', ...readdirSync(resources)]) {
+        const path = join(resources, locale, 'strings.json');
+        if (!existsSync(path)) continue;
+        const dictionary = {};
+        for (const [key, value] of Object.entries(JSON.parse(read(path)))) {
+            if (removed.has(key) || key === 'Moonfin') continue;
+            const plugin = /Moonfin plugin|via Moonfin|Moonfin connection|Connecting to Moonfin|Moonfin User/i.test(key);
+            const adapt = (text) => {
+                if (typeof text !== 'string') return text;
+                // Serbian dictionaries also use inflected Cyrillic spellings.
+                return text.replace(/мунфин(?:ове|а)?(?: \(Moonfin\))?|moonfin/gi, plugin ? 'Moonbase' : 'Mixfin');
+            };
+            dictionary[adapt(key)] = adapt(value);
         }
-        writeFileSync(path, JSON.stringify(strings));
+        writeFileSync(path, JSON.stringify(dictionary));
     }
 }
 
@@ -167,7 +172,7 @@ export function stageInterface(target, source) {
     const html = read(join(target, 'index.html')).replace('<head>', '<head><base href="../">');
     // Keep all markup static. Only the single-use in-memory frame callback supplies the session.
     writeFileSync(
-        join(ui, 'litefin.js'),
+        join(ui, 'mixfin-player.js'),
         'window.mixfinPlayerDocument=' + JSON.stringify(html) + ';\n' + read('integration/launch.js')
     );
     const entry = join(ui, 'index.html');
@@ -177,7 +182,7 @@ export function stageInterface(target, source) {
             .replace(/ crossorigin/g, '')
             .replace(
                 '<body>',
-                '<body><script src="./litefin.js"></script>' +
+                '<body><script src="./mixfin-player.js"></script>' +
                     '<div id="mixfin-welcome" aria-hidden="true" style="position:fixed;inset:0;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;' +
                     'background:url(./resources/logo-and-text.webp) center/26% auto no-repeat,url(./resources/mixfin-tide.webp) center/cover #081328"></div>'
             )
@@ -186,7 +191,6 @@ export function stageInterface(target, source) {
     const app = JSON.parse(read(manifest));
     app.main = 'interface/index.html';
     app.title = 'Mixfin';
-    app.appDescription = 'Jellyfin for LG webOS · Moonfin UI and Litefin player';
     writeFileSync(manifest, JSON.stringify(app, null, 4));
     mkdirSync(join(target, 'licenses'), { recursive: true });
     notices(base, target);

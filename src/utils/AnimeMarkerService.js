@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Anime Marker & Episode Badge Service
+ * Mixfin - Anime Marker & Episode Badge Service
  * ============================================================================
  * Manages classification metadata for anime episodes:
  * - Content categories: Filler, Mixed Canon/Filler, and Recap markers.
@@ -146,7 +146,7 @@ class AnimeMarkerService {
     }
 
     /**
-     * Retrieves classification metadata for an entire series from the Litefin companion plugin.
+     * Retrieves classification metadata for an entire series from the companion plugin.
      * Falls back to local heuristic checks if the server plugin is not installed.
      *
      * @param {string} seriesId - Jellyfin series identifier
@@ -207,12 +207,12 @@ class AnimeMarkerService {
                 }
 
                 // Verbose tracing for background fetch lifecycle
-                log.verbose(`Requesting Litefin AnimeMarkers for series ${seriesId}...`);
+                log.verbose(`Requesting AnimeMarkers for series ${seriesId}...`);
 
                 let responseData = null;
 
                 // ------------------------------------------------------------
-                // Strategy 1: Query native Litefin companion endpoint
+                // Strategy 1: Query native Mixfin companion endpoint
                 // ------------------------------------------------------------
                 try {
                     responseData = await api.get(
@@ -223,14 +223,14 @@ class AnimeMarkerService {
                     if (responseData) {
                         const epCount = responseData.episodes ? Object.keys(responseData.episodes).length : 0;
                         log.verbose(
-                            `Litefin AnimeMarkers responded: matched=${responseData.matched}, slug=${responseData.slug || 'none'}, episodes=${epCount}, seasons=${responseData.seasons ? Object.keys(responseData.seasons).length : 0}`
+                            `AnimeMarkers responded: matched=${responseData.matched}, slug=${responseData.slug || 'none'}, episodes=${epCount}, seasons=${responseData.seasons ? Object.keys(responseData.seasons).length : 0}`
                         );
                     } else {
-                        log.verbose('Litefin AnimeMarkers returned an empty response');
+                        log.verbose('AnimeMarkers returned an empty response');
                     }
                 } catch (litefinErr) {
                     log.verbose(
-                        `Litefin AnimeMarkers request failed (status=${litefinErr?.status || 'unknown'}): ${litefinErr?.message || litefinErr}`
+                        `AnimeMarkers request failed (status=${litefinErr?.status || 'unknown'}): ${litefinErr?.message || litefinErr}`
                     );
                     responseData = null;
                 }
@@ -282,7 +282,7 @@ class AnimeMarkerService {
 
                 // Server signaled explicit feature deactivation
                 if (responseData.enabled === false) {
-                    log.debug(`Litefin AnimeMarkers reports feature disabled for this server; backing off globally`);
+                    log.debug(`AnimeMarkers reports feature disabled for this server; backing off globally`);
                     this._featureOffTimestamp = Date.now();
                     return null;
                 }
@@ -290,7 +290,7 @@ class AnimeMarkerService {
                 // Temporary pending status on remote processing
                 if (responseData.pending === true) {
                     log.verbose(
-                        `Litefin AnimeMarkers reports processing pending for series ${seriesId}; retrying later`
+                        `AnimeMarkers reports processing pending for series ${seriesId}; retrying later`
                     );
                     this._negativeCache.set(key, Date.now());
                     return null;

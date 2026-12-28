@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Local transport adapter for Litefin's original OSDController. No Jellyfin session.
+// Local transport adapter for Mixfin's original OSDController. No Jellyfin session.
 function decodeTrackTitle(hex) {
     if (typeof hex!=='string' || !hex.length || hex.length>384 || hex.length%2 || /[^0-9a-f]/i.test(hex)) return '';
     try {

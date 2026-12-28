@@ -1,5 +1,5 @@
 // =============================================================================
-// Litefin - Desktop Binary Executable Entrypoint
+// Mixfin - Desktop Binary Executable Entrypoint
 // =============================================================================
 // Boots the desktop client executable. Hides the standard terminal console
 // on Windows release builds to ensure a clean windowed user experience.

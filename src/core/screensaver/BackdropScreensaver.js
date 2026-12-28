@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Backdrop Screensaver
+ * Mixfin - Backdrop Screensaver
  * ============================================================================
  * Displays a slideshow of random backdrops from the user's library.
  * Requires an active server connection and authentication.

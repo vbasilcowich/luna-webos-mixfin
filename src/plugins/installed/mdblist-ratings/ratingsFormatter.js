@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - MDBList Ratings Formatter & Provider Resolver
+ * Mixfin - MDBList Ratings Formatter & Provider Resolver
  * ============================================================================
  * Provides centralized provider mapping, decimal precision formatting,
  * scale normalization (0-10 vs 0-100), and HTML generation for ratings

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Inline CSS Minification Loader
+ * Mixfin - Inline CSS Minification Loader
  * ============================================================================
  * Minifies raw stylesheet text BEFORE css-loader packages it into a
  * style-loader singleton string. This is required for TV build tiers that

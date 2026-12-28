@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin — Device Profile (Unified Dispatcher)
+ * Mixfin — Device Profile (Unified Dispatcher)
  * ============================================================================
  * Single source of truth for all device capability detection and Jellyfin
  * profile generation. Delegates hardware detection, codec support, and

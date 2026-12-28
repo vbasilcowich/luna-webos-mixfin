@@ -1,12 +1,12 @@
 # Overview
 
-Litefin is a high-performance, open-source Jellyfin and Emby client engineered from scratch for Smart TVs (Samsung Tizen, LG webOS), Android devices (Android TV, Google TV, Fire TV, Android Mobile & Tablet), Desktop environments (Windows, Linux, macOS), and modern Web browsers (via the official Jellyfin Web client plugin).
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
 
-Built purely in Vanilla JavaScript (ES6+) with zero heavy framework overhead, Litefin delivers butter-smooth 60fps UI responsiveness, hardware-accelerated playback pipelines, pixel-perfect subtitle rendering, and memory-efficient DOM recycling across hardware generations from 2015 vintage smart TVs to modern desktop and mobile powerhouses.
+Mixfin is a Jellyfin client for LG webOS. The Normal package combines a TV interface with a separate embedded video player. See the [build and test guide](../LUNA.md) for the supported package, current limitations and hardware checks.
 
 ## Multi-Platform Distribution & Build Strategy
 
-To ensure zero compromise between legacy hardware efficiency and modern platform capabilities, Litefin uses a targeted multi-backend build pipeline:
+To ensure zero compromise between legacy hardware efficiency and modern platform capabilities, Mixfin uses a targeted multi-backend build pipeline:
 
 ### 1. Smart TVs (Samsung Tizen & LG webOS)
 
@@ -31,8 +31,8 @@ Outputs 4 specialized tiers per platform (8 builds total) orchestrated via Webpa
 
 ### 4. Web & Server Plugin (Jellyfin Web)
 
-- Packaged as a server-side plugin (`Litefin.Client.Plugin_*.zip` or via repository manifest).
-- Injects Litefin directly into your Jellyfin server web client, accessible in any modern browser at `http://<server-ip>:<port>/litefin`.
+- Packaged as a server-side plugin (`Mixfin.Client.Plugin_*.zip` or via repository manifest).
+- Injects Mixfin directly into your Jellyfin server web client, accessible in any modern browser at `http://<server-ip>:<port>/litefin`.
 
 ## Core Philosophy
 

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 /**
  * ============================================================================
- * Litefin Tauri Artifact Relocation Utility
+ * Mixfin Tauri Artifact Relocation Utility
  * ============================================================================
  * 
  * Tauri distributes desktop and Android build outputs deep inside nested
@@ -14,9 +14,9 @@ import { fileURLToPath } from 'url';
  *   - Android AAB: src-tauri/gen/android/app/build/outputs/bundle/{buildType}
  * 
  * This script identifies all final compiled installation packages, formats
- * Android package names into canonical Litefin versioned filenames matching
+ * Android package names into canonical Mixfin versioned filenames matching
  * our Tizen (.wgt) and webOS (.ipk) convention, and moves them directly to
- * the root directory of the Litefin repository.
+ * the root directory of the Mixfin repository.
  * ============================================================================
  */
 
@@ -30,7 +30,7 @@ const rootDir = process.cwd();
  * @returns {string} Semantic version string (e.g., "1.9.40")
  */
 function getProjectVersion() {
-    // Check config.xml first as it is Litefin's primary version manifest
+    // Check config.xml first as it is Mixfin's primary version manifest
     const configXmlPath = path.join(rootDir, 'config.xml');
     if (fs.existsSync(configXmlPath)) {
         const configXmlContent = fs.readFileSync(configXmlPath, 'utf8');
@@ -91,11 +91,11 @@ function scanDirectoryForExtensions(dirPath, validExtensions) {
 /**
  * Compute the canonical root destination filename for Android APK and AAB packages.
  * Transforms generic Gradle names (e.g. "app-arm64-release.apk") into descriptive,
- * versioned package names (e.g. "Litefin-1.9.40-Android-arm64.apk").
+ * versioned package names (e.g. "Mixfin-1.9.40-Android-arm64.apk").
  * 
  * @param {string} fileName - Original output filename from Gradle.
  * @param {string} version - Application version string.
- * @returns {string} Formatted Litefin destination filename.
+ * @returns {string} Formatted Mixfin destination filename.
  */
 function formatAndroidArtifactName(fileName, version) {
     // Regex parsing standard Gradle artifact naming conventions:
@@ -110,21 +110,21 @@ function formatAndroidArtifactName(fileName, version) {
 
         // Handle Android App Bundle (.aab) packaging
         if (ext.toLowerCase() === 'aab') {
-            return `Litefin-${version}-Android-bundle${debugSuffix}.aab`;
+            return `Mixfin-${version}-Android-bundle${debugSuffix}.aab`;
         }
 
         // Handle ABI-split or universal Android Application Packages (.apk)
         const targetAbi = abiOrVariant || 'universal';
-        return `Litefin-${version}-Android-${targetAbi}${debugSuffix}.apk`;
+        return `Mixfin-${version}-Android-${targetAbi}${debugSuffix}.apk`;
     }
 
-    // Preserve any artifacts that already feature Litefin in their name
-    if (fileName.startsWith('Litefin')) {
+    // Preserve any artifacts that already feature Mixfin in their name
+    if (fileName.startsWith('Mixfin')) {
         return fileName;
     }
 
     // Fallback prefixing for non-standard Gradle output names
-    return `Litefin-${version}-Android-${fileName}`;
+    return `Mixfin-${version}-Android-${fileName}`;
 }
 
 /**
@@ -185,7 +185,7 @@ export function cleanObsoleteArtifacts(currentVersion = getProjectVersion()) {
     // ------------------------------------------------------------------------
     // 1. Clean Stale Artifacts in Repository Root (./)
     // ------------------------------------------------------------------------
-    // Scans root directory for Litefin release binaries (.apk, .aab, .exe, .msi,
+    // Scans root directory for Mixfin release binaries (.apk, .aab, .exe, .msi,
     // .deb, .AppImage, .rpm, .dmg, .wgt, .ipk, .zip) whose version does NOT match currentVersion.
     const rootEntries = fs.readdirSync(rootDir, { withFileTypes: true });
     const artifactExts = ['.apk', '.aab', '.exe', '.msi', '.deb', '.appimage', '.rpm', '.dmg', '.wgt', '.ipk', '.zip'];
@@ -196,8 +196,8 @@ export function cleanObsoleteArtifacts(currentVersion = getProjectVersion()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (!artifactExts.includes(ext)) continue;
 
-        // Extract version from file names like Litefin-1.9.40-Android-arm.apk or Litefin_1.9.40_x64.msi
-        const versionMatch = entry.name.match(/Litefin[._-](?:Web\.Plugin_)?(\d+\.\d+\.\d+)/i);
+        // Extract version from file names like Mixfin-1.9.40-Android-arm.apk or Mixfin_1.9.40_x64.msi
+        const versionMatch = entry.name.match(/Mixfin[._-](?:Web\.Plugin_)?(\d+\.\d+\.\d+)/i);
         if (versionMatch && versionMatch[1] !== currentVersion) {
             const stalePath = path.join(rootDir, entry.name);
             try {
@@ -241,12 +241,12 @@ export function cleanObsoleteArtifacts(currentVersion = getProjectVersion()) {
 
 /**
  * Main routine: Scans all Tauri target output directories and moves
- * installers/packages up to the root Litefin workspace directory.
+ * installers/packages up to the root Mixfin workspace directory.
  */
 export async function moveTauriOutputs() {
     const version = getProjectVersion();
     console.info(`\n========================================================`);
-    console.info(`📦 Relocating Tauri build outputs for Litefin v${version}`);
+    console.info(`📦 Relocating Tauri build outputs for Mixfin v${version}`);
     console.info(`========================================================\n`);
 
     // Clean any leftover obsolete version artifacts from root and bundle cache
@@ -284,7 +284,7 @@ export async function moveTauriOutputs() {
             const fileName = path.basename(filePath);
 
             // Filter out older versions if present in cache to avoid pollution
-            // (e.g. Litefin_1.9.28_x64-setup.exe when current version is 1.9.40)
+            // (e.g. Mixfin_1.9.28_x64-setup.exe when current version is 1.9.40)
             const versionInNameMatch = fileName.match(/[_.-](\d+\.\d+\.\d+)[_.-]/);
             if (versionInNameMatch && versionInNameMatch[1] !== version) {
                 console.info(`[SKIP] Obsolete version artifact: ${fileName} (expected v${version})`);
@@ -306,10 +306,10 @@ export async function moveTauriOutputs() {
     // Tauri/Cargo compiles the standalone unbundled portable executable into
     // target/release or target/debug before wrapping it into installers.
     //
-    // We relocate this standalone binary directly into the Litefin repository
+    // We relocate this standalone binary directly into the Mixfin repository
     // root using our versioned naming convention:
-    //   - Release: Litefin-${version}.exe (Windows) or Litefin-${version} (Linux/macOS)
-    //   - Debug:   Litefin-${version}-debug.exe or Litefin-${version}-debug
+    //   - Release: Mixfin-${version}.exe (Windows) or Mixfin-${version} (Linux/macOS)
+    //   - Debug:   Mixfin-${version}-debug.exe or Mixfin-${version}-debug
     // ------------------------------------------------------------------------
     const baseTargetDir = path.join(rootDir, 'src-tauri', 'target');
     const portableCandidateDirs = [];
@@ -341,7 +341,7 @@ export async function moveTauriOutputs() {
 
     // Standalone portable executables are specifically packaged for Windows (.exe).
     // Linux and macOS users install or run proper bundles (.AppImage, .deb, .rpm, .dmg).
-    const portableBinaryNames = ['litefin.exe', 'Litefin.exe'];
+    const portableBinaryNames = ['litefin.exe', 'Litefin.exe', 'Mixfin.exe'];
 
     for (const searchDir of portableCandidateDirs) {
         for (const binName of portableBinaryNames) {
@@ -354,7 +354,7 @@ export async function moveTauriOutputs() {
                 const debugSuffix = isDebug ? '-debug' : '';
 
                 // Canonical destination filename matching user's versioned standard
-                const targetName = `Litefin-${version}${debugSuffix}${ext}`;
+                const targetName = `Mixfin-${version}${debugSuffix}${ext}`;
                 const destPath = path.join(rootDir, targetName);
                 const stats = fs.statSync(binPath);
 
@@ -390,7 +390,7 @@ export async function moveTauriOutputs() {
             const fileName = path.basename(apkPath);
             const stats = fs.statSync(apkPath);
 
-            // Generate clean versioned Litefin name
+            // Generate clean versioned Mixfin name
             const targetName = formatAndroidArtifactName(fileName, version);
             const destPath = path.join(rootDir, targetName);
 
@@ -412,7 +412,7 @@ export async function moveTauriOutputs() {
             const fileName = path.basename(bundlePath);
             const stats = fs.statSync(bundlePath);
 
-            // Generate clean versioned Litefin name
+            // Generate clean versioned Mixfin name
             const targetName = formatAndroidArtifactName(fileName, version);
             const destPath = path.join(rootDir, targetName);
 

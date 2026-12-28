@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Sidebar Component
+ * Mixfin - Sidebar Component
  * ============================================================================
  * Global navigation sidebar that replaces the top header.
  * Supports collapsed (icon-only) and expanded (icon+text) states.
@@ -74,9 +74,9 @@ class Sidebar extends Component {
                     <div class="logo-icon">
                         ${platformInfo.isWebOS
                             ? '<img src="assets/mixfin/mark-110.webp" width="48" height="48" alt="Mixfin" />'
-                            : `<img src="assets/icon-130.png" class="sidebar-logo-img" alt="Litefin Logo" />${sidebarIcons.logo}`}
+                            : `<img src="assets/icon-130.png" class="sidebar-logo-img" alt="Mixfin Logo" />${sidebarIcons.logo}`}
                     </div>
-                    <span class="logo-text">${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}</span>
+                    <span class="logo-text">Mixfin</span>
                 </div>
 
                 <!-- Native Back Navigation Control (Web & Desktop) -->
@@ -2087,7 +2087,7 @@ class Sidebar extends Component {
      *   - 'auto' (default): Automatically enabled for pointer-focused Desktop and Web
      * When an ancestor route is present in navigation history (router.canGoBack()),
      * dynamically surfaces the sleek capsule back button and repositions the
-     * Litefin brand logo downward with smooth spring transitions.
+     * Mixfin brand logo downward with smooth spring transitions.
      * =========================================================================
      * @private
      */

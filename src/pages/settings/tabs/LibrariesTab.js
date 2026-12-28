@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Libraries Tab Controller
+ * Mixfin - Libraries Tab Controller
  * ============================================================================
  * Admin-only media library management tab. Enables administrators to review
  * server media collections, initiate global server-wide library scans, and

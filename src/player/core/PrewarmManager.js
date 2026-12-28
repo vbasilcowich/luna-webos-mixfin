@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Prewarm Manager (Zero Latency Playback)
+ * Mixfin - Prewarm Manager (Zero Latency Playback)
  * ============================================================================
  * Pre-warms video items and pre-fetches Jellyfin PlaybackInfo in the background
  * while the user is browsing the Details page. When the user presses "Play",

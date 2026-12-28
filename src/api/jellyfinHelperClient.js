@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - JellyfinHelper Discovery Client
+ * Mixfin - JellyfinHelper Discovery Client
  * ============================================================================
  * Communicates with the JellyfinHelper server plugin's user-facing Discovery
  * endpoints under /JellyfinHelper/Discovery/My.
@@ -42,7 +42,7 @@ const REASON_PHRASES = {
 
 /**
  * Normalize a single DiscoveryRecommendation payload from PascalCase or camelCase
- * into a consistent camelCase shape for Litefin components.
+ * into a consistent camelCase shape for Mixfin components.
  * @param {Object} raw
  * @returns {Object}
  */

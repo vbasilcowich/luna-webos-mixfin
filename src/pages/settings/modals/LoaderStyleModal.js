@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Loading Indicator Style Selection Modal Controller
+ * Mixfin - Loading Indicator Style Selection Modal Controller
  * ============================================================================
  * Manages the interactive dialog allowing users to choose their preferred
  * loading spinner animation style:

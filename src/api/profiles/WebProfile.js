@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Web — Web Device Profile
+ * Mixfin Web — Web Device Profile
  * ============================================================================
  * Capability detection and Jellyfin profile generation for standard HTML5
  * web browsers.
@@ -195,7 +195,7 @@ export function clearCapabilitiesCache() {
 
 function _buildMinimalProfile(caps) {
     return {
-        Name: 'Litefin Web (Forced Transcode)',
+        Name: 'Mixfin Web (Forced Transcode)',
         MaxStreamingBitrate: PlayerSettings.get('maxBitrateInternet') || 40000000,
         MaxStaticBitrate: 40000000,
         MusicStreamingTranscodingBitrate: 192000,
@@ -760,8 +760,8 @@ export function buildJellyfinProfile(options = {}) {
 
     return {
         Name: isMovi
-            ? `Litefin Desktop (MoviPlayer)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`
-            : `Litefin Web (HTML5)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
+            ? `Mixfin Desktop (MoviPlayer)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`
+            : `Mixfin Web (HTML5)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
         MaxStreamingBitrate: maxBitrate,
         MaxStaticBitrate: maxBitrate,
         MaxStaticMusicBitrate: 40000000,

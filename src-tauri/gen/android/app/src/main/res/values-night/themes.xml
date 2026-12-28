@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!--
-      Base application theme for Litefin (Night mode).
+      Base application theme for Mixfin (Night mode).
       Explicitly locks window background and splash backgrounds to pure black (#000000)
       to eliminate any white flash during process creation and window initialization.
     -->

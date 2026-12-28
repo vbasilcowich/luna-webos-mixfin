@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin - Web Platform Adapter
+ * Mixfin - Web Platform Adapter
  * ============================================================================
- * Handles browser-specific functionality when running Litefin inside standard
+ * Handles browser-specific functionality when running Mixfin inside standard
  * modern web browsers (Chrome, Firefox, Safari, Edge):
  * - Physical keyboard shortcut mappings (D-Pad, Media keys, Fullscreen F11, Shortcuts)
  * - HTML5 Fullscreen API management
@@ -516,7 +516,7 @@ class WebAdapter {
      */
     _loadDeviceInfo() {
         const browserName = typeof platformInfo !== 'undefined' ? platformInfo.browserName : 'Browser';
-        this._deviceName = `Litefin Web (${browserName})`;
+        this._deviceName = `Mixfin Web (${browserName})`;
         log.info(`Detected web platform: ${this._deviceName}`);
     }
 
@@ -528,7 +528,7 @@ class WebAdapter {
         if (!this._deviceName) {
             this._loadDeviceInfo();
         }
-        return this._deviceName || 'Litefin Web';
+        return this._deviceName || 'Mixfin Web';
     }
 
     /**

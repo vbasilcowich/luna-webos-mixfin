@@ -1,11 +1,11 @@
 /**
  * ============================================================================
- * Litefin - Movi Video Player Backend
+ * Mixfin - Movi Video Player Backend
  * ============================================================================
  * Hardware-accelerated and container-agnostic video player backend powered by
  * movi-player (FFmpeg libavformat WebAssembly demuxer + WebCodecs API + WebGL2).
  *
- * Designed primarily for desktop releases of Litefin (Windows, macOS, Linux),
+ * Designed primarily for desktop releases of Mixfin (Windows, macOS, Linux),
  * enabling native Direct Play of MKV, MP4, and WebM containers with HEVC, AV1,
  * VP9, H.264 video, and multi-channel AC-3, E-AC-3, TrueHD, DTS, Opus, and FLAC
  * audio without requiring server-side transcoding or remuxing.
@@ -13,9 +13,9 @@
  * Architecture & Integration:
  * - Implements the identical backend interface as HtmlVideoPlayer & TizenAVPlayer.
  * - Wraps the <movi-player> custom element with controls disabled, delegating
- *   all UI and user interaction to Litefin's native OSDController.
+ *   all UI and user interaction to Mixfin's native OSDController.
  * - Synchronizes audio track switching directly within the WASM demuxer.
- * - Bridges stream events into Litefin's PlayerEvent bus for SubtitleManager,
+ * - Bridges stream events into Mixfin's PlayerEvent bus for SubtitleManager,
  *   TrickplayManager, and server progress reporting.
  *
  * @module core/MoviVideoPlayer
@@ -242,11 +242,11 @@ export class MoviVideoPlayer {
 
     /**
      * Bridges movi-player's internal Logger and FFmpeg WebAssembly log levels
-     * directly into Litefin's centralized Logger system.
+     * directly into Mixfin's centralized Logger system.
      *
      * Controlled by the 'debug_movi_logs' setting in the Settings Debug tab
      * (disabled by default). When enabled, demuxer, WebCodecs, WASM loader,
-     * and audio pipeline diagnostics are routed into Litefin's log buffer.
+     * and audio pipeline diagnostics are routed into Mixfin's log buffer.
      *
      * @private
      * @param {Object} moviModule - The dynamically imported movi-player module
@@ -281,7 +281,7 @@ export class MoviVideoPlayer {
 
         const MoviLogger = moviModule.Logger;
 
-        // Bridge JS-level Logger methods directly to Litefin's centralized logger
+        // Bridge JS-level Logger methods directly to Mixfin's centralized logger
         if (MoviLogger) {
             try {
                 // Intercept error-level messages (demuxing failures, decoding stalls, network drops)
@@ -315,7 +315,7 @@ export class MoviVideoPlayer {
                     }
                 };
 
-                log.info('Bridged movi-player internal engine logger to Litefin Logger [MoviEngine]');
+                log.info('Bridged movi-player internal engine logger to Mixfin Logger [MoviEngine]');
             } catch (err) {
                 log.warn('Failed to bridge movi-player internal logger:', err);
             }
@@ -432,7 +432,7 @@ export class MoviVideoPlayer {
         element.className = 'jellyfin-video-player movi-player-container';
 
         // Configure presentation attributes
-        // Disable built-in controls so Litefin's native OSD handles all UI
+        // Disable built-in controls so Mixfin's native OSD handles all UI
         element.removeAttribute('controls');
         element.setAttribute('objectfit', 'contain');
         element.setAttribute('playsinline', 'true');
@@ -471,7 +471,7 @@ export class MoviVideoPlayer {
          * -----------------------------------------------------------------
          * MoviElement persists user language choices to localStorage / OPFS
          * (legacySettingsEnabled). When unconstrained, it silently restores
-         * the previously remembered language (e.g. English TrueHD) over Litefin's
+         * the previously remembered language (e.g. English TrueHD) over Mixfin's
          * requested track (e.g. Japanese FLAC) during initial container load.
          * Setting persist="none" explicitly marks the host as owning track
          * persistence, disabling legacySettings and preventing unwanted track swaps.
@@ -521,11 +521,11 @@ export class MoviVideoPlayer {
          * preventDefault() and stopPropagation(), which kills the synthetic
          * click event before it can bubble up to PlayerPage's OSD toggle.
          *
-         * Since Litefin uses movi purely as a render backend (WebGL2 canvas +
+         * Since Mixfin uses movi purely as a render backend (WebGL2 canvas +
          * AudioContext) with all UI delegated to OSDController, we disable
          * pointer-events entirely. This makes the element transparent to
          * hit-testing — touches pass straight through to the player container
-         * underneath, where Litefin's own OSD show/hide logic lives.
+         * underneath, where Mixfin's own OSD show/hide logic lives.
          *
          * This does NOT affect rendering — the canvas still paints frames,
          * audio still plays, and all programmatic API calls (play, pause,
@@ -554,14 +554,14 @@ export class MoviVideoPlayer {
             } catch (_) {}
         }
 
-        // Bind DOM events to normalized Litefin events
+        // Bind DOM events to normalized Mixfin events
         this._bindEvents(element);
 
         return element;
     }
 
     /**
-     * Bind media events from the <movi-player> element to Litefin handlers.
+     * Bind media events from the <movi-player> element to Mixfin handlers.
      *
      * @private
      * @param {HTMLElement} element - The <movi-player> element
@@ -777,7 +777,7 @@ export class MoviVideoPlayer {
              * incompatibilities, corrupted streams, or network failures handled
              * by handleUnsupportedVideo(). These do NOT raise a standard 'error'
              * event, so intercepting 'errordisplay' is vital to preventing the
-             * Litefin loading spinner from hanging forever over the player.
+             * Mixfin loading spinner from hanging forever over the player.
              * =================================================================
              */
             errordisplay: (event) => {
@@ -1034,11 +1034,11 @@ export class MoviVideoPlayer {
              * Missing Web Component Guard
              * -----------------------------------------------------------------
              * If the custom element was not upgraded (e.g. npm install has not
-             * been executed in litefin to fetch movi-player), the HTML tag
+             * been executed in Mixfin to fetch movi-player), the HTML tag
              * exists in the DOM as an un-upgraded HTMLElement without methods.
              * -----------------------------------------------------------------
              */
-            const errorMsg = 'MoviPlayer custom element is not registered or upgraded. Please run npm install in litefin.';
+            const errorMsg = 'MoviPlayer custom element is not registered or upgraded. Please run npm install in Mixfin.';
             log.error(`MoviVideoPlayer: ${errorMsg}`);
 
             // Dispatch error event to player subscribers
@@ -1147,7 +1147,7 @@ export class MoviVideoPlayer {
          * during initial load, element.play() may resolve immediately while the
          * underlying pipeline attempts range requests and container parsing.
          * Arm a 15-second watchdog so if initial decoding fails to yield frames,
-         * Litefin safely raises an error rather than spinning indefinitely.
+         * Mixfin safely raises an error rather than spinning indefinitely.
          * --------------------------------------------------------------------
          */
         this._armStartupWatchdog();
@@ -1465,7 +1465,7 @@ export class MoviVideoPlayer {
 
     /**
      * Configure active subtitle stream index.
-     * Subtitles are predominantly handled by Litefin's SubtitleManager (rendering
+     * Subtitles are predominantly handled by Mixfin's SubtitleManager (rendering
      * styled ASS/SSA, PGS bitmaps, or WebVTT cues on dedicated overlays).
      *
      * @param {number} index - Stream index (-1 to disable)

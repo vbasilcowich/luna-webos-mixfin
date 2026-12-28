@@ -16,7 +16,7 @@ const LOCALE_DIR = path.join(__dirname, '../src/locales');
 const EN_JSON_PATH = path.join(LOCALE_DIR, 'en-us.json');
 
 // Structural markers separating core and application-specific keys
-const LITEFIN_MARKER = "_Litefin Specific Keys";
+const MIXFIN_MARKER = "_Mixfin Specific Keys";
 const UNTRANSLATED_MARKER = "_Jellyfin Untranslated Keys";
 
 /**
@@ -34,8 +34,8 @@ function writeJsonWithMarkers(outputPath, jsonObject) {
         '\n$1"' + UNTRANSLATED_MARKER + '"'
     );
     outputString = outputString.replace(
-        new RegExp(`^(\\s+)"${LITEFIN_MARKER}"`, 'm'),
-        '\n$1"' + LITEFIN_MARKER + '"'
+        new RegExp(`^(\\s+)"${MIXFIN_MARKER}"`, 'm'),
+        '\n$1"' + MIXFIN_MARKER + '"'
     );
 
     // Write file with trailing newline
@@ -106,29 +106,29 @@ function syncLocales() {
     // 1. Read master dictionary and identify section boundaries
     const enContent = JSON.parse(fs.readFileSync(EN_JSON_PATH, 'utf8'));
     const enEntries = Object.entries(enContent);
-    const markerIndex = enEntries.findIndex(([key]) => key === LITEFIN_MARKER);
+    const markerIndex = enEntries.findIndex(([key]) => key === MIXFIN_MARKER);
 
     // Detect modified keys that need to be invalidated in target languages
     const modifiedKeys = detectModifiedKeys(enContent);
 
     let sharedKeys;
-    let litefinSpecificKeys;
+    let mixfinSpecificKeys;
 
     // Partition and sort keys into shared and custom segments
     if (markerIndex !== -1) {
         sharedKeys = enEntries.slice(0, markerIndex).sort((a, b) => a[0].localeCompare(b[0]));
-        litefinSpecificKeys = enEntries.slice(markerIndex + 1).sort((a, b) => a[0].localeCompare(b[0]));
+        mixfinSpecificKeys = enEntries.slice(markerIndex + 1).sort((a, b) => a[0].localeCompare(b[0]));
     } else {
         sharedKeys = enEntries.sort((a, b) => a[0].localeCompare(b[0]));
-        litefinSpecificKeys = [];
+        mixfinSpecificKeys = [];
     }
 
     // Reconstruct normalized master dictionary
     const sortedEnContent = {};
     sharedKeys.forEach(([k, v]) => { sortedEnContent[k] = v; });
     if (markerIndex !== -1) {
-        sortedEnContent[LITEFIN_MARKER] = "";
-        litefinSpecificKeys.forEach(([k, v]) => { sortedEnContent[k] = v; });
+        sortedEnContent[MIXFIN_MARKER] = "";
+        mixfinSpecificKeys.forEach(([k, v]) => { sortedEnContent[k] = v; });
     }
 
     // Write sorted master en-us.json
@@ -164,8 +164,8 @@ function syncLocales() {
 
         // Sync Custom Application Section
         if (markerIndex !== -1) {
-            synchronizedJson[LITEFIN_MARKER] = "";
-            litefinSpecificKeys.forEach(([key, enValue]) => {
+            synchronizedJson[MIXFIN_MARKER] = "";
+            mixfinSpecificKeys.forEach(([key, enValue]) => {
                 // Invalidate stale translation if English source changed
                 if (modifiedKeys.has(key)) {
                     synchronizedJson[key] = enValue;

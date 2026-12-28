@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Live TV Page
+ * Mixfin - Live TV Page
  * ============================================================================
  * Main entry point for Live TV. Handles tabs for:
  * - On Now (Suggestions)

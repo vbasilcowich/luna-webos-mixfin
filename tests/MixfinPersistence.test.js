@@ -133,7 +133,7 @@ test('offline logout wins against stale DB8, and queued settings writes preserve
     assert.deepEqual(rows.get('settings').value, { n: 3 });
 });
 
-test('Litefin migration strips host duplicates and old passwords without losing audio or subtitle preferences', async () => {
+test('Mixfin migration strips host duplicates and old passwords without losing audio or subtitle preferences', async () => {
     disk.clear();
     const key = 'litefin:user_settings_a';
     disk.set('mixfin_jellyfin_servers', '{}');

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Seerr Discovery Categories & Genre Helper
+ * Mixfin - Seerr Discovery Categories & Genre Helper
  * ============================================================================
  * Contains official Seerr image assets and mappings for:
  * - Movie Genre Duotone Backdrop Images

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Platform Polyfills (Web API)
+ * Mixfin - Platform Polyfills (Web API)
  * ============================================================================
  * Polyfills for Web APIs missing in older Chromium versions that core-js does
  * not cover (core-js only polyfills JS language built-ins).

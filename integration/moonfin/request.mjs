@@ -7,7 +7,7 @@ const index = (value, min) => {
 };
 
 export function playbackRequest(props) {
-    // Litefin handles its own intros. A Moonfin cinema queue starts with the prerolls.
+    // The player handles its own intros. A cinema queue starts with the prerolls.
     const queue = Array.isArray(props.queue) ? props.queue.slice(index(props.prerolls, 0) || 0) : [];
     const id = props.prerolls > 0 ? queue[0] : props.id;
     if (typeof id !== 'string' || !itemId.test(id)) throw new Error('Invalid item');

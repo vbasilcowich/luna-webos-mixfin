@@ -13,9 +13,9 @@ using Microsoft.Extensions.Logging;
 
 /// <summary>
 /// ============================================================================
-/// Litefin Web - Static Asset Controller &amp; SPA Host
+/// Mixfin Web - Static Asset Controller &amp; SPA Host
 /// ============================================================================
-/// Hosts the modern Litefin web application bundled inside the plugin folder.
+/// Hosts the modern Mixfin web application bundled inside the plugin folder.
 /// Serves all client assets (HTML, CSS, JS, fonts, images, and WebAssembly)
 /// directly under the /litefin route with SPA fallback, cross-origin isolation,
 /// and embedded resources for stock Jellyfin Web top bar integration.
@@ -74,7 +74,7 @@ public class LitefinWebController : ControllerBase
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     /// <summary>
-    /// Serves the Litefin loader script bridge for stock Jellyfin Web top bar integration.
+    /// Serves the Mixfin loader script bridge for stock Jellyfin Web top bar integration.
     /// Injects the fast-access toolbar button into Jellyfin's header navigation.
     /// </summary>
     /// <returns>The loader.js javascript response.</returns>
@@ -109,7 +109,7 @@ public class LitefinWebController : ControllerBase
     }
 
     /// <summary>
-    /// Serves runtime configuration consumed by the Litefin Web header launcher script.
+    /// Serves runtime configuration consumed by the Mixfin Web header launcher script.
     /// Allows immediate client-side reaction when the administrator enables or disables the launcher.
     /// </summary>
     /// <returns>JSON configuration payload.</returns>
@@ -124,7 +124,7 @@ public class LitefinWebController : ControllerBase
         {
             headerButtonMode = mode,
             enableHeaderButton = !string.Equals(mode, "Hidden", StringComparison.OrdinalIgnoreCase),
-            pluginMenuTitle = config?.PluginMenuTitle ?? "Litefin Client"
+            pluginMenuTitle = config?.PluginMenuTitle ?? "Mixfin Client"
         };
 
         // Disable caching for instant admin configuration toggling
@@ -136,7 +136,7 @@ public class LitefinWebController : ControllerBase
     }
 
     /// <summary>
-    /// Serves the 130x130 Litefin launcher icon used by the top bar button.
+    /// Serves the 130x130 Mixfin launcher icon used by the top bar button.
     /// Falls back to embedded assembly resource if not present in the physical web folder.
     /// </summary>
     /// <returns>The icon-130.png image stream or file.</returns>
@@ -178,7 +178,7 @@ public class LitefinWebController : ControllerBase
     }
 
     /// <summary>
-    /// Serves Litefin static assets and acts as the SPA router fallback.
+    /// Serves Mixfin static assets and acts as the SPA router fallback.
     /// Handles /litefin, /litefin/, and all nested file and route requests.
     /// </summary>
     /// <param name="path">Requested subpath inside the web bundle.</param>
@@ -218,7 +218,7 @@ public class LitefinWebController : ControllerBase
             WarnAboutMissingWebRoot(webRoot);
             return NotFound(new
             {
-                Error = "Litefin web client assets not found on server disk.",
+                Error = "Mixfin web client assets not found on server disk.",
                 ExpectedPath = webRoot
             });
         }
@@ -471,7 +471,7 @@ public class LitefinWebController : ControllerBase
 
         var assemblyDir = Path.GetDirectoryName(_assembly.Location);
         _logger.LogWarning(
-            "Litefin web assets are missing from disk. Looked at {ResolvedPath} (Assembly: {AssemblyDir}). " +
+            "Mixfin web assets are missing from disk. Looked at {ResolvedPath} (Assembly: {AssemblyDir}). " +
             "Please ensure the 'web' directory is included in your plugin installation folder.",
             resolvedPath,
             assemblyDir);

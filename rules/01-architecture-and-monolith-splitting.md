@@ -1,7 +1,7 @@
-# Litefin Architecture & Anti-Monolith Rules
+# Mixfin Architecture & Anti-Monolith Rules
 
 ## 1. Project Context & Reality
-Litefin is a high-performance Jellyfin client targeting Smart TVs ranging from ultra-legacy `AppleWebKit/538.1` (Tizen 2.3/2.4, webOS 1/2) and early Blink (`Chromium 38–53`) up to modern `Chromium 130+`, as well as Desktop and Android via Tauri.
+Mixfin is a high-performance Jellyfin client targeting Smart TVs ranging from ultra-legacy `AppleWebKit/538.1` (Tizen 2.3/2.4, webOS 1/2) and early Blink (`Chromium 38–53`) up to modern `Chromium 130+`, as well as Desktop and Android via Tauri.
 - Source code is written in ES6+ and transpiled down to ES5 for legacy builds via Webpack and Babel.
 - Target hardware includes single/dual-core ARM Cortex-A53 CPUs with 512MB–1.5GB RAM and strict GPU texture limits (~64MB–128MB).
 - **The Core Problem:** Decades of feature additions without strict structural boundaries created catastrophic code monoliths that exhaust human cognitive capacity and induce AI context degradation.

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Stream Utilities & Track Resolution Engine
+ * Mixfin - Stream Utilities & Track Resolution Engine
  * ============================================================================
  * Centralized track evaluation, language matching, and capability scoring.
  * Decoupled from JellyfinPlayer so pages (such as DetailsPage and PrewarmManager)
@@ -483,7 +483,7 @@ export const isLanguageMatch = (trackOrLang, targetLanguage) => {
 
 /**
  * Resolves the effective subtitle mode taking into account the server user's
- * configured SubtitleMode when Litefin is set to 'Default' (Server Preference).
+ * configured SubtitleMode when Mixfin is set to 'Default' (Server Preference).
  *
  * @param {string} [mode] - Active client subtitle mode setting
  * @returns {string} Effective subtitle mode ('None', 'OnlyForced', 'Default', 'Always', 'Smart')

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Webpack Configuration
+ * Mixfin - Webpack Configuration
  * ============================================================================
  * Triple-build system supporting:
  * - Native build (Tizen 6.0+): No transpilation, pure ES6+
@@ -19,7 +19,7 @@ const configXmlContent = fs.readFileSync(configXmlPath, 'utf8');
 const versionMatch = configXmlContent.match(/<widget[^>]*\sversion="([^"]+)"/);
 const APP_VERSION = versionMatch ? versionMatch[1] : '0.0.0';
 
-console.log(`Building Litefin v${APP_VERSION}`);
+console.log(`Building Mixfin v${APP_VERSION}`);
 
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
@@ -151,7 +151,7 @@ function getMasterEnUsKeys() {
         return masterEnUsKeys;
     }
 
-    // Extract sorted list of operational keys, omitting group comments like "_Litefin Specific Keys"
+    // Extract sorted list of operational keys, omitting group comments like "_Mixfin Specific Keys"
     const en = getMasterEnUsLocale();
     masterEnUsKeys = Object.keys(en).filter(k => !k.startsWith('_'));
     return masterEnUsKeys;
@@ -195,8 +195,8 @@ function getPlugins(tier, options = {}) {
         // Copy selected icon file as assets/icon.png to built directory
         { from: iconSrc, to: 'assets/icon.png' },
         // Copy WebOS icons from root assets/ to build assets/
-        { from: 'assets/icon-80.png', to: 'assets/icon-80.png' },
-        { from: 'assets/icon-130.png', to: 'assets/icon-130.png' },
+        { from: 'assets/luna-80.png', to: 'assets/icon-80.png' },
+        { from: 'assets/luna-130.png', to: 'assets/icon-130.png' },
         // Copy general assets (images, resources, etc.)
         assetsPattern,
         /*
@@ -1065,7 +1065,7 @@ const desktopConfig = {
 // ============================================================================
 // Web build - Standalone Jellyfin Server Plugin Web Client
 // ============================================================================
-// Modern ES2020+ bundle served directly by the Litefin Jellyfin plugin.
+// Modern ES2020+ bundle served directly by the Mixfin Jellyfin plugin.
 // Includes the full MoviVideoPlayer engine and movi.wasm for local demuxing,
 // hardware decoding, and MKV playback in modern web browsers.
 // Assets are built with relative publicPath so they resolve seamlessly under

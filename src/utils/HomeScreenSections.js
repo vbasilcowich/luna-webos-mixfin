@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Screen Sections
+ * Mixfin - Home Screen Sections
  * ============================================================================
  *
  * Loads the sections configured in the Home Screen Sections server plugin
@@ -47,7 +47,7 @@ export function isHomeScreenSectionsEnabled(storage) {
  * @param {string} deps.serverUrl - Base URL used to resolve relative plugin image URLs
  * @param {string} deps.userId
  * @param {string} deps.language - UI language passed on so the plugin translates titles
- * @param {() => Promise<boolean>} deps.isSeerrAvailable - Whether Seerr is usable in Litefin
+ * @param {() => Promise<boolean>} deps.isSeerrAvailable - Whether Seerr is usable in Mixfin
  * @param {(msg: string, err?: any) => void} [deps.onError] - Unexpected failures
  * @param {(msg: string, err?: any) => void} [deps.onDebug] - Expected failures (e.g. a section without data)
  */

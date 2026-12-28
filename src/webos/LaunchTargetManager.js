@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin - webOS Launch Target Manager
+ * Mixfin - webOS Launch Target Manager
  * ============================================================================
- * Opens a title when another app launches Litefin on LG webOS with params:
+ * Opens a title when another app launches Mixfin on LG webOS with params:
  *
  *   luna://com.webos.applicationManager/launch
  *   { id: 'io.github.vbasilcowich.luna', params: { tmdbId: 603, mediaType: 'movie', title?: 'The Matrix' } }
@@ -10,7 +10,7 @@
  * mediaType is 'movie' or 'tv'. The title opens on the Jellyfin details page of
  * the library item with that TMDB provider id, otherwise on the Seerr details
  * page (/seerr/:mediaType/:tmdbId) so it can be requested. Without a match and
- * without Seerr, Litefin opens as usual.
+ * without Seerr, Mixfin opens as usual.
  *
  * A launcher that knows the server's own item id (a "continue watching" row
  * built from /UserItems/Resume) can pass it instead of, or beside, the TMDB id:
@@ -21,10 +21,10 @@
  * key does on a card (QuickPlay): an episode resumes where it stopped, a series
  * plays its Next Up. Without play its details page opens. An item id the
  * active profile cannot see falls back to the TMDB id when one was sent, so a
- * launcher can send both and still work with Litefin versions before this.
+ * launcher can send both and still work with Mixfin versions before this.
  *
  * Mirrors SmartHubManager: a cold start is resolved before the router starts
- * and opened by the default route (openStartupTarget), a relaunch while Litefin
+ * and opened by the default route (openStartupTarget), a relaunch while Mixfin
  * runs opens it directly, and both wait for the profile picker when it shows.
  * ============================================================================
  */
@@ -53,7 +53,7 @@ const RESOLVE_TIMEOUT_MS = 3000;
 /* Longest a relaunch waits for the app to become visible again. */
 const VISIBLE_WAIT_MS = 1000;
 
-/* sessionStorage keys: they survive Litefin's own reloads but not a new launch. */
+/* sessionStorage keys: they survive Mixfin's own reloads but not a new launch. */
 const BOOT_MARKER_KEY = 'litefin:launch_booted';
 const RELOAD_TARGET_KEY = 'litefin:launch_reload_target';
 
@@ -86,7 +86,7 @@ class LaunchTargetManager {
      * Initialise on webOS. Call once from App.init() after auth.init().
      *
      * @returns {Promise<void>} Resolves once a cold-start target is looked up
-     *   (immediately when Litefin was launched without one)
+     *   (immediately when Mixfin was launched without one)
      */
     init() {
         if (this._ready) return Promise.resolve();
@@ -193,7 +193,7 @@ class LaunchTargetManager {
      */
     async _prepareStartupTarget() {
         /* PalmSystem.launchParams stays the same for every page load of one app
-         * instance, so Litefin's own reloads (settings changes, a profile switch
+         * instance, so Mixfin's own reloads (settings changes, a profile switch
          * with per-user settings) would replay it. sessionStorage survives those
          * reloads but not a new launch; only a target stored for the reload counts. */
         let reloaded = false;

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - JellyfinHelper Discovery Plugin
+ * Mixfin - JellyfinHelper Discovery Plugin
  * ============================================================================
  * Settings → Plugins entry for the JellyfinHelper server plugin
  * (JellyPlugins/jellyfin-helper). When installed on the server with user

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Base Page Class
+ * Mixfin - Base Page Class
  * ============================================================================
  * Base class for all pages. Extends Component with page-specific features:
  * - Route parameter handling
@@ -17,7 +17,6 @@ import { navigationState } from '../core/NavigationState.js';
 import CardRenderer from '../utils/CardRenderer.js';
 import { lazyLoader } from '../utils/LazyLoader.js';
 import { logger } from '../utils/Logger.js';
-import { platformInfo } from '../utils/PlatformInfo.js';
 
 const log = logger.create('Page');
 
@@ -106,7 +105,7 @@ class Page extends Component {
 
         // Set document title
         if (this.title) {
-            document.title = `${this.title} - ${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}`;
+            document.title = `${this.title} - Mixfin`;
         }
 
         // PHASE 1: Restore page-specific state BEFORE onInit

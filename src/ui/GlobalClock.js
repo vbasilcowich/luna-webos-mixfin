@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Global Clock Manager
+ * Mixfin - Global Clock Manager
  * ============================================================================
  * Manages a persistent clock display that stays above all other UI elements,
  * including screensavers. Respects user 12h/24h preferences and RTL.

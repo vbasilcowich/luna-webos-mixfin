@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Movi Video Player Backend Stub (TV / Non-Desktop Builds)
+ * Mixfin - Movi Video Player Backend Stub (TV / Non-Desktop Builds)
  * ============================================================================
  * Lightweight no-op stub that replaces the full MoviVideoPlayer implementation
  * during compilation of smart television targets (Samsung Tizen and LG webOS).

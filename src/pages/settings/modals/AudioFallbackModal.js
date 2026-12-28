@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Audio Fallback Languages Modal Controller
+ * Mixfin - Audio Fallback Languages Modal Controller
  * ============================================================================
  * Manages the unified preferred and fallback audio languages configuration
  * dialog. Supports 2-tier tab bar navigation:

@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin Tizen - PluginManager
+ * Mixfin - PluginManager
  * ============================================================================
- * The central hub of the Litefin plugin system. Loads all bundled plugins,
+ * The central hub of the plugin system. Loads all bundled plugins,
  * initializes them with a PluginAPI, manages their lifecycle, and broadcasts
  * player/page events to all active plugins.
  *

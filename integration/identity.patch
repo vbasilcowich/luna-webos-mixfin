@@ -81,7 +81,7 @@ index f72d0ad..5d596e6 100644
    k: 'aboutHeader',
    h: 262.12,
 -  version: $L('Version {version}').replace('{version}', process.env.REACT_APP_VERSION || '0.0.0'),
-+  version: $L('Version {version}').replace('{version}', MIXFIN_VERSION + '   ·   Moonfin ' + process.env.REACT_APP_VERSION + '   ·   Litefin'),
++  version: $L('Version {version}').replace('{version}', MIXFIN_VERSION),
  })
  
  export const CUSTOM = {
@@ -127,24 +127,6 @@ index 8473e4e..1d0d3d2 100644
          <view>
            <Index each={segments()}>{(g) => <view x={g().x} y={86} width={72} height={6} borderRadius={3} color={g().color} />}</Index>
          </view>
-diff --git a/src/services/i18n.js b/src/services/i18n.js
-index 1cf810c..840fc1a 100644
---- a/src/services/i18n.js
-+++ b/src/services/i18n.js
-@@ -71,7 +71,12 @@ const $L = (str) => {
-     const key = str.key || str.value
-     return table[key] || str.value || key
-   }
--  return table[str] || str
-+  const value = table[str] || str
-+  // Only rename the app in UI copy. Keep service names, credits and original style names.
-+  if (typeof str === 'string' && /^(Exit Moonfin[?]|Moonfin version |Moonfin Logo$|Moonfin Recommends$|Customize the loading animations used throughout Moonfin|Close Moonfin after |Check for the latest Moonfin release|Moonfin scores your own library|Unlinking makes Moonfin forget)/.test(str)) {
-+    return value.replace(/Moonfin/gi, 'Mixfin')
-+  }
-+  return value
- }
- 
- export default $L
 diff --git a/src/theme/themeRegistry.js b/src/theme/themeRegistry.js
 index 085daa5..160592e 100644
 --- a/src/theme/themeRegistry.js

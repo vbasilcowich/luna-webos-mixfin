@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Modern Sidebar Layout Styles
+ * Mixfin - Modern Sidebar Layout Styles
  * ============================================================================
  */
 
@@ -1558,7 +1558,7 @@ html[data-theme-mode="ambient"] .sidebar.in-settings.expanded:not(.black-collaps
 }
 
 
-/* Litefin Logo Rounded Floating Island Base */
+/* Mixfin Logo Rounded Floating Island Base */
 html[data-layout-sidebar="floating-island"] #sidebar-logo-header {
     flex-shrink: 0 !important;
     margin: 0 !important;

@@ -1,6 +1,8 @@
 # Screenshots
 
-Litefin features a clean, premium interface designed specifically for the 10-foot TV experience. Below are some previews of the application in action.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
+
+Mixfin features a clean, premium interface designed specifically for the 10-foot TV experience. Below are some previews of the application in action.
 
 ## User Interface
 

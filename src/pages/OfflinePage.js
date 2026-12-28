@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Offline Page
+ * Mixfin - Offline Page
  * ============================================================================
  * A "middle page" shown when a saved server is unreachable during startup.
  * Provides a clean UI to retry connection or change servers.

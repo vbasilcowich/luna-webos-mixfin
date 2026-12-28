@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Page
+ * Mixfin - Settings Page
  * ============================================================================
  * App settings and preferences including layout, theme, and account.
  * Redesigned for TV with a split-view layout.
@@ -540,7 +540,7 @@ class SettingsPage extends Page {
     }
 
     /**
-     * Queries the Litefin companion plugin to update status badges in the Plugins tab.
+     * Queries the companion plugin to update status badges in the Plugins tab.
      */
     async _refreshSeerrStatus() {
         if (this.pluginsTab) {
@@ -1372,7 +1372,7 @@ class SettingsPage extends Page {
 
         // Push history entry so system back gestures or browser back pop to tab selection
         try {
-            window.history.pushState({ litefinSettingsDetail: true }, '', window.location.href);
+            window.history.pushState({ mixfinSettingsDetail: true }, '', window.location.href);
         } catch (e) {
             // Safe fallback if history API is restricted in environment
         }
@@ -1389,7 +1389,7 @@ class SettingsPage extends Page {
         this._updateMobileViewState();
 
         // If history entry was pushed, pop it cleanly
-        if (shouldPopHistory && window.history.state?.litefinSettingsDetail) {
+        if (shouldPopHistory && window.history.state?.mixfinSettingsDetail) {
             window.history.back();
         }
 

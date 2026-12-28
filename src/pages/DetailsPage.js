@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Details Page
+ * Mixfin - Details Page
  * ============================================================================
  * Item details with metadata, play button, and related content.
  * Handles movies, series, seasons, and episodes.
@@ -2063,7 +2063,7 @@ class DetailsPage extends Page {
                     }
                     // Start playback directly for songs?
                     // Or navigate to song details?
-                    // Jellyfin usually plays. Litefin usually navigates.
+                    // Jellyfin usually plays. Mixfin usually navigates.
                     router.navigate(`/details/${card.dataset.itemId}`);
                 }
             }
@@ -2166,7 +2166,7 @@ class DetailsPage extends Page {
 
         // Determine sort order
         // Jellyfin DisplayOrder settings: Default, SortName, PremiereDate
-        // User wants default for collections in Litefin to be PremiereDate (Release Date)
+        // User wants default for collections in Mixfin to be PremiereDate (Release Date)
         let sortBy = 'PremiereDate';
         if (this._item?.DisplayOrder === 'SortName') {
             sortBy = 'SortName';

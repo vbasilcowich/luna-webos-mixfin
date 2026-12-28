@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Seerr Details Page
+ * Mixfin - Seerr Details Page
  * ============================================================================
  * Presents Seerr catalogue metadata with the same visual and focus primitives
  * as Jellyfin details, without coupling external items to playback logic.

@@ -91,7 +91,7 @@ export async function openUsbPlayback(){
             const b=button(list,'',async()=>{if(e.directory){history.push(token);await browse(e.token);}else await chooseFile(e);});
             b.classList.add('phase4-usb-entry');
             const icon=node('span','','phase4-usb-icon');
-            // Icons are bundled Litefin SVGs, not file-controlled markup.
+            // Icons are bundled Mixfin SVGs, not file-controlled markup.
             icon.innerHTML=e.directory?getLibraryIcon('folder'):osdIcons.play;
             icon.setAttribute('aria-hidden','true');
             b.append(icon,node('span',e.name,'phase4-usb-name'));
@@ -112,7 +112,7 @@ export async function openUsbPlayback(){
     async function play(file,startMs=0){
         if(working||playing||closed)return;working=true;audio=-1;playingFile=file;resumeReady=false;lastSavedAt=Date.now();resumeChoice=false;const playId=++playbackGeneration;
         try{
-            // Use the real Litefin OSD, with the same hardware-plane transparency as PlayerPage.
+            // Use the real Mixfin OSD, with the same hardware-plane transparency as PlayerPage.
             await import('../styles/player-page.css');
             // PlayerPage normally lazy-loads this stylesheet; USB bypasses that page.
             await import('../styles/player-osd.css');

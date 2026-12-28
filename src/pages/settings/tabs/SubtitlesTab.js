@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Subtitles Tab Controller
+ * Mixfin - Subtitles Tab Controller
  * ============================================================================
  * Manages playback subtitle preferences, track persistence, external SRT/VTT
  * priority, SSA/ASS renderer engines, visual styling (fonts, colors, sizes,

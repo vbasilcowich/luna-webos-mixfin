@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Idle Gate
+ * Mixfin - Idle Gate
  * ============================================================================
  * Lightweight, ES5-safe "run this background task when the user is idle"
  * scheduler shared by boot-time chunk prewarming and Smart Hub service IPC.

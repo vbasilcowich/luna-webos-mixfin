@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Player Page Styles
+ * Mixfin - Player Page Styles
  * ============================================================================
  * Styles for full-screen video player, OSD, and subtitle overlays.
  * Uses glassmorphism and smooth animations.
@@ -210,7 +210,7 @@ body.lyrics-active .audio-player-center {
 
 /*
  * Track name title typography
- * Inherits and utilizes the globally configured Litefin UI font family
+ * Inherits and utilizes the globally configured Mixfin UI font family
  */
 .audio-title {
     font-size: 32px;
@@ -227,7 +227,7 @@ body.lyrics-active .audio-player-center {
 
 /*
  * Track metadata subtitle typography (artist, album, and release year)
- * Inherits and utilizes the globally configured Litefin UI font family
+ * Inherits and utilizes the globally configured Mixfin UI font family
  */
 .audio-subtitle {
     font-size: 20px;

@@ -28,7 +28,7 @@ test('USB menus mount in the visible local player; other pages still mount in bo
     n.$el={id:'stock'};n.mountMenuOverlay();
     assert.deepEqual(local,[m.$el]);assert.deepEqual(stock,[n.$el]);
 });
-test('USB gear uses the five real menu options; regular Litefin menu is unchanged',()=>{
+test('USB gear uses the five real menu options; regular Mixfin menu is unchanged',()=>{
     class BaseMenu { constructor(osd){this.osd=osd;this.$el=null;this.focusIndex=0;} mountMenuOverlay(){} }
     const Menu=loadClass('SettingsMenu',{BaseMenu,document:{createElement:mockEl},i18n:{t:x=>x},osdIcons:{}});
     const m=new Menu({_config:{localPlayback:true}});m.render();

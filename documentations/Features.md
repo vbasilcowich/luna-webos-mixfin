@@ -1,6 +1,6 @@
 # Comprehensive Feature Reference
 
-Litefin is a high-performance, hardware-accelerated Jellyfin client engineered from the ground up for Smart TVs (Samsung Tizen and LG webOS), Android devices (Android TV, Google TV, Fire TV, Android Mobile & Tablet), Desktop environments (Windows, Linux, macOS via Tauri v2), and modern Web browsers (via the official Jellyfin Web client plugin). Every component is optimized for remote control navigation (D-pad), desktop mouse & keyboard, mobile touchscreens, constrained hardware memory, and direct media decoding.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
 
 ---
 
@@ -25,7 +25,7 @@ Litefin is a high-performance, hardware-accelerated Jellyfin client engineered f
     - **Desktop (Tauri v2)**:
         - Native packages for Windows (`.exe` setup, `.msi`), Linux (`.deb`, `.AppImage`, `.rpm`), and macOS (`.dmg`).
     - **Web Client Plugin**:
-        - Sideloadable server plugin (`Litefin.Client.Plugin_*.zip`) and repository manifest distribution for Jellyfin servers.
+        - Sideloadable server plugin (`Mixfin.Client.Plugin_*.zip`) and repository manifest distribution for Jellyfin servers.
 
 ---
 
@@ -112,7 +112,7 @@ The player includes 23 modular interactive overlays managed by `OSDController.js
     - Action tooltips and configurable overview text length with expandable modal view.
 - **Streaming Availability (Where to Watch)**:
     - Lists streaming services for movies or series in the selected country (Netflix, Prime, Disney+, etc.) grouped under Subscription and Buy.
-    - Powered by TMDB and the Litefin Server Plugin.
+    - Powered by TMDB and the Companion Server Plugin.
 - **Cast & Crew (`PersonPage.js` & `SeerrPersonPage.js`)**:
     - Dedicated actor, director, and crew biographies with comprehensive, role-grouped filmographies.
 - **Music Experience**:
@@ -136,7 +136,7 @@ The player includes 23 modular interactive overlays managed by `OSDController.js
     - Full catalogue search with toggle between Jellyfin library items and Seerr discovery items.
     - Interactive Request Modal (`SeerrRequestModal.js`): request movies, series, or select individual seasons with "Request As" proxy support.
     - Status indicators (Requested, Pending, Available) with direct "Watch in Jellyfin" jump links.
-    - Artwork loads through the Litefin server plugin when it offers Seerr images (`/Litefin/Seerr/Image`), so TVs that can reach Jellyfin but not the internet still show posters and backdrops; otherwise it loads from TMDB.
+    - Artwork loads through the companion server plugin when it offers Seerr images (`/Litefin/Seerr/Image`), so TVs that can reach Jellyfin but not the internet still show posters and backdrops; otherwise it loads from TMDB.
 - **Intro Skipper**:
     - Automatic skip button overlays for TV show intros and recap segments based on server marker data.
     - Configurable auto-skip rules or manual button presses with auto-hiding triggers.
@@ -148,17 +148,17 @@ The player includes 23 modular interactive overlays managed by `OSDController.js
     - Pre-roll cinema trailers and custom intro video sequences executed before main media playback.
 - **Home Screen Sections (`HomeScreenSections.js`)**:
     - Bundled plugin (Settings → Plugins, off by default) that adds the rows configured in the [Home Screen Sections](https://github.com/IAmParadox27/jellyfin-plugin-home-sections) server plugin to the Home screen (Because You Watched, Genre, Top Ten, Watch Again, My List, Upcoming, Discover and more). Detected for non-admin users too.
-    - Sections Litefin already renders (My Media, Continue Watching, Next Up, Live TV, the per-library Recently Added rows) are skipped, while release-date "Latest" rows and Recently Added Artists are kept; the other rows can be reordered or hidden in the Home layout editor (Settings → Home).
-    - Top Ten rows show rank badges, Upcoming rows (Sonarr / Radarr / Lidarr / Readarr) show the release countdown, and Discover cards open the Seerr details page. Discover rows only appear when Seerr is available in Litefin.
+    - Sections Mixfin already renders (My Media, Continue Watching, Next Up, Live TV, the per-library Recently Added rows) are skipped, while release-date "Latest" rows and Recently Added Artists are kept; the other rows can be reordered or hidden in the Home layout editor (Settings → Home).
+    - Top Ten rows show rank badges, Upcoming rows (Sonarr / Radarr / Lidarr / Readarr) show the release countdown, and Discover cards open the Seerr details page. Discover rows only appear when Seerr is available in Mixfin.
 - **webOS Launch Deep Links (`LaunchTargetManager.js`)**:
-    - Other apps can open a title by launching Litefin through `luna://com.webos.applicationManager/launch` with `{ "id": "org.litefin.app", "params": { "tmdbId": 603, "mediaType": "movie" } }` (`mediaType` is `movie` or `tv`; an optional `title` helps find the item on servers that ignore the TMDB id filter).
-    - Opens the library item's details page when the library has that TMDB id, otherwise the Seerr details page to request it; works at launch and while Litefin runs, with Back leading to Home.
-    - A launcher with its own "continue watching" row can send the server's item id instead: `{ "itemId": "<item id>", "play": true }` plays that episode or film from its saved position, as the Play key does on a card (a series plays its Next Up); without `play` its details page opens. Sent beside `tmdbId` and `mediaType`, an item the active profile can't see falls back to the TMDB id, and Litefin versions before this open the title as before.
+    - Other apps can open a title by launching Mixfin through `luna://com.webos.applicationManager/launch` with `{ "id": "org.litefin.app", "params": { "tmdbId": 603, "mediaType": "movie" } }` (`mediaType` is `movie` or `tv`; an optional `title` helps find the item on servers that ignore the TMDB id filter).
+    - Opens the library item's details page when the library has that TMDB id, otherwise the Seerr details page to request it; works at launch and while Mixfin runs, with Back leading to Home.
+    - A launcher with its own "continue watching" row can send the server's item id instead: `{ "itemId": "<item id>", "play": true }` plays that episode or film from its saved position, as the Play key does on a card (a series plays its Next Up); without `play` its details page opens. Sent beside `tmdbId` and `mediaType`, an item the active profile can't see falls back to the TMDB id, and Mixfin versions before this open the title as before.
 - **X-Ray**:
     - Bundled plugin (Settings → Plugins) that lists the cast in the current scene, with photos and roles, while the player controls are visible or the video is paused. Up on the remote goes through the list, and a button next to the subtitles button turns it on and off. On web and desktop, where Up and Down change the volume, click the list first. Needs the [X-Ray](https://github.com/jobinlawrance/jellyfin-xray) server plugin. Detected for non-admin users too.
 
-- **Server Plugin Ecosystem ([Jellyfin](https://github.com/MoazSalem/litefin-plugin) / [Emby](https://github.com/MoazSalem/litefin-plugin-emby))**:
-    - Server-side counterpart proxying Seerr requests and images, caching TMDB streaming provider catalogs, and serving the Litefin Client plugin (`Litefin.Client.Plugin`).
+- **Server Plugin Ecosystem**:
+    - Server-side counterpart proxying Seerr requests and images, caching TMDB streaming provider catalogs, and serving the Mixfin Client plugin (`Mixfin.Client.Plugin`).
 
 ---
 
@@ -169,7 +169,7 @@ The player includes 23 modular interactive overlays managed by `OSDController.js
 - **In-App Item Identification (`IdentifyModal.js`)**:
     - Fix incorrect metadata matches by searching external databases (IMDb, TMDB, TVDb) and updating library entries directly.
 - **Server Library Management**:
-    - Trigger global server library scans or refresh item metadata directly from the Litefin Settings interface.
+    - Trigger global server library scans or refresh item metadata directly from the Mixfin Settings interface.
 
 ---
 

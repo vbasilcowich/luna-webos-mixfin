@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Backup & Restore Tab Controller
+ * Mixfin - Backup & Restore Tab Controller
  * ============================================================================
  * Manages Jellyfin companion server settings synchronization, multi-device
  * configuration snapshots, user-specific preference isolation, cloud backups,
@@ -298,7 +298,7 @@ export class BackupTab {
             if (!(await api.isLitefinPluginAvailable(true))) {
                 msgEl.innerText =
                     i18n.t('BackupPluginError') ||
-                    'Server backup plugin is not available. Please ensure the Litefin backup plugin is installed on your Jellyfin server.';
+                    'Server backup plugin is not available. Please ensure the backup plugin is installed on your Jellyfin server.';
                 const sc = target.querySelector('#backup-select-container');
                 const ac = target.querySelector('#backup-actions-container');
                 if (sc) sc.innerHTML = '';
@@ -319,7 +319,7 @@ export class BackupTab {
             log.error('Failed to get backups list:', error);
             msgEl.innerText =
                 i18n.t('BackupPluginError') ||
-                'Server backup plugin is not available. Please ensure the Litefin backup plugin is installed on your Jellyfin server.';
+                'Server backup plugin is not available. Please ensure the backup plugin is installed on your Jellyfin server.';
             const sc = target.querySelector('#backup-select-container');
             const ac = target.querySelector('#backup-actions-container');
             if (sc) sc.innerHTML = '';
@@ -354,7 +354,7 @@ export class BackupTab {
         });
 
         if (this.page && typeof this.page._renderDropdown === 'function') {
-            selectContainer.innerHTML = this.page._renderDropdown('litefin-backup-select', options, currentSelectedVal);
+            selectContainer.innerHTML = this.page._renderDropdown('mixfin-backup-select', options, currentSelectedVal);
         }
 
         const selectBtn = selectContainer.querySelector('.select-btn');
@@ -369,7 +369,7 @@ export class BackupTab {
                             this._selectedBackupId = val;
                             this.updateBackupTabUI(target);
                             setTimeout(() => {
-                                const btn = target.querySelector('#litefin-backup-select-btn');
+                                const btn = target.querySelector('#mixfin-backup-select-btn');
                                 if (btn) focusManager.focusElement(btn);
                             }, 50);
                         }

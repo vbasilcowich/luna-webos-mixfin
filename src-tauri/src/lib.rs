@@ -1,5 +1,5 @@
 // =============================================================================
-// Litefin - Tauri v2 Application Library Entry Point
+// Mixfin - Tauri v2 Application Library Entry Point
 // =============================================================================
 // Shared runtime entrypoint invoked across both Desktop targets (via main.rs)
 // and Mobile targets (via Android JNI bindings).
@@ -103,7 +103,7 @@ pub fn run() {
         // Native IPC Bridge Handler Registration
         // ---------------------------------------------------------------------
         // Exposes zero-dependency UDP server autodiscovery and Wake-on-LAN
-        // commands directly to the Litefin frontend across Desktop and Android TV.
+        // commands directly to the Mixfin frontend across Desktop and Android TV.
         // ---------------------------------------------------------------------
         .invoke_handler(tauri::generate_handler![
             discovery::discover_servers,
@@ -113,5 +113,5 @@ pub fn run() {
         ])
         // Run the application with generated context
         .run(tauri::generate_context!())
-        .expect("Failed to initialize and run the Litefin application runtime");
+        .expect("Failed to initialize and run the Mixfin application runtime");
 }

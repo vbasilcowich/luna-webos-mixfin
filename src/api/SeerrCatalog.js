@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Seerr Catalog Queries
+ * Mixfin - Seerr Catalog Queries
  * ============================================================================
  * Single place that turns "which Seerr titles do we want" into the matching
  * Seerr client call. A catalog query is a plain value:

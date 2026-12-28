@@ -842,8 +842,8 @@ export class TrailerPlayer extends Component {
      * Tell the app whether the trailer is playing, once per change. The video runs
      * inside YouTube's iframe, which webOS never counts as full-screen playback, and
      * it sends none of the player:* events; without this the TV's screensaver and
-     * Litefin's own one start in the middle of a trailer. Buffering keeps the last
-     * state. While Litefin is in the background nothing counts as playing; the
+     * Mixfin's own one start in the middle of a trailer. Buffering keeps the last
+     * state. While Mixfin is in the background nothing counts as playing; the
      * 500 ms heartbeats report the state again once it is back. The plain embed
      * fallback (_fallbackToEmbedIframe) has no state to read and is left as before.
      *
@@ -974,7 +974,7 @@ export class TrailerPlayer extends Component {
             const current = this._ytPlayer.getCurrentTime();
             const total = this._ytPlayer.getDuration();
 
-            // Heartbeat for _reportTrailerPlaying (e.g. after Litefin returns from the background)
+            // Heartbeat for _reportTrailerPlaying (e.g. after Mixfin returns from the background)
             const ytState = typeof this._ytPlayer.getPlayerState === 'function' ? this._ytPlayer.getPlayerState() : -1;
             if (ytState === 1 || ytState === 2 || ytState === 0) {
                 this._reportTrailerPlaying(ytState === 1);
@@ -1575,7 +1575,7 @@ export class TrailerPlayer extends Component {
 
     /**
      * Generates a deterministic fallback gradient artwork card with user initials
-     * matching the core Litefin media-fallback stylesheet specifications.
+     * matching the core Mixfin media-fallback stylesheet specifications.
      *
      * @param {string} name - Title string to hash for gradient selection.
      * @returns {string} HTML snippet representing the fallback card.

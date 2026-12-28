@@ -52,7 +52,7 @@ test('filterSections: drops native duplicates and keeps server order', () => {
         ],
         { seerrAvailable: true }
     );
-    // Release-date "Latest" rows and artist rows are not duplicates of Litefin's rows
+    // Release-date "Latest" rows and artist rows are not duplicates of Mixfin's rows
     assert.deepEqual(
         result.map((s) => s.Section),
         ['TopTen', 'Genre', 'RecentlyAddedArtists', 'LatestMovies']

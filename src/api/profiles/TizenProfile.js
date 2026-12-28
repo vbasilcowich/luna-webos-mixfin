@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen — Tizen Device Profile
+ * Mixfin — Tizen Device Profile
  * ============================================================================
  * Tizen-specific capability detection and Jellyfin profile generation.
  * ============================================================================
@@ -167,7 +167,7 @@ function _buildMinimalProfile(caps) {
               : caps.maxAudioChannels;
 
     return {
-        Name: 'Litefin Tizen (Forced Transcode)',
+        Name: 'Mixfin Tizen (Forced Transcode)',
         MaxStreamingBitrate: PlayerSettings.get('maxBitrateInternet') || 40000000,
         MaxStaticBitrate: 40000000,
         MusicStreamingTranscodingBitrate: 384000,
@@ -1197,7 +1197,7 @@ export function buildJellyfinProfile(options = {}) {
     codecProfiles.push(...BaseProfile.buildVideoSizeLimitProfiles(caps));
 
     return {
-        Name: `Litefin Tizen ${caps.tizenVersion}${isHtml5 ? ' (HTML5)' : ''}${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
+        Name: `Mixfin Tizen ${caps.tizenVersion}${isHtml5 ? ' (HTML5)' : ''}${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
         MaxStreamingBitrate: maxBitrate,
         MaxStaticBitrate: maxBitrate,
         MaxStaticMusicBitrate: 40000000,

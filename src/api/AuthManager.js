@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Auth Manager
+ * Mixfin - Auth Manager
  * ============================================================================
  * Handles user authentication, session management, and credential storage.
  *
@@ -227,13 +227,13 @@ class AuthManager {
             const { androidAdapter } = await import('../android/AndroidAdapter.js');
             deviceName = androidAdapter.getDeviceName();
         } else if (platformInfo.isDesktop) {
-            // Desktop Tauri client (e.g., "Litefin Desktop (Windows)")
+            // Desktop Tauri client (e.g., "Mixfin Desktop (Windows)")
             deviceName = desktopAdapter.getDeviceName();
         } else if (platformInfo.isTizen) {
             // Samsung Tizen TV model name
             deviceName = tizenAdapter.getDeviceName();
         } else {
-            // Generic browser client (e.g., "Litefin Web (Chrome)")
+            // Generic browser client (e.g., "Mixfin Web (Chrome)")
             deviceName = webAdapter.getDeviceName();
         }
 
@@ -876,7 +876,7 @@ class AuthManager {
      * ========================================================================
      * Retrieves the active or persisted server URL from persistent storage.
      * When running inside a browser environment (such as when hosted directly
-     * by the Litefin Web Jellyfin server plugin), if no explicit server URL has
+     * by the Mixfin Web Jellyfin server plugin), if no explicit server URL has
      * been entered yet, we automatically resolve the origin from the browser's
      * current window location. This allows seamless zero-configuration access
      * when users navigate to http://jellyfin:8096/litefin.
@@ -899,7 +899,7 @@ class AuthManager {
         // ====================================================================
         // In browser environments, infer the parent Jellyfin server origin
         // ONLY when running embedded inside the Jellyfin Server Plugin.
-        // The server plugin strictly routes Litefin web assets under /litefin.
+        // The server plugin strictly routes Mixfin web assets under /litefin.
         // Standalone web builds and local dev servers (e.g., webpack serve
         // at localhost:8080/ or localhost:8081/) are not Jellyfin instances
         // and must fall through to show the server connection prompt.
@@ -910,7 +910,7 @@ class AuthManager {
             typeof window.location.protocol === 'string' &&
             window.location.protocol.startsWith('http')
         ) {
-            // Check if the application is running under the /litefin plugin route
+            // Check if the application is running under the /plugin route
             // (e.g., http://jellyfin:8096/litefin or http://example.com/prefix/litefin)
             const pathname = window.location.pathname || '';
             const litefinIdx = pathname.toLowerCase().indexOf('/litefin');

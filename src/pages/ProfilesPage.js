@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Profiles Page ("Who's Watching")
+ * Mixfin - Profiles Page ("Who's Watching")
  * ============================================================================
  * Full-screen profile switcher page. Shown at startup when multiple sessions
  * are stored, or when the user clicks their name in the Sidebar.

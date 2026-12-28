@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Page (v2 Rewrite)
+ * Mixfin - Home Page (v2 Rewrite)
  * ============================================================================
  *
  * Architecture: Row Descriptor System
@@ -423,7 +423,7 @@ class HomePage extends Page {
         eventBus.on('focus:trapPopped', this._onTrapPopped);
     }
 
-    // Moonfin-style top navigation. Keep Litefin's actual rows and router as
+    // Floating navigation. Keep the existing rows and router as
     // destinations, so a hidden My Media row or an empty carousel is safe.
     _renderLunaNav() {
         if (!platformInfo.isWebOS) return '';
@@ -1540,7 +1540,7 @@ class HomePage extends Page {
 
                     // Try to query the custom server-side merged endpoint first to speed up load times
                     try {
-                        log.info('Attempting to fetch pre-merged continue/next-up rows from Litefin plugin');
+                        log.info('Attempting to fetch pre-merged continue/next-up rows from plugin');
 
                         // Consume the in-flight request fired by _fireRowPrefetch()
                         // (parallel with Views) instead of issuing a new one.
@@ -1581,19 +1581,19 @@ class HomePage extends Page {
 
                             // Empty array from a healthy companion plugin means zero active items
                             // (e.g. after marking the last item played) — avoid firing legacy endpoints.
-                            log.info('Successfully fetched and verified merged items from server-side Litefin plugin');
+                            log.info('Successfully fetched and verified merged items from server-side plugin');
                             return filteredPluginItems.length > 0 ? filteredPluginItems : null;
                         }
 
                         if (hasCorruptIds) {
                             log.warn(
-                                'Litefin plugin returned items with zero or missing IDs; falling back to client merge.'
+                                'plugin returned items with zero or missing IDs; falling back to client merge.'
                             );
                         }
                     } catch (err) {
                         // Fall back to client-side merge if the plugin is not installed or returns an error
                         log.warn(
-                            'Litefin plugin endpoint failed or not installed. Falling back to client-side merge:',
+                            'plugin endpoint failed or not installed. Falling back to client-side merge:',
                             err
                         );
                     }
@@ -1679,7 +1679,7 @@ class HomePage extends Page {
                     // Because next-up episodes are unplayed by definition, their own
                     // LastPlayedDate is null or undefined. To perform chronological
                     // Plex-style sorting, we rank each series the way Jellyfin's own
-                    // Next Up (and the Litefin plugin) does: by when its furthest-watched
+                    // Next Up (and the plugin) does: by when its furthest-watched
                     // episode was played, so rewatching an earlier episode does not move
                     // the series up. Series without a date fall back to DateCreated below.
                     const seriesLastPlayedMap = await getSeriesLastWatchedDates(
@@ -2890,7 +2890,7 @@ class HomePage extends Page {
      * @param {Map<number, RowDescriptor[]>} priorityGroups
      */
     /**
-     * Pre-fetches all visible latest library rows in 1 single HTTP request via Litefin plugin.
+     * Pre-fetches all visible latest library rows in 1 single HTTP request via plugin.
      * @param {RowDescriptor[]} descriptors
      */
     async _preFetchLatestRows(descriptors) {
@@ -4184,7 +4184,7 @@ class HomePage extends Page {
 
             let items = [];
 
-            // Try single-pass fetch via Litefin Plugin endpoint
+            // Try single-pass fetch via Plugin endpoint
             const pluginHero = await api.getHomeHero({ limit, ignoreWatched });
 
             // Validate that the plugin response is non-empty and does not contain invalid zero IDs
@@ -4773,7 +4773,7 @@ class HomePage extends Page {
     async _enrichLibrariesWithDynamicThumbs(libraries, mode) {
         if (!libraries || libraries.length === 0) return;
 
-        // Try single-pass batch fetch for all uncached libraries via Litefin plugin
+        // Try single-pass batch fetch for all uncached libraries via plugin
         const uncachedLibs = libraries.filter((lib) => {
             if (mode === 'static') {
                 const cacheKey = `libThumb:${lib.Id}`;

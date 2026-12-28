@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Custom HTTP Headers Utility
+ * Mixfin - Custom HTTP Headers Utility
  * ============================================================================
  * Centralized manager for reverse proxy authentication headers (Cloudflare
  * Zero Trust / Access, Pangolin, Authelia, Traefik, etc.).

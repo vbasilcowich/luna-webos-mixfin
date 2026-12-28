@@ -30,7 +30,7 @@ export async function gallery({ page, entry, movies, capture, errors, library, p
         await route('/home');
         await page.waitForFunction(() => window.__moonfin.getStore().libraries.length > 0);
         await page.waitForTimeout(1000);
-        if (i < 6) await capture('Home-' + hero[i]);
+        if (i < 6) await capture('Home-' + (i === 0 ? 'classic' : hero[i]));
         if (i < 3) {
             await open('/library/' + library.Id);
             await route('/library/' + library.Id);

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Black Screensaver
+ * Mixfin - Black Screensaver
  * ============================================================================
  * Displays a completely black screen to minimize light output and power
  * consumption on OLED/Plasma displays.

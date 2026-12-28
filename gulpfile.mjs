@@ -49,7 +49,7 @@ function spawnAsync(command, opts = {}) {
     });
 }
 
-console.info('Building Litefin');
+console.info('Building Mixfin');
 
 // Read version from config.xml (Single Source of Truth)
 // We already validated this regex in webpack.config.cjs
@@ -60,7 +60,7 @@ const version = versionMatch ? versionMatch[1] : '0.0.0';
 // Read appId from appinfo.json so we can predict the IPK filename that
 // ares-package generates and rename it to match our naming convention.
 const appinfoContent = JSON.parse(readFileSync('./appinfo.json', 'utf8'));
-const appId = appinfoContent.id; // e.g. org.litefin.app
+const appId = appinfoContent.id;
 
 console.log(`Package Version: ${version}`);
 
@@ -356,6 +356,7 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
         'assets/mixfin/shell.css',
         'LICENSE',
         'NOTICE.txt',
+        'PRIVACY.md',
         'licenses/Moonfin-MPL-2.0.txt',
         'licenses/Jellyfin-UX-CC-BY-SA-4.0.txt',
         'licenses/README.md',
@@ -456,7 +457,7 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
 async function packageModern() {
     // Targeting modern TVs with native support and zero transpilation overhead
     const buildDir = 'dist/modern';
-    const wgtName = `Litefin-${version}-Tizen-Modern.wgt`; // No transpilation
+    const wgtName = `Mixfin-${version}-Tizen-Modern.wgt`; // No transpilation
 
     copySignatures(buildDir);
     console.info(`Creating ${wgtName}...`);
@@ -465,7 +466,7 @@ async function packageModern() {
 
 async function packageNormal() {
     const buildDir = 'dist/normal';
-    const wgtName = `Litefin-${version}-Tizen-Normal.wgt`; // Default Tizen Normal build
+    const wgtName = `Mixfin-${version}-Tizen-Normal.wgt`; // Default Tizen Normal build
 
     copySignatures(buildDir);
     console.info(`Creating ${wgtName}...`);
@@ -476,7 +477,7 @@ async function packageNormal() {
 async function packageNormalOblong() {
     const buildDir = 'dist/normal-oblong';
     // Use normal-oblong naming suffix for the Tizen wgt package file
-    const wgtName = `Litefin-${version}-Tizen-Normal-Oblong.wgt`;
+    const wgtName = `Mixfin-${version}-Tizen-Normal-Oblong.wgt`;
 
     // Copy digital signature files
     copySignatures(buildDir);
@@ -487,7 +488,7 @@ async function packageNormalOblong() {
 
 async function packageTest() {
     const buildDir = 'dist/normal';
-    const wgtName = `Litefin-Tizen-Test.wgt`; // test output
+    const wgtName = `Mixfin-Tizen-Test.wgt`; // test output
 
     copySignatures(buildDir);
     console.info(`Creating ${wgtName}...`);
@@ -497,7 +498,7 @@ async function packageTest() {
 async function packageDebug() {
     // Debug build ships with source maps — use only for on-device debugging
     const buildDir = 'dist/debug';
-    const wgtName = `Litefin-${version}-Tizen-Debug.wgt`;
+    const wgtName = `Mixfin-${version}-Tizen-Debug.wgt`;
 
     copySignatures(buildDir);
     console.info(`Creating ${wgtName}...`);
@@ -507,7 +508,7 @@ async function packageDebug() {
 async function packageWebos() {
     // Default normal build shipped as WebOS IPK
     const buildDir = 'dist/normal';
-    const ipkName = `Luna-CX-${version}-webOS-Normal.ipk`;
+    const ipkName = `Mixfin-${version}-webOS-Normal.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName);
@@ -516,7 +517,7 @@ async function packageWebos() {
 async function packageWebosModern() {
     // Generate the modern target package for WebOS 6.0+ devices
     const buildDir = 'dist/modern';
-    const ipkName = `Luna-CX-${version}-webOS-Modern.ipk`;
+    const ipkName = `Mixfin-${version}-webOS-Modern.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName);
@@ -524,7 +525,7 @@ async function packageWebosModern() {
 
 async function packageWebosLegacy() {
     const buildDir = 'dist/legacy';
-    const ipkName = `Luna-CX-${version}-webOS-Legacy.ipk`;
+    const ipkName = `Mixfin-${version}-webOS-Legacy.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName);
@@ -532,7 +533,7 @@ async function packageWebosLegacy() {
 
 async function packageWebosUltraLegacy() {
     const buildDir = 'dist/ultra-legacy';
-    const ipkName = `Luna-CX-${version}-webOS-Ultra-Legacy.ipk`;
+    const ipkName = `Mixfin-${version}-webOS-Ultra-Legacy.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName, /* includeServices */ true);
@@ -540,7 +541,7 @@ async function packageWebosUltraLegacy() {
 
 async function packageWebosUltraLegacyNoService() {
     const buildDir = 'dist/ultra-legacy';
-    const ipkName = `Luna-CX-${version}-webOS-Ultra-Legacy-NoService.ipk`;
+    const ipkName = `Mixfin-${version}-webOS-Ultra-Legacy-NoService.ipk`;
 
     console.info(`Creating ${ipkName}...`);
     await createIpk(buildDir, '.', ipkName, /* includeServices */ false);
@@ -548,7 +549,7 @@ async function packageWebosUltraLegacyNoService() {
 
 async function packageLegacy() {
     const buildDir = 'dist/legacy';
-    const wgtName = `Litefin-${version}-Tizen-Legacy.wgt`;
+    const wgtName = `Mixfin-${version}-Tizen-Legacy.wgt`;
 
     copySignatures(buildDir);
     console.info(`Creating ${wgtName}...`);
@@ -557,7 +558,7 @@ async function packageLegacy() {
 
 async function packageUltraLegacy() {
     const buildDir = 'dist/ultra-legacy';
-    const wgtName = `Litefin-${version}-Tizen-Ultra-Legacy.wgt`;
+    const wgtName = `Mixfin-${version}-Tizen-Ultra-Legacy.wgt`;
 
     copySignatures(buildDir);
     console.info(`Creating ${wgtName}...`);
@@ -567,7 +568,7 @@ async function packageUltraLegacy() {
 async function packageUltraLegacyNoService() {
     const buildDir = 'dist/ultra-legacy';
     const stagingDir = `${buildDir}-no-service-staging`;
-    const wgtName = `Litefin-${version}-Tizen-Ultra-Legacy-NoService.wgt`;
+    const wgtName = `Mixfin-${version}-Tizen-Ultra-Legacy-NoService.wgt`;
 
     /*
      * Stage a dedicated copy so modifying config.xml for No-Service does NOT

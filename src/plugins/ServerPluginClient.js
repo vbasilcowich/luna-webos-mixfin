@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - ServerPluginClient
+ * Mixfin - ServerPluginClient
  * ============================================================================
  * Detects and communicates with Jellyfin server-side plugins.
  *
@@ -95,7 +95,7 @@ const KNOWN_PROBES = {
         dataEndpoint: () => `/HomeScreen/Sections`
     },
 
-    // Litefin Companion Server Plugin
+    // Companion Server Plugin
     litefin: {
         probeEndpoint: () => `/Litefin/Hero?limit=1`,
         dataEndpoint: () => `/Litefin/Hero`
@@ -124,7 +124,7 @@ const KNOWN_PROBES = {
 // ============================================================================
 class ServerPluginClient {
     constructor() {
-        // Reference to the litefin ApiClient — set via init()
+        // Reference to the Mixfin ApiClient — set via init()
         this._api = null;
 
         // ---- Session caches ----
@@ -160,7 +160,7 @@ class ServerPluginClient {
     /**
      * Initialize the client with a reference to the app's ApiClient.
      * Must be called before any other method.
-     * @param {Object} api - The litefin ApiClient singleton
+     * @param {Object} api - The Mixfin ApiClient singleton
      */
     init(api) {
         this._api = api;

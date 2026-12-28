@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin - JellyfinHelper Discovery Page Styles
+ * Mixfin - JellyfinHelper Discovery Page Styles
  * ============================================================================
- * Uses Litefin's --jf-* theme tokens and FocusManager .focused rules.
+ * Uses Mixfin's --jf-* theme tokens and FocusManager .focused rules.
  * Built with Flexbox + intrinsic padding-bottom aspect ratios (no CSS Grid,
  * flex gap, or aspect-ratio property) so layout renders identically on
  * webOS 4.x (Chromium 53) as well as modern TV, desktop, tablet, and mobile.

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - LayoutManager
+ * Mixfin - LayoutManager
  * ============================================================================
  * Manages dual-layout support for Classic and Modern UI modes.
  * Provides component factories and layout-specific configuration.
@@ -48,7 +48,7 @@ const THEME_MODES = {
     CYBERPUNK: 'cyberpunk'
 };
 
-// Default Theme Color (Litefin Purple Blue)
+// Default Theme Color (Mixfin Purple Blue)
 const DEFAULT_THEME_COLOR = '#6b6ede';
 
 /*
@@ -685,7 +685,7 @@ class LayoutManager {
      * @public
      */
     getDefaultLibraryViewMode() {
-        // Supported layout view modes in Litefin
+        // Supported layout view modes in Mixfin
         const validModes = ['poster', 'small-poster', 'thumb', 'banner', 'list'];
 
         // Retrieve stored user preference with fallback to standard 'poster'
@@ -752,7 +752,7 @@ class LayoutManager {
             return genericCols;
         }
 
-        // Fall back to Litefin standard defaults per mode
+        // Fall back to Mixfin standard defaults per mode
         switch (effectiveMode) {
             case 'small-poster':
                 return 9;

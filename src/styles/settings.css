@@ -1,6 +1,6 @@
 ﻿/**
  * ============================================================================
- * Litefin Tizen - Settings Styles (Redesigned)
+ * Mixfin - Settings Styles (Redesigned)
  * ============================================================================
  */
 
@@ -702,10 +702,9 @@ html[data-layout-tier="ultra-legacy"] .settings-menu-btn .menu-icon {
 }
 
 .about-credits {
-    font-size: 0.9rem;
-    color: var(--jf-text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 2px;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: var(--jf-text-secondary);
 }
 
 /* Identity Card (TV Info) */
@@ -1135,9 +1134,9 @@ html[data-layout-tier="ultra-legacy"] .about-actions-grid .about-action-card:nth
     padding: 5px 10px;
     border-radius: 6px;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    word-break: break-all;
+    white-space: normal;
+    line-height: 1.3;
     margin-bottom: 14px;
 }
 

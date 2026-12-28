@@ -1,12 +1,12 @@
 /**
  * ============================================================================
- * Litefin - Android Platform & Mobile Touch Adapter
+ * Mixfin - Android Platform & Mobile Touch Adapter
  * ============================================================================
  * Handles Android TV, mobile phones, tablets, and Tauri Android shells:
  * - Responsive display scaling via CSS zoom for phones & tablets (landscape & portrait)
  * - Native touch horizontal row scrolling via TouchHorizontalScroller
  * - Hardware remote control & physical keyboard key mappings (D-pad, Media, Back)
- * - Hardware Back button interception to drive unified Litefin back navigation
+ * - Hardware Back button interception to drive unified Mixfin back navigation
  * - Native bridge integration (AndroidBridge, LitefinAndroid, Tauri IPC exit)
  * - Idle tracking for screensavers and power management
  * ============================================================================
@@ -586,7 +586,7 @@ class AndroidAdapter {
      * Centralized Hardware Back Dispatcher
      * ========================================================================
      * Invoked when the user triggers the physical remote Back button or system
-     * predictive back navigation gesture. Dispatches `key:back` onto Litefin's
+     * predictive back navigation gesture. Dispatches `key:back` onto Mixfin's
      * eventBus so open dialogs, menus, and pages can handle navigation cleanly.
      * @param {Object} [payload] - Optional metadata from native shell
      */
@@ -613,7 +613,7 @@ class AndroidAdapter {
      * Invoked when physical colored buttons (Red, Green, Yellow, Blue) on TV
      * remotes (such as TCL, Philips, Sony, or generic Leanback remotes) are pressed.
      * Emits standard `key:red`, `key:green`, `key:yellow`, `key:blue` events
-     * onto Litefin's EventBus so RemoteButtonManager and OSD handle user actions.
+     * onto Mixfin's EventBus so RemoteButtonManager and OSD handle user actions.
      *
      * @param {'red'|'green'|'yellow'|'blue'|string} color - Button color name
      * @param {Object} [payload] - Optional metadata from native shell or keydown
@@ -627,7 +627,7 @@ class AndroidAdapter {
         const normalized = color.toLowerCase().trim();
         log.info(`Color button received from hardware remote/bridge: ${normalized}`);
 
-        // Route normalized color key to standard Litefin EventBus topic
+        // Route normalized color key to standard Mixfin EventBus topic
         eventBus.emit(`key:${normalized}`, { source: 'android-remote', ...payload });
     }
 
@@ -714,7 +714,7 @@ class AndroidAdapter {
                 navigator.mediaSession.metadata = new window.MediaMetadata({
                     title: metadata.title || '',
                     artist: metadata.artist || '',
-                    album: metadata.album || 'Litefin',
+                    album: metadata.album || 'Mixfin',
                     artwork: metadata.artworkUrl ? [{ src: metadata.artworkUrl }] : []
                 });
             }

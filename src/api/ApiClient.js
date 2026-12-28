@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - API Client
+ * Mixfin - API Client
  * ============================================================================
  * HTTP client wrapper for Jellyfin server API communication.
  * Handles authentication headers, error handling, and request management.
@@ -17,6 +17,7 @@ import { storage } from '../utils/StorageService.js';
 import { i18n } from '../utils/i18n.js';
 import { customHeaders } from '../utils/CustomHeaders.js';
 // Centralized platform info utility
+import { webOSClient } from '../utils/Mixfin.js';
 import { platformInfo } from '../utils/PlatformInfo.js';
 import { idleGate } from '../utils/IdleGate.js';
 
@@ -45,7 +46,7 @@ const WOL_EARLY_PROBE_TIMEOUT_MS = 2000;
 const WOL_SPECULATIVE_IDLE_MS = 60000;
 const WOL_SPECULATIVE_COOLDOWN_MS = 15000;
 
-// Plugin Id of the Litefin server companion plugin (fixed in its Plugin.cs, without dashes)
+// Plugin Id of the server companion plugin (fixed in its Plugin.cs, without dashes)
 const LITEFIN_COMPANION_PLUGIN_ID = 'f5c68360ca474648b47c3da5f112aa8f';
 
 /**
@@ -267,17 +268,17 @@ export class ApiClient {
         this._accessToken = null;
         this._userId = null;
 
-        // Device identification - NO SPACES in any of these values
+        // The interface and player share the same webOS client identity.
         this._deviceId = null;
-        this._deviceName = 'Litefin'; // Default, will be updated by AuthManager.init()
-        this._clientName = 'Litefin';
+        this._deviceName = 'Mixfin'; // Default, will be updated by AuthManager.init()
+        this._clientName = platformInfo.isWebOS ? webOSClient : 'Mixfin';
         this._clientVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0';
 
         // Track retries to prevent infinite loops on 401
         this._retryingRequests = new Set();
 
-        // ── Litefin Companion Server Plugin Detection Cache ───────────────
-        // Cached availability state for the Litefin server-side companion plugin.
+        // ── Companion Server Plugin Detection Cache ───────────────
+        // Cached availability state for the server-side companion plugin.
         // null = unprobed / unknown, true = installed & active, false = missing
         this._hasLitefinServerPlugin = null;
         this._litefinPluginProbePromise = null;
@@ -1736,11 +1737,11 @@ export class ApiClient {
     }
 
     /**
-     * Centralized capability check for the Litefin server companion plugin.
+     * Centralized capability check for the server companion plugin.
      * Evaluates availability once per session (using the admin plugin registry
      * or a silent probe endpoint) and caches the boolean result.
      *
-     * When the Litefin server plugin is not installed, downstream callers
+     * When the server plugin is not installed, downstream callers
     /**
      * Persist the companion plugin availability hint per server so cold-boot
      * row prefetching knows whether /Litefin/MergedRows/ContinueAndNextUp can
@@ -1757,7 +1758,7 @@ export class ApiClient {
     }
 
     /**
-     * Synchronously report whether the Litefin server companion plugin is known
+     * Synchronously report whether the server companion plugin is known
      * to be installed on the active server. Checks the live in-session probe
      * result first, then falls back to the persisted server-scoped hint.
      *
@@ -1776,13 +1777,13 @@ export class ApiClient {
     }
 
     /**
-     * Checks if the Litefin companion server plugin is installed, enabled, and active on the Jellyfin server.
+     * Checks if the companion server plugin is installed, enabled, and active on the Jellyfin server.
      * Caches the result after the initial check so downstream calls can
      * immediately bypass all /Litefin/* endpoints and seamlessly fall back to
      * native Jellyfin routes without logging 404 warnings or errors.
      *
      * @param {boolean} [force=false] - Force re-probing the server rather than using cached state
-     * @returns {Promise<boolean>} True if Litefin server companion plugin is active and enabled
+     * @returns {Promise<boolean>} True if server companion plugin is active and enabled
      */
     async isLitefinPluginAvailable(force = false) {
         if (force) {
@@ -1818,7 +1819,7 @@ export class ApiClient {
                         const adminList = await serverPluginClient.getInstalledPlugins();
                         if (Array.isArray(adminList)) {
                             const match = adminList.some((p) => {
-                                // Match by GUID: the "Litefin Client" web plugin also has "litefin" in its name
+                                // Match by GUID to distinguish the companion plugin from the web client.
                                 const id = (p.Id || p.id || '').replace(/-/g, '').toLowerCase();
                                 const matchesId = id === LITEFIN_COMPANION_PLUGIN_ID;
                                 const status = (p.Status || p.status || '').toString().toLowerCase();
@@ -1835,7 +1836,7 @@ export class ApiClient {
                             this._hasLitefinServerPlugin = match;
                             this._persistLitefinPluginAvailability(match);
                             log.info(
-                                `Litefin server companion plugin ${match ? 'detected & active' : 'not present or disabled'} via admin registry`
+                                `server companion plugin ${match ? 'detected & active' : 'not present or disabled'} via admin registry`
                             );
                             return match;
                         }
@@ -1845,21 +1846,21 @@ export class ApiClient {
                 }
 
                 // Strategy B: Lightweight silent probe to /Litefin/Hero
-                log.debug('Probing Litefin server companion plugin presence...');
+                log.debug('Probing server companion plugin presence...');
                 const probeResult = await this.get('/Litefin/Hero', { limit: 1 }, { silent: true, warnOnError: true });
-                // The Litefin Client web plugin answers unknown /Litefin/* paths with index.html
+                // The web client plugin answers unknown /Litefin/* paths with index.html
                 const isAvailable = Array.isArray(probeResult?.Items);
                 this._hasLitefinServerPlugin = isAvailable;
                 this._persistLitefinPluginAvailability(isAvailable);
                 log.info(
-                    `Litefin server companion plugin ${isAvailable ? 'is installed and accessible' : 'not found'}`
+                    `server companion plugin ${isAvailable ? 'is installed and accessible' : 'not found'}`
                 );
                 return isAvailable;
             } catch (err) {
                 // 404 indicates the plugin is not installed or disabled on this server
                 if (err.status === 404 || err.message?.includes('Not found') || err.message?.includes('404')) {
                     log.info(
-                        'Litefin server companion plugin is not installed or disabled — using native Jellyfin routes'
+                        'server companion plugin is not installed or disabled — using native Jellyfin routes'
                     );
                     this._hasLitefinServerPlugin = false;
                     this._persistLitefinPluginAvailability(false);
@@ -1872,7 +1873,7 @@ export class ApiClient {
                     return true;
                 }
                 // Network or unexpected error — return false without permanently caching
-                log.debug('Litefin server plugin probe query unsettled:', err.message || err);
+                log.debug('server plugin probe query unsettled:', err.message || err);
                 return false;
             } finally {
                 this._litefinPluginProbePromise = null;
@@ -1891,7 +1892,7 @@ export class ApiClient {
     async getBatchLatest(parentIds = [], params = {}) {
         if (!parentIds || parentIds.length === 0) return {};
 
-        // Fast-path: Check centralized Litefin server plugin presence
+        // Fast-path: Check centralized server plugin presence
         const isAvailable = await this.isLitefinPluginAvailable();
         if (!isAvailable) return null;
 
@@ -1917,7 +1918,7 @@ export class ApiClient {
     async getLibraryThumbnails(parentIds = []) {
         if (!parentIds || parentIds.length === 0) return {};
 
-        // Fast-path: Check centralized Litefin server plugin presence
+        // Fast-path: Check centralized server plugin presence
         const isAvailable = await this.isLitefinPluginAvailable();
         if (!isAvailable) return null;
 
@@ -1940,7 +1941,7 @@ export class ApiClient {
      * @returns {Promise<Object|null>} QueryResult object with Items array or null on fallback
      */
     async getHomeHero(params = {}) {
-        // Fast-path: Check centralized Litefin server plugin presence
+        // Fast-path: Check centralized server plugin presence
         const isAvailable = await this.isLitefinPluginAvailable();
         if (!isAvailable) return null;
 
@@ -1971,14 +1972,14 @@ export class ApiClient {
     }
 
     /**
-     * Get merged continue watching and next up items from the Litefin plugin on the server.
-     * This calls the custom Litefin plugin controller to return a pre-merged deduplicated list.
+     * Get merged continue watching and next up items from the plugin on the server.
+     * This calls the custom plugin controller to return a pre-merged deduplicated list.
      *
      * @param {Object} [params] - Query parameters such as limit
      * @returns {Promise<Object>} Object containing the merged items list
      */
     async getMergedRows(params = {}) {
-        // Fast-path: Check centralized Litefin server plugin presence
+        // Fast-path: Check centralized server plugin presence
         const isAvailable = await this.isLitefinPluginAvailable();
         if (!isAvailable) return null;
 
@@ -2229,7 +2230,7 @@ export class ApiClient {
      * Gets the collections that include the specified item.
      * Tries the native Jellyfin endpoint (/Items/{itemId}/Collections) first.
      * If the server returns a 404 (meaning it's an older server like 10.11),
-     * it falls back to the custom Litefin plugin endpoint (/Litefin/Items/{itemId}/Collections).
+     * it falls back to the custom plugin endpoint (/Litefin/Items/{itemId}/Collections).
      *
      * @param {string} itemId - The target item ID
      * @param {Object} [params] - Query parameters such as Fields, StartIndex, Limit
@@ -2244,11 +2245,11 @@ export class ApiClient {
             // Attempt to fetch from native Jellyfin endpoint (available in newer servers)
             return await this.get(`/Items/${itemId}/Collections`, { ...defaults, ...params }, { warnOnError: true });
         } catch (err) {
-            // Fall back to the Litefin plugin endpoint if the native route is not found and plugin is verified present
+            // Fall back to the plugin endpoint if the native route is not found and plugin is verified present
             if (err.status === 404 || err.message?.includes('Not found')) {
                 const isAvailable = await this.isLitefinPluginAvailable();
                 if (isAvailable) {
-                    log.debug(`Native Collections endpoint not found for item ${itemId}, attempting Litefin fallback`);
+                    log.debug(`Native Collections endpoint not found for item ${itemId}, attempting server plugin fallback`);
                     try {
                         return await this.get(
                             `/Litefin/Items/${itemId}/Collections`,
@@ -2310,7 +2311,7 @@ export class ApiClient {
     }
 
     async getPersonItems(personId) {
-        // Check centralized Litefin server companion plugin presence before attempting optimized endpoint
+        // Check centralized server companion plugin presence before attempting optimized endpoint
         const isAvailable = await this.isLitefinPluginAvailable();
         if (isAvailable) {
             try {

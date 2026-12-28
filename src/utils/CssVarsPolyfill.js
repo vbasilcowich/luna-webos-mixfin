@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - High-Performance CSS Variables Engine
+ * Mixfin - High-Performance CSS Variables Engine
  * ============================================================================
  * Zero-dependency, lightning-fast CSS custom property (var()) resolution
  * engine designed specifically for legacy Smart TV hardware (webOS 3.x / Tizen 3.0,

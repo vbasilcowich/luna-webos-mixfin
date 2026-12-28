@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Screen Sections Settings
+ * Mixfin - Home Screen Sections Settings
  * ============================================================================
  * Adds the Home Screen Sections server plugin rows to the Home layout editor
  * (Settings → Home), so they can be reordered or hidden like native rows.

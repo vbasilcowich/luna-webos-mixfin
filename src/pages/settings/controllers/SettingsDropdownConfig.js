@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Dropdown Configuration Map
+ * Mixfin - Settings Dropdown Configuration Map
  * ============================================================================
  * Central dictionary mapping DOM dropdown control identifiers to their
  * respective storage keys, target subsystems, and change event triggers.

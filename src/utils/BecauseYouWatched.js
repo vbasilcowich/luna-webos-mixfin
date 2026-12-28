@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Because You Watched
+ * Mixfin - Because You Watched
  * ============================================================================
  *
  * Builds the "Because you watched X" Home rows. The module has no imports so

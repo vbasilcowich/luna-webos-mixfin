@@ -1,6 +1,8 @@
 # Architecture
 
-Litefin is structured as a modular Web Application. The architecture is designed to handle complex navigation, focus states, and media playback asynchronously on resource-constrained TV hardware.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
+
+Mixfin is structured as a modular Web Application. The architecture is designed to handle complex navigation, focus states, and media playback asynchronously on resource-constrained TV hardware.
 
 ## Core Framework
 
@@ -18,7 +20,7 @@ Litefin is structured as a modular Web Application. The architecture is designed
 
 ## Platforms & Runtime Environments
 
-Litefin dynamically detects the execution environment via `PlatformInfo` (`src/utils/PlatformInfo.js`) and configures hardware interfaces, input handlers, and player pipelines accordingly:
+Mixfin dynamically detects the execution environment via `PlatformInfo` (`src/utils/PlatformInfo.js`) and configures hardware interfaces, input handlers, and player pipelines accordingly:
 
 - **Samsung Tizen**:
   - Direct hardware video rendering via `TizenAVPlayer.js` (`webapis.avplay`).
@@ -40,7 +42,7 @@ Litefin dynamically detects the execution environment via `PlatformInfo` (`src/u
   - Full keyboard shortcuts, mouse hover/scroll interactions, and window resizing support.
 - **Web & Server Plugin (Jellyfin Web)**:
   - Runs inside standard desktop and mobile browsers via `HtmlVideoPlayer.js`.
-  - Can be hosted directly on the Jellyfin server via `Litefin.Client.Plugin` to serve Litefin at `/litefin`.
+  - Can be hosted directly on the Jellyfin server via `Mixfin.Client.Plugin` to serve Mixfin at `/litefin`.
 
 ## Multi-Engine Playback Pipeline
 
@@ -59,7 +61,7 @@ The playback subsystem (`src/player/core/`) coordinates media decoding through `
 
 ## Input & Navigation Architecture
 
-Litefin unifies interaction models across 10-foot, desktop, and touch form factors:
+Mixfin unifies interaction models across 10-foot, desktop, and touch form factors:
 - **FocusManager** (`src/ui/FocusManager.js`): Centralized focus controller with section memory, spatial navigation (`SpatialNavigator.js`), trap stacks for dialogs, and 40ms debounce for TV remote D-Pads.
 - **RemoteButtonManager** (`src/core/RemoteButtonManager.js`): Manages Samsung / webOS / Android colored buttons (Red, Green, Yellow, Blue).
 - **Pointer & Touch Support**: LG Magic Remote air-mouse pointer, desktop mouse navigation, and mobile touch gestures with smooth scrolling via `ScrollController.js`.
@@ -67,7 +69,7 @@ Litefin unifies interaction models across 10-foot, desktop, and touch form facto
 
 ## Plugin System
 
-Litefin supports modular extensions via `PluginManager` (`src/plugins/PluginManager.js`). Plugins are sandboxed through `PluginAPI` and can listen to playback/page lifecycle events, add OSD widgets, and communicate with server-side Jellyfin plugins via `ServerPluginClient`.
+Mixfin supports modular extensions via `PluginManager` (`src/plugins/PluginManager.js`). Plugins are sandboxed through `PluginAPI` and can listen to playback/page lifecycle events, add OSD widgets, and communicate with server-side Jellyfin plugins via `ServerPluginClient`.
 
 **Bundled plugins:**
 - **Intro Skipper** (`skip-intro`): Automatic skip buttons for intros and recaps via server metadata.

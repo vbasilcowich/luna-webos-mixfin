@@ -1,17 +1,17 @@
 /**
  * ============================================================================
- * Litefin - Media3 ExoPlayer Video Backend
+ * Mixfin - Media3 ExoPlayer Video Backend
  * ============================================================================
  * Hardware-accelerated native Android video player backend powered by Google
  * Media3 ExoPlayer and Android SurfaceView zero-copy hardware rendering.
  *
- * Designed specifically for Android and Android TV deployments of Litefin:
+ * Designed specifically for Android and Android TV deployments of Mixfin:
  * - Decouples 4K / 60 FPS video decoding from Chromium's JavaScript main thread.
  * - Routes bitstreams directly into Android MediaCodec and AudioTrack NDK.
  * - Provides comprehensive Direct Play for MKV, MP4, WebM, and TS containers
  *   containing HEVC (Main/Main10/HDR), AV1, VP9, H.264, and advanced audio codecs
  *   including AC-3, E-AC-3, TrueHD, DTS, DTS-HD, FLAC, and Opus.
- * - Operates seamlessly beneath Litefin's transparent WebView layer while
+ * - Operates seamlessly beneath Mixfin's transparent WebView layer while
  *   preserving all OSD controls, subtitles, and gestures.
  *
  * @module core/ExoVideoPlayer

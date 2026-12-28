@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Remote Button Manager
+ * Mixfin - Remote Button Manager
  * ============================================================================
  * Coordinates the mapping and execution of custom actions bound to the physical
  * remote control's colored buttons (Red, Green, Yellow, Blue).

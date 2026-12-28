@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - WebOS Adapter
+ * Mixfin - WebOS Adapter
  * ============================================================================
  * Handles all LG WebOS-specific functionality including:
  * - Remote control key registration and mapping
@@ -479,7 +479,7 @@ class WebOSAdapter {
                 navigator.mediaSession.metadata = new window.MediaMetadata({
                     title: metadata.title || '',
                     artist: metadata.artist || '',
-                    album: metadata.album || 'Litefin',
+                    album: metadata.album || 'Mixfin',
                     artwork: metadata.artworkUrl ? [{ src: metadata.artworkUrl }] : []
                 });
             }
@@ -735,7 +735,7 @@ class WebOSAdapter {
 
     /**
      * Update screensaver suppression state when the user toggles the
-     * preference under Litefin Screensaver settings.
+     * preference under Mixfin Screensaver settings.
      *
      * @param {boolean} enabled - New preference value
      */
@@ -928,7 +928,7 @@ class WebOSAdapter {
     // ========================================================================
 
     /**
-     * Read the params Litefin was launched with: the `params` another app passed to
+     * Read the params Mixfin was launched with: the `params` another app passed to
      * luna://com.webos.applicationManager/launch (e.g. { tmdbId, mediaType }).
      * webOS hands them to the page as a JSON string in PalmSystem.launchParams.
      *
@@ -948,7 +948,7 @@ class WebOSAdapter {
     }
 
     /**
-     * Listen for relaunches while Litefin runs (its icon, or another app's launch call).
+     * Listen for relaunches while Mixfin runs (its icon, or another app's launch call).
      *
      * @param {function(Object): void} callback - Receives the relaunch params ({} from the icon)
      * @returns {function(): void} Unsubscribe

@@ -1,6 +1,8 @@
 # Playback
 
-Playback in Litefin is powered by a multi-engine playback system that automatically leverages platform-native hardware decoders, WebAssembly pipelines, or WebCodecs depending on the device environment.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
+
+Playback in Mixfin is powered by a multi-engine playback system that automatically leverages platform-native hardware decoders, WebAssembly pipelines, or WebCodecs depending on the device environment.
 
 ## Advanced Player Core
 
@@ -11,7 +13,7 @@ The player subsystem is organized under `src/player/` into two primary modules:
 
 ### Platform Playback Engines
 
-Litefin integrates five dedicated player backends coordinated by `JellyfinPlayer.js`:
+Mixfin integrates five dedicated player backends coordinated by `JellyfinPlayer.js`:
 
 1. **Samsung Tizen (AVPlay)** (`src/player/core/TizenAVPlayer.js`):
    - Direct hardware integration with `webapis.avplay`.

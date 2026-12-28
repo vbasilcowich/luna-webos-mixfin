@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Layout Tab Controller
+ * Mixfin - Layout Tab Controller
  * ============================================================================
  * Manages layout customizations including login page style, media rows modes,
  * library view modes, card scale, card labels & badges, and metadata badges.

@@ -1,8 +1,8 @@
-# Litefin - Agentic Coding Guide
+# Mixfin - Agentic Coding Guide
 
 ## Project Overview
 
-Litefin is a high-performance Vanilla JS (ES6+) Jellyfin client engineered for Smart TVs (Samsung Tizen, LG webOS), Android devices (Android TV, Google TV, Fire TV, Android Mobile & Tablet via Tauri v2 + Media3 ExoPlayer), Desktop environments (Windows, Linux, macOS via Tauri v2), and modern Web browsers (via the official Jellyfin Web client plugin). Zero heavy UI frameworks.
+Mixfin is an independent fork of Litefin with visual integrations from Moonfin. The primary target is the LG webOS Normal IPK. See [LUNA.md](LUNA.md) for the interface staging process, test commands and compatibility notes. The original build system also contains other targets.
 
 It uses Webpack + Gulp for Smart TV bundles (8 variants across Tizen/webOS) and Tauri v2 for native Desktop and Android targets.
 
@@ -55,7 +55,7 @@ npm run package:tizen-normal-oblong            # Tizen Normal oblong icon packag
 npm run package:tizen-legacy                   # Tizen Legacy package (.wgt)
 npm run package:tizen-ultra-legacy             # Tizen Ultra-Legacy package (.wgt)
 npm run package:tizen-ultra-legacy-no-service  # Tizen Ultra-Legacy without service (Tizen 2.4)
-npm run package:tizen-test                     # Test build as Litefin-Tizen-Test.wgt
+npm run package:tizen-test                     # Test build as Mixfin-Tizen-Test.wgt
 npm run package:tizen-debug                    # Tizen WGT with debug symbols & source maps
 
 # Smart TVs - webOS Specific (.ipk)
@@ -86,7 +86,7 @@ npm run package:android-bundle-debug    # Android App Bundle (.aab) debug build
 npm run android:init                    # Initialize Tauri Android configuration
 
 # Web Client Plugin (Jellyfin Server)
-npm run package:plugin                  # Standard Web Client Plugin zip (Litefin.Client.Plugin_*.zip)
+npm run package:plugin                  # Standard Web Client Plugin zip (Mixfin.Client.Plugin_*.zip)
 npm run package:plugin-normal           # Normal variant plugin bundle
 npm run package:plugin-legacy           # Legacy variant plugin bundle (ES5 transpiled)
 npm run package:plugin-ultra-legacy     # Ultra-Legacy variant plugin bundle (vintage polyfills)
@@ -115,7 +115,7 @@ npm run locale:update  # Update locale coverage report
 
 ### Tests
 
-No test framework is configured. There are no test/spec files in the repository.
+Use Node’s test runner with `node --test --test-concurrency=1 tests/*.test.js`.
 
 ## Code Style Guidelines
 
@@ -199,7 +199,7 @@ log.verbose('message'); // Level 4 — verbose trace
 ```javascript
 /**
  * ============================================================================
- * Litefin Tizen - Module Description
+ * Mixfin - Module Description
  * ============================================================================
  */
 ```
@@ -264,7 +264,7 @@ log.verbose('message'); // Level 4 — verbose trace
 - **webOS adapter** (`src/webos/WebOSAdapter.js`) — webOS TV API, Luna Service calls for server discovery, file:// XHR loader.
 - **Tauri v2 Android Bridge** (`src-tauri/`) — Android Media3 ExoPlayer IPC, hardware Back button handling, media key event forwarding.
 - **Tauri v2 Desktop Bridge** (`src-tauri/`) — Window management (minimize, maximize, close, custom titlebar), keyboard accelerators, tray menu.
-- **Web & Server Plugin** (`server-plugin/`) — Embedded client build served by Jellyfin Server via `Litefin.Client.Plugin`.
+- **Web & Server Plugin** (`server-plugin/`) — Embedded client build served by Jellyfin Server via `Mixfin.Client.Plugin`.
 - Adapters are initialized in `App.js` — use platform singletons for platform-specific calls.
 
 ### Patterns & Best Practices

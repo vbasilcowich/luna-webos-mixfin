@@ -33,8 +33,8 @@ Mixfin es el nuevo valor predeterminado para perfiles que no tienen un tema expl
 | ![Paleta Mixfin](identity/Mixfin.png) | ![Paleta Laguna](identity/Laguna.png) |
 | **Cobre** | **Créditos en Acerca de** |
 | ![Paleta Cobre](identity/Cobre.png) | ![Versión y procedencia](identity/About.png) |
-| **Ajustes de vídeo de Litefin** | **Salvapantallas** |
-| ![Panel original con el símbolo de Mixfin](identity/Litefin.png) | ![Salvapantallas](identity/Saver.png) |
+| **Ajustes de vídeo de Mixfin** | **Salvapantallas** |
+| ![Panel original con el símbolo de Mixfin](identity/Player.png) | ![Salvapantallas](identity/Saver.png) |
 
 ## Alcance
 

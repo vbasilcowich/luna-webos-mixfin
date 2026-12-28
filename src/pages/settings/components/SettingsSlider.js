@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Slider Component
+ * Mixfin - Settings Slider Component
  * ============================================================================
  * Reusable range slider component for the Settings interface. Handles HTML
  * markup generation, visual fill progress synchronization, real-time value

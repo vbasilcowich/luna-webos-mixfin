@@ -8,7 +8,7 @@ import { buildLinkContext, buildProviderHref } from '../src/plugins/installed/md
  * MDBList Rating Links: Item Type Test Suite
  * ============================================================================
  * MDBList's cached data (CachedByItemId) has the IDs but not the item type.
- * Litefin only fetched the Jellyfin item when an ID was missing, so most items
+ * Mixfin only fetched the Jellyfin item when an ID was missing, so most items
  * were linked as movies: TMDb, Trakt and Metacritic links for shows, seasons
  * and episodes opened a different title or a "not found" page.
  *

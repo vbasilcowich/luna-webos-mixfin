@@ -925,7 +925,7 @@ export class WebOSPlayer {
          * segment length or runtime ticks (0)"). That covers Live TV channels
          * and in-progress recordings alike. The SDR entrance this bypass avoids
          * is only injected for HDR sources, and master.m3u8 playback is what
-         * Litefin used before this optimisation existed.
+         * Mixfin used before this optimisation existed.
          * ====================================================================
          */
         let streamUrl = options.url;
@@ -3566,7 +3566,7 @@ export class WebOSPlayer {
     _applyNativeSubtitleStyles(mediaId) {
         const sizeSetting = PlayerSettings.get('subtitleSize') || 'medium';
         // LG's native renderer has 5 coarse steps (0=Very Small..4=Very Large)
-        // that run larger than Litefin's DOM presets (LG 0 matches DOM Medium).
+        // that run larger than Mixfin's DOM presets (LG 0 matches DOM Medium).
         let fontSize = 0;
         switch (sizeSetting) {
             case 'smaller':

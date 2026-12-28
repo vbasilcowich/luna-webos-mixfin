@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Seerr Download Poller
+ * Mixfin - Seerr Download Poller
  * ============================================================================
  * Re-fetches a Seerr item on a timer while a download (or an approved request
  * waiting for the downloader) is in progress, and hands each fresh result to

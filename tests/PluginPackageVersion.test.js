@@ -5,7 +5,7 @@ import { resolvePluginVersion } from '../scripts/plugin-version.mjs';
 
 /**
  * ============================================================================
- * Litefin Client Plugin: Version and Caching Test Suite
+ * Mixfin Client Plugin: Version and Caching Test Suite
  * ============================================================================
  * 1. Beta (dev) builds were all published as 2.10.20, so Jellyfin never saw a
  *    newer one and kept the first install.

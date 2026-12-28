@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - PluginAPI
+ * Mixfin - PluginAPI
  * ============================================================================
  * The sandboxed API surface that each plugin receives via its init() call.
  * Plugins should ONLY interact with the app through this object — never

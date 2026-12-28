@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Jellyseerr Request Modal
+ * Mixfin - Jellyseerr Request Modal
  * ============================================================================
  * Detail sheet for a discovery item and request creation. For a series, loads
  * the season list and lets the viewer pick which seasons to request.

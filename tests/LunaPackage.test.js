@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
-test('Luna CX owns a distinct webOS application and service namespace', () => {
+test('Mixfin owns a distinct webOS application and service namespace', () => {
     const app = JSON.parse(read('appinfo.json'));
     const service = JSON.parse(read('services/services.json'));
     assert.equal(app.id, 'io.github.vbasilcowich.luna');

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Locale-Aware Text Comparison
+ * Mixfin - Locale-Aware Text Comparison
  * ============================================================================
  * Orders display names the way the current UI language does (pinyin for
  * Chinese, alphabet order for Cyrillic, gojūon for kana, natural numbers),

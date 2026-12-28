@@ -14,7 +14,7 @@ The Normal package built from [Mixfin 46eafdd9](https://github.com/vbasilcowich/
 | 4. Libraries and discovery | Retain library views, search and favorites. | Three video library styles, search and favorites rendered. Three music and three book layout options counted in source. |
 | 5. Details | Keep the ten detail layouts, including the Quick Look overlay. | Ten distinct screenshots. Audio and subtitle selection exercised with directional keys and OK in Frost. |
 | 6. Profiles and idle behavior | Preserve the setup wizard, profile chooser and screensaver. Reduce the texture budget for older browsers. | Preview, skip, profile selection screen, idle screen and wake exercised. Device memory use remains unmeasured. |
-| 7. Video and packaging | Send the selected version, tracks, queue and resume point to Litefin. Keep the earlier HTML interface as a fallback. | Direct MP4 playback, static MKV request, track indices, Back, player settings and three fallback runs checked. |
+| 7. Video and packaging | Send the selected version, tracks, queue and resume point to the player. Keep the earlier HTML interface as a fallback. | Direct MP4 playback, static MKV request, track indices, Back, player settings and three fallback runs checked. |
 
 ## What the 95% target measures
 
@@ -52,9 +52,9 @@ The [inventory](../../scripts/mixfin-inventory.mjs) compares the original and pa
 
 ## Featured bars
 
-| Moonfin | MakD |
+| Classic | MakD |
 | --- | --- |
-| ![Moonfin](Home-moonfin.png) | ![MakD](Home-makd.png) |
+| ![Classic](Home-classic.png) | ![MakD](Home-makd.png) |
 
 | Bookshelf | Gallery |
 | --- | --- |
@@ -106,8 +106,8 @@ The [inventory](../../scripts/mixfin-inventory.mjs) compares the original and pa
 | --- | --- |
 | ![Audio selector](Audio.png) | ![Subtitle selector](Subtitles.png) |
 
-| Selected streams | Litefin player settings |
+| Selected streams | Mixfin player settings |
 | --- | --- |
-| ![Selected streams](Selected.png) | ![Litefin player settings](Litefin.png) |
+| ![Selected streams](Selected.png) | ![Mixfin player settings](Player.png) |
 
 Gallery screenshots by Mixfin contributors, incorporating artwork and interface elements from Moonfin Smart TV and Jellyfin UX, distributed under [CC BY-SA 4.0](../../licenses/Jellyfin-UX-CC-BY-SA-4.0.txt). See [third-party notices](../../licenses/README.md).

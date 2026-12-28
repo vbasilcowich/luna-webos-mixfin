@@ -15,7 +15,7 @@ using Newtonsoft.Json.Linq;
 /// ============================================================================
 /// File Transformation Hosted Service
 /// ============================================================================
-/// Hosted service that automatically registers Litefin's file transformations
+/// Hosted service that automatically registers Mixfin's file transformations
 /// with the Jellyfin File Transformation plugin when the server boots or plugin loads.
 /// Enables seamless zero-config injection of the top bar quick launcher.
 /// ============================================================================
@@ -40,7 +40,7 @@ public class FileTransformationHostedService : IHostedService
     /// <returns>Completed task.</returns>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Litefin: Auto-registering web file transformations.");
+        _logger.LogInformation("Mixfin: Auto-registering web file transformations.");
 
         try
         {
@@ -48,7 +48,7 @@ public class FileTransformationHostedService : IHostedService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Litefin: Failed to auto-register file transformations.");
+            _logger.LogError(ex, "Mixfin: Failed to auto-register file transformations.");
         }
 
         return Task.CompletedTask;
@@ -66,7 +66,7 @@ public class FileTransformationHostedService : IHostedService
     /// </summary>
     private void RegisterTransformation()
     {
-        // Prepare registration payload pointing to Litefin's IndexHtml transformation callback
+        // Prepare registration payload pointing to Mixfin's IndexHtml transformation callback
         var payload = new JObject
         {
             { "id", "b4a2c918-0002-4d92-a1b8-6e54f0a9d123" },
@@ -84,7 +84,7 @@ public class FileTransformationHostedService : IHostedService
         if (ftAssembly == null)
         {
             _logger.LogInformation(
-                "Litefin: File Transformation plugin not detected. Automatic top bar button injection is dormant. " +
+                "Mixfin: File Transformation plugin not detected. Automatic top bar button injection is dormant. " +
                 "To enable automatic injection into Jellyfin Web, install File Transformation from https://github.com/IAmParadox27/jellyfin-plugin-file-transformation");
             return;
         }
@@ -96,7 +96,7 @@ public class FileTransformationHostedService : IHostedService
         if (pluginInterfaceType == null)
         {
             _logger.LogWarning(
-                "Litefin: File Transformation PluginInterface type not found. " +
+                "Mixfin: File Transformation PluginInterface type not found. " +
                 "Ensure File Transformation plugin is v2.2.1.0 or newer.");
             return;
         }
@@ -105,6 +105,6 @@ public class FileTransformationHostedService : IHostedService
         pluginInterfaceType.GetMethod("RegisterTransformation")
             ?.Invoke(null, new object?[] { payload });
 
-        _logger.LogInformation("Litefin: Successfully registered index.html top bar transformation.");
+        _logger.LogInformation("Mixfin: Successfully registered index.html top bar transformation.");
     }
 }

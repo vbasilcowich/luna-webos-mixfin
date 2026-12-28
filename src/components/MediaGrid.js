@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - MediaGrid Component
+ * Mixfin - MediaGrid Component
  * ============================================================================
  * Reusable grid component for displaying media items (Movies, Shows, Episodes).
  * Handles rendering, "See More" expansion, and basic focus rendering support.

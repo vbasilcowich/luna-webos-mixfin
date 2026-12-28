@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Screen Sections Plugin
+ * Mixfin - Home Screen Sections Plugin
  * ============================================================================
  * Settings → Plugins entry for the Home Screen Sections server plugin
  * (IAmParadox27/jellyfin-plugin-home-sections). Enabling it adds the rows

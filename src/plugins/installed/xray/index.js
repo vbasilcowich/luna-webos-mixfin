@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - X-Ray Plugin
+ * Mixfin - X-Ray Plugin
  * ============================================================================
  * Lists who is in the current scene while the player controls are visible or
  * the video is paused. Needs the X-Ray server plugin, which recognises the

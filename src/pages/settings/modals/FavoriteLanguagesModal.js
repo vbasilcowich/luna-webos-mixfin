@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Favorite Languages Modal Controller
+ * Mixfin - Favorite Languages Modal Controller
  * ============================================================================
  * Manages the interactive dialog allowing users to pick favorite languages:
  * - Real-time keyword filter across names, native names, and ISO codes

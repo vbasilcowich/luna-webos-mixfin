@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Hero Carousel Component
+ * Mixfin - Hero Carousel Component
  * ============================================================================
  * A premium auto-scrolling hero section for the HomePage.
  * Handles content rendering, state transitions, and TV focus management.

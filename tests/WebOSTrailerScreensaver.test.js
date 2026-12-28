@@ -9,7 +9,7 @@ import vm from 'node:vm';
  * ============================================================================
  * Remote trailers play YouTube inside an iframe. webOS only holds off its
  * screensaver for full-screen video the app plays itself, and the trailer sends
- * none of the player:* events, so the TV's screensaver (and Litefin's own one)
+ * none of the player:* events, so the TV's screensaver (and Mixfin's own one)
  * started in the middle of a trailer.
  *
  * TrailerPlayer now reports trailer:playing / trailer:paused / trailer:stopped;
@@ -312,10 +312,10 @@ test('TrailerPlayer: closing reports trailer:stopped and stops listening for app
 });
 
 // ============================================================================
-// ScreensaverManager (Litefin's own screensaver)
+// ScreensaverManager (Mixfin's own screensaver)
 // ============================================================================
 
-test("ScreensaverManager: Litefin's screensaver stays off while a trailer plays", () => {
+test("ScreensaverManager: Mixfin's screensaver stays off while a trailer plays", () => {
     const eventBus = createEventBus();
     const methods = buildMethods(screensaverSource, ['init() {', '_checkIdleTime() {'], {
         eventBus,

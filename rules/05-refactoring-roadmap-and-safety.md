@@ -1,4 +1,4 @@
-# Litefin Refactoring Roadmap & Zero-Regression Safety Protocol
+# Mixfin Refactoring Roadmap & Zero-Regression Safety Protocol
 
 ## 1. Strategic Principles of the Great Refactor
 Refactoring a codebase that targets 12 years of Smart TV platforms with single-core ARM CPUs and tight memory budgets cannot be done as a "big bang" rewrite. A single subtle regression in event handling, DOM recycling, or transpilation can crash ultra-legacy devices or cause severe memory leaks.

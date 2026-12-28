@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - EPG Grid Component
+ * Mixfin - EPG Grid Component
  * ============================================================================
  * High-performance, virtualized EPG grid for TV interfaces.
  * Uses a double-virtualization strategy (vertical for channels, horizontal

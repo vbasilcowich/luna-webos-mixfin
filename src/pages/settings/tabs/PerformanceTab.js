@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Performance Tab Controller
+ * Mixfin - Performance Tab Controller
  * ============================================================================
  * Manages rendering optimization, hardware acceleration flags, vertical and
  * horizontal animation loops, scroll alignment, blurhash backdrop decoding,
@@ -109,7 +109,7 @@ ${tizenDisplaySetting}
                 </div>
 
                 <div class="setting-item">
-                    <div class="setting-label"><span class="setting-name" data-i18n="LabelUseBatchLatestPlugin">${i18n.t('LabelUseBatchLatestPlugin') || 'Use Plugin for Home Libraries'}</span><span class="setting-description" data-i18n="UseBatchLatestPluginDescription">${i18n.t('UseBatchLatestPluginDescription') || 'Fetch all home screen library rows in a single batched HTTP request via the Litefin plugin.'}</span></div>
+                    <div class="setting-label"><span class="setting-name" data-i18n="LabelUseBatchLatestPlugin">${i18n.t('LabelUseBatchLatestPlugin') || 'Use Plugin for Home Libraries'}</span><span class="setting-description" data-i18n="UseBatchLatestPluginDescription">${i18n.t('UseBatchLatestPluginDescription') || 'Fetch all home screen library rows in a single batched HTTP request via the plugin.'}</span></div>
                     <div class="setting-control"><button class="toggle-switch ${storage.getItem('pref:useBatchLatestPlugin') !== 'false' ? 'active' : ''}" id="toggle-use-batch-latest-plugin" tabindex="0"></button></div>
                 </div>
 
@@ -187,7 +187,7 @@ ${tizenDisplaySetting}
                                 label: i18n.t('ScrollAlignmentBottom') || 'Bottom (Default - Minimal Scrolling)'
                             },
                             { value: 'middle', label: i18n.t('ScrollAlignmentMiddle') || 'Middle (Centered)' },
-                            { value: 'top', label: i18n.t('ScrollAlignmentTop') || 'Top (Classic Litefin)' }
+                            { value: 'top', label: i18n.t('ScrollAlignmentTop') || 'Top (Classic Mixfin)' }
                         ],
                         scrollAlignment
                     )}</div>

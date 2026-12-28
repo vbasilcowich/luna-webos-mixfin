@@ -38,7 +38,7 @@ function getStatus() {
         .filter(f => f.endsWith('.json') && f !== 'en-us.json')
         .sort();
 
-    console.log(`\n${c.bold}${c.cyan}Litefin Translation Status${c.reset}`);
+    console.log(`\n${c.bold}${c.cyan}Mixfin Translation Status${c.reset}`);
     console.log(`${c.grey}Source: en-us.json (${totalKeys} keys)${c.reset}\n`);
 
     const TECHNICAL_KEYS = [

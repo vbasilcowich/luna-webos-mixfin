@@ -1,6 +1,8 @@
 # Localization
 
-Litefin supports full multi-language localization through flat JSON locale files. The **Translation Manager** resolves keys at runtime, supports interpolation placeholders (`{0}`, `{1}`, …), and handles Right-to-Left (RTL) layout switching automatically.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
+
+Mixfin supports full multi-language localization through flat JSON locale files. The **Translation Manager** resolves keys at runtime, supports interpolation placeholders (`{0}`, `{1}`, …), and handles Right-to-Left (RTL) layout switching automatically.
 
 ## File Structure
 
@@ -20,7 +22,7 @@ File names map directly to language codes (e.g. `pt-br.json` for Brazilian Portu
 
 - **Keys** are PascalCase and describe the UI element or context (e.g. `ButtonSignIn`, `HeaderCastAndCrew`, `LabelAudioCodec`).
 - **Interpolation** uses positional placeholders: `"BirthDateValue": "Born: {0}"`.
-- **Section comments** use a leading underscore key with an empty value to group entries: `"_Litefin Specific Keys": ""`. These are ignored by all tooling.
+- **Section comments** use a leading underscore key with an empty value to group entries: `"_Mixfin Specific Keys": ""`. These are ignored by all tooling.
 
 ## Contributing a Translation
 
@@ -105,7 +107,7 @@ The script exits with code `1` if any issues are found, making it suitable for u
 
 ## Maintenance & Synchronization
 
-Beyond checking for errors, Litefin provides tools to automatically maintain the structure and metadata of locale files.
+Beyond checking for errors, Mixfin provides tools to automatically maintain the structure and metadata of locale files.
 
 ### 1. Synchronization (Structural Parity)
 
@@ -120,7 +122,7 @@ npm run local:sync
 
 **What it does:**
 -   **Enforces Order**: Alphabetizes keys within their specific sections (Shared vs. Specific).
--   **Maintains Markers**: Preserves file comments like `_Litefin Specific Keys`.
+-   **Maintains Markers**: Preserves file comments like `_Mixfin Specific Keys`.
 -   **Injects Missing Keys**: Adds keys present in English but missing from a locale, using the English string as a temporary fallback.
 -   **Preserves Translations**: Does **not** overwrite existing translations.
 

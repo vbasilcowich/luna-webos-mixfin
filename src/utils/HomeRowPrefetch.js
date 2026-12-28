@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Home Row Prefetch Coordinator
+ * Mixfin - Home Row Prefetch Coordinator
  * ============================================================================
  * Fires the Continue Watching / Next Up requests at the earliest moment the
  * app knows it will land on the home page, so their network round-trips
@@ -44,7 +44,7 @@ let store = null;
  *
  * - Explicit 'true' always enables merged rows.
  * - Explicit 'false' honors the user's choice for separate rows.
- * - When unset (null), automatically enables merged rows whenever the Litefin
+ * - When unset (null), automatically enables merged rows whenever the Mixfin
  *   companion plugin is confirmed or persisted as installed on the server.
  *
  * @returns {boolean}

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Dropdown Dispatcher Controller
+ * Mixfin - Settings Dropdown Dispatcher Controller
  * ============================================================================
  * Coordinates dropdown selection events, async options population, and executes
  * targeted preference persistence, hardware decoder updates, and state cache invalidations.

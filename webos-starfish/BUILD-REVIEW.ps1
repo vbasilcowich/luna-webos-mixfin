@@ -40,9 +40,9 @@ try {
         $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
         & npm.cmd run "package:webos-$Frontend"; Check-Exit 'webOS experimental package'
         $variant = (Get-Culture).TextInfo.ToTitleCase($Frontend)
-        $ipk = Join-Path $src "Litefin-$version-webOS-$variant.ipk"
+        $ipk = Join-Path $src "Mixfin-$version-webOS-$variant.ipk"
         if (!(Test-Path -LiteralPath $ipk)) { throw "Missing IPK: $ipk" }
-        $output = Join-Path $dest "Litefin-$version-webOS-Starfish-Experimental-$variant.ipk"
+        $output = Join-Path $dest "Mixfin-$version-webOS-Starfish-Experimental-$variant.ipk"
         & wsl.exe python3 (To-WslPath (Join-Path $sf 'VERIFY-AND-FIX-IPK.py')) (To-WslPath $ipk) (To-WslPath $output); Check-Exit 'Package checks'
         Write-Host "READY: $output" -ForegroundColor Green
     } finally { Pop-Location }

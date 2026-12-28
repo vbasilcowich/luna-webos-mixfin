@@ -9,7 +9,7 @@ api_version: "9.0"
 build_type: Debug
 
 # Output name for application
-output_name: Litefin
+output_name: Mixfin
 
 # Output path for build
 output_path: ""

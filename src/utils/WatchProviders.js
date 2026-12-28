@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Streaming availability presentation shared by title details pages
+ * Mixfin - Streaming availability presentation shared by title details pages
  * ============================================================================
  */
 

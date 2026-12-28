@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Display Tab Controller
+ * Mixfin - Display Tab Controller
  * ============================================================================
  * Handles UI display preferences, themes, accent colors, icons, interface scaling,
  * typography, screensaver modes, and WOL settings:

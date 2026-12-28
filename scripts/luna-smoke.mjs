@@ -414,7 +414,7 @@ try {
                 assert.equal(requests[0]?.path, '/Videos/' + movies[1].Id + '/stream.mkv');
                 assert.equal(requests[0]?.static?.toLowerCase(), 'true');
                 const manifest = JSON.parse(readFileSync(resolve(root, 'appinfo.json'), 'utf8'));
-                assert.ok(clients.has('Litefin ' + manifest.version), 'unexpected embedded player version');
+                assert.deepEqual([...clients], ['Mixfin for webOS ' + manifest.version]);
                 console.log('Mock clients', [...clients]);
             } else assert.equal(profile.DirectPlayProfiles.length, 0);
             const hls = profile.TranscodingProfiles.filter((row) => row.Protocol === 'hls');
@@ -429,6 +429,9 @@ try {
                 'OK: TrueHD', trueHdDirect ? 'native MKV' : 'Auto',
                 'PlaybackInfo, subtitles off, HLS candidates', hls.map((row) => row.AudioCodec)
             );
+        } else if (process.argv.includes('--about')) {
+            const { about } = await import('./mixfin-about.mjs');
+            await about({ page, entry, press, capture, errors });
         } else if (checkChapters) {
             const { chapters } = await import('./mixfin-gallery.mjs');
             await chapters({ page, entry, movies, capture, errors });
@@ -443,7 +446,10 @@ try {
         if (!noHero) await visible('.hero-item.active');
         await page.waitForTimeout(1400);
         assert.equal(await page.locator('html').getAttribute('data-platform'), 'webos');
-        if (noHero) {
+        if (process.argv.includes('--about')) {
+            const { fallbackAbout } = await import('./mixfin-about.mjs');
+            await fallbackAbout({ page, capture, errors });
+        } else if (noHero) {
             await press('ArrowUp');
             await visible('.luna-nav .focused');
             await capture('SinCarrusel');

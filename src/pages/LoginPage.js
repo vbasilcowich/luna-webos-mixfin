@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Login Page
+ * Mixfin - Login Page
  * ============================================================================
  * Server connection and user authentication flow.
  * Steps: 1) Enter server URL -> 2) Select user -> 3) Enter password
@@ -119,9 +119,9 @@ class LoginPage extends Page {
                     <div class="login-header">
                         <div class="login-logo-container">
                             ${logoSvg}
-                            ${platformInfo.isWebOS ? '' : '<h1 class="login-logo">Litefin</h1>'}
+                            ${platformInfo.isWebOS ? '' : '<h1 class="login-logo">Mixfin</h1>'}
                         </div>
-                        <p class="login-tagline" data-i18n="LitefinTagline">${i18n.t('LitefinTagline')}</p>
+                        <p class="login-tagline" data-i18n="MixfinTagline">${i18n.t('MixfinTagline')}</p>
                     </div>
 
                     <!-- Server URL Form -->
@@ -318,9 +318,9 @@ class LoginPage extends Page {
                     <div class="login-header">
                         <div class="login-logo-container">
                             ${logoSvg}
-                            ${platformInfo.isWebOS ? '' : '<h1 class="login-logo">Litefin</h1>'}
+                            ${platformInfo.isWebOS ? '' : '<h1 class="login-logo">Mixfin</h1>'}
                         </div>
-                        <p class="login-tagline" data-i18n="LitefinTagline">${i18n.t('LitefinTagline')}</p>
+                        <p class="login-tagline" data-i18n="MixfinTagline">${i18n.t('MixfinTagline')}</p>
                     </div>
 
                     <!-- ── Right pane: interactive sections ──────────────── -->
@@ -532,7 +532,7 @@ class LoginPage extends Page {
         if (platformInfo.isWebOS) {
             return '<img src="assets/mixfin/wordmark.webp" width="400" height="90" alt="Mixfin" />';
         }
-        return `<img src="assets/icon-130.png" class="login-logo-img" alt="Litefin Logo" />`;
+        return `<img src="assets/icon-130.png" class="login-logo-img" alt="Mixfin Logo" />`;
     }
 
     onMounted() {

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Logo Screensaver
+ * Mixfin - Logo Screensaver
  * ============================================================================
  * Displays a bouncing/animating logo when the app is idle (unauthenticated)
  * Ported from jellyfin-web.

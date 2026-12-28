@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - ImageCache
+ * Mixfin - ImageCache
  * ============================================================================
  * Lightweight homepage image pre-warmer using the browser's native HTTP cache.
  *

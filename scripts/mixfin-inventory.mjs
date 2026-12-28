@@ -30,6 +30,23 @@ registerHooks({
 });
 const baseline = (await import(ref)).SETTINGS_SCHEMA;
 const integrated = (await load(schema)).SETTINGS_SCHEMA;
+// Exercise the actual staged menu, including what its QR dialogs would open.
+const { links, origins } = await load('src/mixfin/Mixfin.js');
+const about = integrated.find((c) => c.id === 'about').subcategories.find((s) => s.id === 'about').rows;
+const row = (id) => about.find((r) => r.id === id);
+globalThis.MIXFIN_VERSION = JSON.parse(built('package.json')).version;
+assert.equal(row('appVersion').value(), JSON.parse(readFileSync('appinfo.json')).version);
+assert.equal(row('mixfinOrigins').text(), origins('en-US'));
+assert.equal(row('joinDiscord'), undefined);
+assert.equal(row('supportMoonfin'), undefined);
+for (const [id, url] of Object.entries({
+    sourceCode: links.repo, reportIssue: links.issues, licenses: links.notices, privacyPolicy: links.privacy
+})) {
+    let result;
+    row(id).action({ actions: { openQrLink: (...args) => { result = args; } } });
+    assert.deepEqual(result, [row(id).label(), url, 'setting-' + id]);
+    assert.doesNotMatch(row(id).desc(), /moonfin|litefin/i);
+}
 const pages = (code) =>
     [...code.matchAll(/\{ path: '([^']+)', component: (\w+)/g)]
         .filter((match) => match[2] !== 'Player')
@@ -107,7 +124,11 @@ for (const file of [
     'src/ui/components/settings/LivePreview.jsx',
     'src/ui/components/account/setupSteps.js'
 ]) {
-    assert.ok(built(file) === source(file), file);
+    const expected = source(file)
+        .replace('"displayName": "Moonfin"', '"displayName": "Midnight"')
+        .replaceAll("$L('Moonfin')", "$L('Classic')")
+        .replaceAll("$L('Moonfin ", "$L('Mixfin ");
+    assert.equal(built(file), expected, file);
 }
 // The detail page only passes the media type to the section visibility filter.
 const details = 'src/pages/Details/Details.jsx';
@@ -118,14 +139,14 @@ assert.equal(
         'const shown = sectionVisibility(s.hiddenDetailSectionsTv, t)'
     )
 );
-// The only wizard edits are a decorative mark and its inset in the progress bar.
+// Allow the brand label, decorative mark and its inset in the progress bar.
 const wizard = 'src/pages/Shell/SetupWizard.jsx';
 assert.equal(
     built(wizard)
         .replace('178 + n * 80', '96 + n * 80')
         .replace('178 + i * 80', '96 + i * 80')
         .replace('        <view x={90} y={54} width={70} height={70} src="loading/moonfin-logo-110.webp" />\n', ''),
-    source(wizard)
+    source(wizard).replace('unlocks more of Moonfin', 'unlocks more of Mixfin')
 );
 assert.ok(!built('src/routes.js').includes('/pages/Player/Player.jsx'));
 assert.ok(built('src/routes.js').includes('./mixfin/Player.jsx'));

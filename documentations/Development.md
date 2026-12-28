@@ -1,6 +1,8 @@
 # Development
 
-Litefin uses a modern web development stack optimized for generating ultra-compatible TV bundles, native Android APKs/AABs, and desktop installers.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
+
+Mixfin uses a modern web development stack optimized for generating ultra-compatible TV bundles, native Android APKs/AABs, and desktop installers.
 
 ## Build Pipeline
 
@@ -46,7 +48,7 @@ The project uses **Webpack** (multi-target configurations) for bundling, **Gulp*
 | `npm run package:tizen-legacy`                  | Tizen WGT (Legacy)                                              |
 | `npm run package:tizen-ultra-legacy`            | Tizen WGT (Ultra-Legacy)                                        |
 | `npm run package:tizen-ultra-legacy-no-service` | Tizen WGT (Ultra-Legacy without service for Tizen 2.4)          |
-| `npm run package:tizen-test`                    | Litefin-Tizen-Test.wgt (Normal variant)                         |
+| `npm run package:tizen-test`                    | Mixfin-Tizen-Test.wgt (Normal variant)                         |
 | `npm run package:tizen-debug`                   | Tizen WGT with debug symbols and source maps                    |
 | `npm run package:webos-modern`                  | webOS IPK (Modern)                                              |
 | `npm run package:webos-normal`                  | webOS IPK (Normal)                                              |
@@ -83,7 +85,7 @@ The project uses **Webpack** (multi-target configurations) for bundling, **Gulp*
 
 | Command                               | Output                                                                   |
 | ------------------------------------- | ------------------------------------------------------------------------ |
-| `npm run package:plugin`              | Standard Web Client Plugin zip (`Litefin.Client.Plugin_*.zip`)           |
+| `npm run package:plugin`              | Standard Web Client Plugin zip (`Mixfin.Client.Plugin_*.zip`)           |
 | `npm run package:plugin-normal`       | Normal variant plugin bundle (Chromium 63+ partial transpilation)        |
 | `npm run package:plugin-legacy`       | Legacy variant plugin bundle (ES5 transpilation for older browsers)      |
 | `npm run package:plugin-ultra-legacy` | Ultra-Legacy variant plugin bundle (heavy polyfills for vintage engines) |
@@ -163,4 +165,4 @@ The project uses **Webpack** (multi-target configurations) for bundling, **Gulp*
 
 ### Jellyfin Web Plugin
 
-- **Installation**: Sideload repository manifest or extract `Litefin.Client.Plugin_*.zip` into the Jellyfin server `plugins/Litefin_Client` directory and restart the server.
+- **Installation**: Sideload repository manifest or extract `Mixfin.Client.Plugin_*.zip` into the Jellyfin server `plugins/Litefin_Client` directory and restart the server.

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Player - Subtitle Download Modal
+ * Mixfin Player - Subtitle Download Modal
  * ============================================================================
  * Allows searching and downloading remote subtitles directly inside the player
  * during active playback.

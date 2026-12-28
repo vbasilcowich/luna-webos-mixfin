@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - CameraAnimator (compositor-driven scroll motion)
+ * Mixfin - CameraAnimator (compositor-driven scroll motion)
  * ============================================================================
  * Moves page and row content with Web Animations on `transform`, which the
  * browser runs on the compositor thread. The motion keeps going at full frame

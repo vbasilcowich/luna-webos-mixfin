@@ -304,7 +304,7 @@ test('PerformanceReportCollector: Build formatted report output (ASCII text & JS
     assert.ok(report.json, 'Structured JSON telemetry bundle generated');
 
     // Verify sections in text report
-    assert.ok(report.text.includes('LITEFIN PERFORMANCE DIAGNOSTIC AUDIT REPORT'), 'Includes header title');
+    assert.ok(report.text.includes('MIXFIN PERFORMANCE DIAGNOSTIC AUDIT REPORT'), 'Includes header title');
     assert.ok(report.text.includes('1. HARDWARE, DISPLAY & ENVIRONMENT'), 'Includes Section 1');
     assert.ok(report.text.includes('2. CORE WEB VITALS & LOAD TIMING'), 'Includes Section 2');
     assert.ok(report.text.includes('3. FRAMERATE & REFRESH PACING TELEMETRY'), 'Includes Section 3');
@@ -372,7 +372,7 @@ test('PerformanceDiagnosticLauncher: Performance collector state and facades', a
     const uploadRes = await uploadPerformanceReport('test_report.txt');
     assert.ok(uploadRes.success, 'Upload facade reports success');
     assert.equal(uploadedFilename, 'test_report.txt');
-    assert.ok(uploadedContent.includes('LITEFIN PERFORMANCE DIAGNOSTIC AUDIT REPORT'));
+    assert.ok(uploadedContent.includes('MIXFIN PERFORMANCE DIAGNOSTIC AUDIT REPORT'));
 
     // Toggle off
     const disabled = await togglePerformanceCollector(false);

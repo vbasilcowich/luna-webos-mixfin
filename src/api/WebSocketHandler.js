@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - WebSocket Handler
+ * Mixfin - WebSocket Handler
  * ============================================================================
  * Processes incoming WebSocket commands from Jellyfin server.
  * Enables remote control from Jellyfin dashboard (pause, stop, messages, etc.)

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Player Tab Controller
+ * Mixfin - Player Tab Controller
  * ============================================================================
  * Orchestrates playback settings, video backends, hardware codec passthrough,
  * bitrate/resolution caps, audio stream selection, OSD options, and buffering.
@@ -321,7 +321,7 @@ export class PlayerTab {
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="LabelResumeRewindLength">${i18n.t('LabelResumeRewindLength') || 'Resume rewind'}</span><span class="setting-description" data-i18n="ResumeRewindDurationDescription">${i18n.t('ResumeRewindDurationDescription') || 'Rewind playback slightly when resuming an in-progress video to review the previous scene.'}</span></div><div class="setting-control">${this._drop('resume-rewind-select', [{ value: 0, label: i18n.t('None') || 'None' }, ...MS_OPTS([5, 10, 15, 20, 30])], PlayerSettings.get('resumeRewindLength') || 0)}</div></div>
 
                 <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="PlayNextEpisodeAutomatically">${i18n.t('PlayNextEpisodeAutomatically')}</span><span class="setting-description" data-i18n="AutoPlayNextDescription">${i18n.t('AutoPlayNextDescription')}</span></div><div class="setting-control"><button class="toggle-switch ${PlayerSettings.get('enableNextEpisodeAutoPlay') ? 'active' : ''}" id="toggle-auto-next" data-setting="enableNextEpisodeAutoPlay" tabindex="0"></button></div></div>
-                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="WatchedThreshold">${i18n.t('WatchedThreshold') || 'Mark as Watched Threshold'}</span><span class="setting-description" data-i18n="WatchedThresholdDescription">${i18n.t('WatchedThresholdDescription') || 'Choose the completion percentage required to mark an item as watched. Litefin defaults to 80% to accommodate credit and ending sequences, or you can respect your Jellyfin server setting.'}</span></div><div class="setting-control">${this._drop(
+                <div class="setting-item"><div class="setting-label"><span class="setting-name" data-i18n="WatchedThreshold">${i18n.t('WatchedThreshold') || 'Mark as Watched Threshold'}</span><span class="setting-description" data-i18n="WatchedThresholdDescription">${i18n.t('WatchedThresholdDescription') || 'Choose the completion percentage required to mark an item as watched. Mixfin defaults to 80% to accommodate credit and ending sequences, or you can respect your Jellyfin server setting.'}</span></div><div class="setting-control">${this._drop(
                     'watched-threshold-select',
                     [
                         {
@@ -330,7 +330,7 @@ export class PlayerTab {
                         },
                         {
                             value: '80',
-                            label: i18n.t('OptionWatchedThreshold80') || '80% (Litefin Default - Credits friendly)'
+                            label: i18n.t('OptionWatchedThreshold80') || '80% (Mixfin Default - Credits friendly)'
                         },
                         { value: '85', label: i18n.t('OptionWatchedThreshold85') || '85%' },
                         { value: '90', label: i18n.t('OptionWatchedThreshold90') || '90%' },

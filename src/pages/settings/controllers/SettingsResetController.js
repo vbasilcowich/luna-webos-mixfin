@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Reset & Hard-Reload Controller
+ * Mixfin - Settings Reset & Hard-Reload Controller
  * ============================================================================
  * Manages cold-start application reload navigations and system reset workflows.
  * Ensures complete module re-initialization on Smart TV webviews (Tizen and webOS)

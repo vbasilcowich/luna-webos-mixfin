@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Performance Operation Marker Bridge
+ * Mixfin - Performance Operation Marker Bridge
  * ============================================================================
  * Ultra-lightweight marker bridge invoked from hot UI/navigation entry points
  * so PerformanceReportCollector can attribute main-thread long tasks to the

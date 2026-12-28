@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin — Base Profile Helpers
+ * Mixfin — Base Profile Helpers
  * ============================================================================
  * Shared logic for building basic profile components (like Subtitles)
  * that are common across Tizen, WebOS, and Web platforms.

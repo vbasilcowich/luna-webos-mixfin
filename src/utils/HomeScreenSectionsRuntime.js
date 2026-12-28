@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Home Screen Sections Runtime Wiring
+ * Mixfin - Home Screen Sections Runtime Wiring
  * ============================================================================
  *
  * Connects the dependency-free Home Screen Sections provider to the app's API
@@ -17,7 +17,7 @@ import { createHomeScreenSectionsProvider } from './HomeScreenSections.js';
 const log = logger.create('HomeScreenSections');
 
 /**
- * Whether Seerr can be used in Litefin. Imported on demand like in the Sidebar
+ * Whether Seerr can be used in Mixfin. Imported on demand like in the Sidebar
  * so the Home chunk does not pull in the Seerr client. Never rejects.
  * @returns {Promise<boolean>}
  */

@@ -1,7 +1,7 @@
-# Litefin JavaScript & DOM Performance Rules (WebKit 538.1 to Chromium 130)
+# Mixfin JavaScript & DOM Performance Rules (WebKit 538.1 to Chromium 130)
 
 ## 1. Runtime Compatibility Boundaries
-Litefin runs across browser engines spanning 12+ years of web evolution:
+Mixfin runs across browser engines spanning 12+ years of web evolution:
 - **Ultra-Legacy:** `AppleWebKit/538.1` (Tizen 2.3/2.4, webOS 1.0–2.x, Chrome 26–38 equivalents)
 - **Mid-Legacy:** `Chromium 53–79` (Tizen 3.0–5.5, webOS 3.5–5.0)
 - **Modern:** `Chromium 84–130+` (Tizen 6.0+, webOS 6.0+, Desktop Tauri, Android)
@@ -17,7 +17,7 @@ Litefin runs across browser engines spanning 12+ years of web evolution:
 The following browser APIs are non-existent or catastrophically slow on Tier 1 and Tier 2 engines:
 - **BANNED without explicit polyfill:** `ResizeObserver`, `MutationObserver`, `AbortController`, `IntersectionObserver`.
 - **BANNED on DOM collections:** `NodeList.prototype.forEach()`, `HTMLCollection.prototype.forEach()`. Always use standard `for (let i = 0; i < list.length; i++)` or `Array.from()`.
-- **BANNED DOM methods:** `Element.prototype.closest()`, `Element.prototype.matches()` (unless using Litefin's `DomPolyfills.js` wrappers).
+- **BANNED DOM methods:** `Element.prototype.closest()`, `Element.prototype.matches()` (unless using Mixfin's `DomPolyfills.js` wrappers).
 - **Feature-gated only:** `img.decode()` must always be wrapped in `if (typeof img.decode === 'function')`.
 - **Event Listener Options:** Never pass `{ passive: true }` or `{ once: true }` directly to `addEventListener` without feature-detecting option support; WebKit 538.1 interprets the options object as `useCapture = true`.
 

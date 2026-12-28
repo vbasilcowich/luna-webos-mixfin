@@ -539,7 +539,7 @@ export const MediaHelper = {
         //   /Videos/{itemId}/{mediaSourceId}/Subtitles/{index}/{startPositionTicks}/Stream.{format}
         //
         // Jellyfin's SubtitleService shifts every cue timestamp backwards by
-        // startPositionTicks when this segment is non-zero. Since Litefin fetches
+        // startPositionTicks when this segment is non-zero. Since Mixfin fetches
         // and parses external text subtitles into memory once for the stream lifetime,
         // baked-in cue offsets permanently corrupt the subtitle clock on any seek.
         //

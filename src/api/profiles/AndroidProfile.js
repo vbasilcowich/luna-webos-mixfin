@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin — Android Device Profile (Media3 ExoPlayer)
+ * Mixfin — Android Device Profile (Media3 ExoPlayer)
  * ============================================================================
  * Generates Jellyfin DeviceProfile configurations tailored specifically for
  * Android and Android TV runtimes utilizing native Media3 ExoPlayer.
@@ -594,7 +594,7 @@ export function buildJellyfinProfile(options = {}) {
         120000000
     );
     const profile = {
-        Name: `Litefin Android (Media3 ExoPlayer)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
+        Name: `Mixfin Android (Media3 ExoPlayer)${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
         MaxStreamingBitrate: effectiveBitrate,
         MaxStaticBitrate: effectiveBitrate,
         MusicStreamingTranscodingBitrate: 320000,

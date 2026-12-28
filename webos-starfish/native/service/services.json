@@ -1,12 +1,12 @@
 {
   "id": "org.litefin.starfish.starfish",
-  "description": "Litefin integrated Starfish playback service",
+  "description": "Mixfin integrated Starfish playback service",
   "engine": "native",
   "executable": "starfish-probe",
   "services": [
     {
       "name": "org.litefin.starfish.starfish",
-      "description": "Litefin integrated Starfish playback service",
+      "description": "Mixfin integrated Starfish playback service",
       "commands": [
         {
           "name": "ping",

@@ -18,9 +18,9 @@ import java.util.concurrent.Executors
 
 /**
  * =============================================================================
- * Litefin - Android Launcher & TV Home Screen Manager
+ * Mixfin - Android Launcher & TV Home Screen Manager
  * =============================================================================
- * Bridges Litefin's Continue Watching and Next Up rows directly into native
+ * Bridges Mixfin's Continue Watching and Next Up rows directly into native
  * Android launchers across TV and mobile form factors:
  *
  * 1. Android TV & Google TV "Play Next" (Watch Next) System Row:
@@ -29,7 +29,7 @@ import java.util.concurrent.Executors
  *    - Syncs engagement timestamps to maintain accurate chronological ordering.
  *
  * 2. Android TV Dedicated Preview Channels:
- *    - Establishes and manages a dedicated Litefin channel via [TvContract.Channels]
+ *    - Establishes and manages a dedicated Mixfin channel via [TvContract.Channels]
  *      and publishes content cards to [TvContract.PreviewPrograms].
  *    - Automatically requests browsable channel visibility on Android 8.0+.
  *
@@ -47,11 +47,11 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
   companion object {
     private const val TAG = "AndroidLauncherHelper"
 
-    // Unique internal provider ID for Litefin's dedicated TV preview channel
+    // Unique internal provider ID for Mixfin's dedicated TV preview channel
     private const val CHANNEL_INTERNAL_ID = "litefin_channel_continue_watching"
 
     // Display title of the channel shown on Android TV home screen
-    private const val CHANNEL_DISPLAY_NAME = "Litefin - Continue Watching"
+    private const val CHANNEL_DISPLAY_NAME = "Mixfin - Continue Watching"
   }
 
   // ---------------------------------------------------------------------------
@@ -112,7 +112,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
           // Sync with the shared system Play Next row
           updateWatchNextPrograms(items)
 
-          // Sync with Litefin's dedicated custom preview channel
+          // Sync with Mixfin's dedicated custom preview channel
           val channelId = getOrCreateChannelId()
           if (channelId != null) {
             // Guarantee channel logo is stored in the TV provider
@@ -160,7 +160,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         val contentResolver = context.contentResolver
 
-        // Delete all Litefin entries from the system Play Next table
+        // Delete all Mixfin entries from the system Play Next table
         try {
           val deletedWatchNext = contentResolver.delete(
             TvContract.WatchNextPrograms.CONTENT_URI,
@@ -172,7 +172,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
           Log.w(TAG, "Failed clearing WatchNext programs", e)
         }
 
-        // Delete all programs inside Litefin's preview channel
+        // Delete all programs inside Mixfin's preview channel
         val channelId = findExistingChannelId()
         if (channelId != null) {
           try {
@@ -209,7 +209,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
 
     try {
       // -----------------------------------------------------------------------
-      // 1. Query Existing Watch Next Programs Owned by Litefin
+      // 1. Query Existing Watch Next Programs Owned by Mixfin
       // -----------------------------------------------------------------------
       val existingMap = mutableMapOf<String, Long>()
       val cursor = contentResolver.query(
@@ -328,7 +328,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
    * ===========================================================================
    * Android TV Dedicated Preview Channel Management
    * ===========================================================================
-   * Queries or creates Litefin's dedicated channel row in [TvContract.Channels].
+   * Queries or creates Mixfin's dedicated channel row in [TvContract.Channels].
    */
   private fun getOrCreateChannelId(): Long? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
@@ -336,13 +336,13 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
     // Locate existing channel if already registered in provider database
     val existingId = findExistingChannelId()
     if (existingId != null) {
-      Log.d(TAG, "Found existing Litefin preview channel ID: $existingId")
+      Log.d(TAG, "Found existing Mixfin preview channel ID: $existingId")
       return existingId
     }
 
     val contentResolver = context.contentResolver
     return try {
-      // Construct launch intent that activates main Litefin interface
+      // Construct launch intent that activates main Mixfin interface
       val appLinkIntent = Intent(Intent.ACTION_MAIN).apply {
         setClass(context, MainActivity::class.java)
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -353,7 +353,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
       val values = ContentValues().apply {
         put(TvContract.Channels.COLUMN_TYPE, TvContract.Channels.TYPE_PREVIEW)
         put(TvContract.Channels.COLUMN_DISPLAY_NAME, CHANNEL_DISPLAY_NAME)
-        put(TvContract.Channels.COLUMN_DESCRIPTION, "Continue Watching and Next Up in Litefin")
+        put(TvContract.Channels.COLUMN_DESCRIPTION, "Continue Watching and Next Up in Mixfin")
         put(TvContract.Channels.COLUMN_APP_LINK_INTENT_URI, appLinkIntent.toUri(Intent.URI_INTENT_SCHEME))
         put(TvContract.Channels.COLUMN_INTERNAL_PROVIDER_ID, CHANNEL_INTERNAL_ID)
       }
@@ -361,7 +361,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
       val channelUri = contentResolver.insert(TvContract.Channels.CONTENT_URI, values)
       if (channelUri != null) {
         val channelId = ContentUris.parseId(channelUri)
-        Log.i(TAG, "Created dedicated Litefin preview channel with ID: $channelId")
+        Log.i(TAG, "Created dedicated Mixfin preview channel with ID: $channelId")
         channelId
       } else {
         Log.w(TAG, "Channels.CONTENT_URI insert returned null")
@@ -374,7 +374,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
   }
 
   /**
-   * Locates an already-registered preview channel ID for Litefin.
+   * Locates an already-registered preview channel ID for Mixfin.
    * Cleans up duplicate channel entries if found from prior initialization cycles.
    */
   private fun findExistingChannelId(): Long? {
@@ -498,7 +498,7 @@ class AndroidLauncherHelper(private val activity: MainActivity) {
   }
 
   /**
-   * Updates preview cards within Litefin's dedicated preview channel.
+   * Updates preview cards within Mixfin's dedicated preview channel.
    */
   private fun updatePreviewPrograms(channelId: Long, items: List<LauncherItem>) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Font & Culture Options Provider
+ * Mixfin - Settings Font & Culture Options Provider
  * ============================================================================
  * Centralized provider for localized culture metadata and dynamic font options.
  * Queries Jellyfin server for typography assets and internationalization cultures,

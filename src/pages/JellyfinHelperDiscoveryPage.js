@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - JellyfinHelper Discovery Page
+ * Mixfin - JellyfinHelper Discovery Page
  * ============================================================================
  * Native discovery view backed by JellyfinHelper's /JellyfinHelper/Discovery/My
  * endpoints:
@@ -81,7 +81,7 @@ class JellyfinHelperDiscoveryPage extends Page {
     async onInit() {
         this.title = i18n.t('JellyfinHelperDiscoveryTitle') || 'Discovery';
 
-        // Check if Litefin's direct Seerr integration is also configured for optional detail links
+        // Check if Mixfin's direct Seerr integration is also configured for optional detail links
         seerr
             .isAvailable()
             .then((ok) => {

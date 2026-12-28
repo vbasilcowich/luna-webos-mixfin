@@ -1,12 +1,13 @@
 /**
  * ============================================================================
- * Litefin Tizen - About Tab Modal Dialogs
+ * Mixfin - About Tab Modal Dialogs
  * ============================================================================
  * Modal dialog definitions, QR code layouts, and focus trap controllers for
  * the Settings About tab.
  * ============================================================================
  */
 
+import { links, legalLabels } from '../../../utils/Mixfin.js';
 import { focusManager } from '../../../ui/FocusManager.js';
 import { i18n } from '../../../utils/i18n.js';
 import { ABOUT_ICONS } from '../../../utils/Icons.js';
@@ -246,131 +247,46 @@ export class AboutModals {
         });
     }
 
-    /**
-     * Displays GitHub repository and issue tracker dialog with 2 QR codes.
-     * @param {'repo'|'issues'} [initialFocus='repo']
-     */
     showGitHubDialog(initialFocus = 'repo') {
-        const card1 = renderQrCard({
-            qrImg: 'assets/qr/qr-github.png',
-            title: i18n.t('GitHubRepo') || 'GitHub Repository',
-            desc: 'View source code, release notes, and documentation on GitHub.',
-            urlChip: 'github.com/MoazSalem/litefin',
-            btnId: 'btn-github-open',
-            navRight: '#btn-issues-open',
-            navDown: '#btn-about-modal-close'
-        });
+        this._showLinks(
+            'GitHub · Mixfin',
+            [
+                ['github', i18n.t('GitHubRepo'), i18n.t('GitHubRepoDesc'), links.repo],
+                ['issues', i18n.t('ReportIssue'), i18n.t('ReportIssueDesc'), links.issues]
+            ],
+            initialFocus === 'issues'
+        );
+    }
 
-        const card2 = renderQrCard({
-            qrImg: 'assets/qr/qr-issues.png',
-            title: i18n.t('ReportIssue') || 'Quick Issue Reporter',
-            desc: 'Submit bug reports, feature requests, or troubleshooting crash reports.',
-            urlChip: 'github.com/MoazSalem/litefin/issues',
-            btnId: 'btn-issues-open',
-            navLeft: '#btn-github-open',
-            navDown: '#btn-about-modal-close'
-        });
+    showLegalDialog() {
+        const labels = legalLabels(i18n.currentLang);
+        this._showLinks(labels.title, [
+            ['notices', labels.notices, 'MPL 2.0', links.notices],
+            ['privacy', labels.privacy, 'Mixfin', links.privacy]
+        ]);
+    }
 
+    _showLinks(title, entries, focusSecond = false) {
+        const id = (index) => 'btn-' + entries[index][0] + '-open';
+        const cards = entries.map(([name, label, desc, url], index) =>
+            renderQrCard({
+                qrImg: 'assets/qr/qr-' + name + '.png',
+                title: label,
+                desc,
+                urlChip: url.slice(8),
+                btnId: id(index),
+                navLeft: index === 1 ? '#' + id(0) : '',
+                navRight: index === 0 ? '#' + id(1) : '',
+                navDown: '#btn-about-modal-close'
+            })
+        );
         this._displayModal({
             titleSvg: ABOUT_ICONS.github,
-            title: 'GitHub & Bug Tracker',
-            subtitle: 'Scan with your phone camera, or click to open directly in a browser.',
-            contentHtml: `<div class="about-qr-grid">${card1}${card2}</div>`,
-            defaultFocus: initialFocus === 'issues' ? '#btn-issues-open' : '#btn-github-open',
-            actionBindings: [
-                { selector: '#btn-github-open', url: 'https://github.com/MoazSalem/litefin' },
-                { selector: '#btn-issues-open', url: 'https://github.com/MoazSalem/litefin/issues' }
-            ]
-        });
-    }
-
-    /**
-     * Displays server companion plugins dialog featuring 2 QR codes.
-     */
-    showPluginsDialog() {
-        const card1 = renderQrCard({
-            qrImg: 'assets/qr/qr-plugin-jellyfin.png',
-            title: 'Jellyfin Plugin',
-            desc: 'Official server companion plugin for Jellyfin server instances.',
-            urlChip: 'github.com/MoazSalem/litefin-plugin',
-            btnId: 'btn-plugin-jellyfin-open',
-            navRight: '#btn-plugin-emby-open',
-            navDown: '#btn-about-modal-close'
-        });
-
-        const card2 = renderQrCard({
-            qrImg: 'assets/qr/qr-plugin-emby.png',
-            title: 'Emby Plugin',
-            desc: 'Official server companion plugin for Emby server instances.',
-            urlChip: 'github.com/MoazSalem/litefin-plugin-emby',
-            btnId: 'btn-plugin-emby-open',
-            navLeft: '#btn-plugin-jellyfin-open',
-            navDown: '#btn-about-modal-close'
-        });
-
-        this._displayModal({
-            titleSvg: ABOUT_ICONS.plugins,
-            title: 'Server Companion Plugins',
-            subtitle: 'Install companion plugins on your media server for Seerr integration and cloud settings backup.',
-            contentHtml: `<div class="about-qr-grid">${card1}${card2}</div>`,
-            defaultFocus: '#btn-plugin-jellyfin-open',
-            actionBindings: [
-                { selector: '#btn-plugin-jellyfin-open', url: 'https://github.com/MoazSalem/litefin-plugin' },
-                { selector: '#btn-plugin-emby-open', url: 'https://github.com/MoazSalem/litefin-plugin-emby' }
-            ]
-        });
-    }
-
-    /**
-     * Displays the Discord Community invitation dialog.
-     */
-    showDiscordDialog() {
-        const card = renderQrCard({
-            qrImg: 'assets/qr/qr-discord.png',
-            title: 'Official Discord Server',
-            desc: 'Real-time troubleshooting, alpha announcements, and community discussions.',
-            urlChip: 'discord.gg/N3VpazBtTx',
-            btnId: 'btn-discord-open',
-            navDown: '#btn-about-modal-close',
-            maxCardWidth: '380px'
-        });
-
-        this._displayModal({
-            titleSvg: ABOUT_ICONS.discord,
-            title: i18n.t('DiscordCommunity') || 'Discord Community',
-            subtitle:
-                'Scan to join the official Litefin Discord server. Connect with other users, ask questions, and share feedback.',
-            contentHtml: `<div class="about-qr-grid">${card}</div>`,
-            modalClass: 'compact-modal',
-            defaultFocus: '#btn-discord-open',
-            actionBindings: [{ selector: '#btn-discord-open', url: 'https://discord.gg/N3VpazBtTx' }]
-        });
-    }
-
-    /**
-     * Displays the Support & Donations dialog featuring the GitHub Sponsors QR code.
-     */
-    showSupportDialog() {
-        // Render a single centered QR card for GitHub Sponsors
-        const card = renderQrCard({
-            qrImg: 'assets/qr/qr-sponsors.png',
-            title: 'GitHub Sponsors',
-            desc: 'Become an official sponsor of the Litefin repository.',
-            urlChip: 'github.com/sponsors/MoazSalem',
-            btnId: 'btn-support-sponsors-open',
-            navDown: '#btn-about-modal-close',
-            maxCardWidth: '380px'
-        });
-
-        // Present the dialog using the compact single-card modal layout
-        this._displayModal({
-            titleSvg: ABOUT_ICONS.support,
-            title: 'Support & Donations',
-            subtitle: 'Litefin is free and open-source. Help back continuous development and infrastructure support.',
-            contentHtml: `<div class="about-qr-grid">${card}</div>`,
-            modalClass: 'compact-modal',
-            defaultFocus: '#btn-support-sponsors-open',
-            actionBindings: [{ selector: '#btn-support-sponsors-open', url: 'https://github.com/sponsors/MoazSalem' }]
+            title,
+            subtitle: links.repo.slice(8),
+            contentHtml: `<div class="about-qr-grid">${cards.join('')}</div>`,
+            defaultFocus: '#' + id(focusSecond ? 1 : 0),
+            actionBindings: entries.map((entry, index) => ({ selector: '#' + id(index), url: entry[3] }))
         });
     }
 

@@ -5,9 +5,9 @@ using MediaBrowser.Model.Plugins;
 
 /// <summary>
 /// ============================================================================
-/// Litefin Client - Plugin Configuration Model
+/// Mixfin Client - Plugin Configuration Model
 /// ============================================================================
-/// Stores server-wide settings for the Litefin Client hosting plugin.
+/// Stores server-wide settings for the Mixfin Client hosting plugin.
 /// Jellyfin automatically serializes and persists instances of this configuration
 /// to the server's plugins configuration directory.
 /// ============================================================================
@@ -25,9 +25,9 @@ public class PluginConfiguration : BasePluginConfiguration
         EnableCrossOriginIsolation = true;
 
         // Custom branding label shown in the Jellyfin navigation menu sidebar
-        PluginMenuTitle = "Litefin Client";
+        PluginMenuTitle = "Mixfin Client";
 
-        // Quick-access Litefin launcher button shown in the Jellyfin Web top bar.
+        // Quick-access Mixfin launcher button shown in the Jellyfin Web top bar.
         // Choices: "Colored" (default), "White" (monochrome SVG), or "Hidden".
         HeaderButtonMode = "Colored";
     }
@@ -42,16 +42,16 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>
     /// Gets or sets the custom menu title displayed in the Jellyfin web navigation sidebar.
     /// </summary>
-    public string PluginMenuTitle { get; set; } = "Litefin Client";
+    public string PluginMenuTitle { get; set; } = "Mixfin Client";
 
     /// <summary>
-    /// Gets or sets the presentation mode for the Litefin launcher button in the Jellyfin Web header.
+    /// Gets or sets the presentation mode for the Mixfin launcher button in the Jellyfin Web header.
     /// Supports "Colored" (default PNG icon), "White" (monochrome SVG), or "Hidden".
     /// </summary>
     public string HeaderButtonMode { get; set; } = "Colored";
 
     /// <summary>
-    /// Gets or sets a value indicating whether the Litefin launcher button is enabled.
+    /// Gets or sets a value indicating whether the Mixfin launcher button is enabled.
     /// Retained for backwards compatibility with earlier plugin releases.
     /// </summary>
     public bool EnableHeaderButton

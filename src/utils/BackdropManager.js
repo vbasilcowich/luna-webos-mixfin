@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Backdrop Manager
+ * Mixfin - Backdrop Manager
  * ============================================================================
  * Centralized utility for handling backdrop images.
  * Manages fetching URLs, smart selection (e.g. for persons), and preloading.

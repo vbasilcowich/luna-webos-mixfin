@@ -13,9 +13,9 @@ using MediaBrowser.Model.Serialization;
 
 /// <summary>
 /// ============================================================================
-/// Litefin Client - Jellyfin Server Plugin
+/// Mixfin Client - Jellyfin Server Plugin
 /// ============================================================================
-/// Embedded Jellyfin server plugin responsible for serving the modern Litefin
+/// Embedded Jellyfin server plugin responsible for serving the modern Mixfin
 /// web client directly from the host at http://{server_url}/litefin.
 /// Manages configuration storage, plugin page discovery, and web hosting.
 /// ============================================================================
@@ -36,7 +36,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     }
 
     /// <summary>
-    /// Gets the active singleton instance of the Litefin Client plugin.
+    /// Gets the active singleton instance of the Mixfin Client plugin.
     /// </summary>
     public static Plugin? Instance { get; private set; }
 
@@ -52,7 +52,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     public override string Description => ResolvePluginDescription();
 
     /// <summary>
-    /// Gets the unique GUID identifier for the Litefin Client plugin.
+    /// Gets the unique GUID identifier for the Mixfin Client plugin.
     /// Used for manifest cataloging and configuration storage.
     /// Stamped per tier via build-time assembly metadata.
     /// </summary>
@@ -76,7 +76,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     /// <summary>
     /// Resolves the plugin display name from compile-time assembly metadata if provided,
-    /// falling back to the default "Litefin Client" title.
+    /// falling back to the default "Mixfin Client" title.
     /// </summary>
     private static string ResolvePluginName()
     {
@@ -87,7 +87,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             return meta.Value;
         }
-        return "Litefin Client";
+        return "Mixfin Client";
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             return meta.Value;
         }
-        return "Embedded modern Litefin client with Movi WebAssembly video player.";
+        return "Embedded modern Mixfin client with Movi WebAssembly video player.";
     }
 
     /// <summary>
@@ -118,7 +118,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             new PluginPageInfo
             {
                 Name = this.Name,
-                DisplayName = "Litefin Client",
+                DisplayName = "Mixfin Client",
                 EmbeddedResourcePath = string.Format(
                     CultureInfo.InvariantCulture,
                     "{0}.Configuration.configPage.html",

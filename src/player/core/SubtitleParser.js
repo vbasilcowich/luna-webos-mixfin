@@ -517,7 +517,7 @@ export class SubtitleParser {
      *
      * When subtitleOverrideColors is disabled (default = false), colors specified in the
      * subtitle file are honored, while untagged/unstyled text cleanly falls back to the
-     * user's customized Litefin subtitle color.
+     * user's customized Mixfin subtitle color.
      * When subtitleOverrideColors is enabled (true), all embedded tag colors are suppressed
      * so that all subtitle text is cleanly overridden by the user's selected subtitle color.
      *

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Translation Manager (i18n)
+ * Mixfin - Translation Manager (i18n)
  * Zero-dependency, low-memory dictionary mapper designed for Tizen TV hardware.
  * ============================================================================
  */

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - StorageService
+ * Mixfin - StorageService
  * ============================================================================
  * In-memory cache layer over localStorage to eliminate synchronous disk I/O
  * during normal app operation. All reads come from memory, writes are batched

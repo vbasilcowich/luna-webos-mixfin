@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Seerr Person Details Page
+ * Mixfin - Seerr Person Details Page
  * ============================================================================
  * Displays person biography, metadata, and filmography works from Seerr.
  * Features a tab switcher to filter between All, Movies, and Series across

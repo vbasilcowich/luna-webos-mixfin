@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Component Base Class
+ * Mixfin - Component Base Class
  * ============================================================================
  * Base class for all UI components. Provides lifecycle hooks, DOM management,
  * and event handling. Components should extend this class.

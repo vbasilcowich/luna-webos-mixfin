@@ -5,12 +5,12 @@ Track progress in the [webOS 5 validation milestone](https://github.com/vbasilco
 ## Available for desktop testing
 
 - [x] Separate webOS application and service IDs, Normal build and launcher icons.
-- [x] Moonfin home, video libraries, details and remote navigation.
+- [x] Mixfin home, video libraries, details and remote navigation.
 - [x] Selectable layouts, themes, colors, fonts, cards and navigation.
 - [x] Row options, featured bars, setup wizard and live settings previews.
 - [x] Search, favorites, profiles, screensaver and renderer budgets.
 - [x] [Seven-phase inventory, gallery and validation limits](documentations/mixfin/README.md).
-- [x] Litefin playback paths, track selection, capability negotiation and static stream checks.
+- [x] Mixfin playback paths, track selection, capability negotiation and static stream checks.
 - [x] [Source notices](NOTICE.txt), [build instructions and test results](LUNA.md).
 
 ## Before a hardware-tested release

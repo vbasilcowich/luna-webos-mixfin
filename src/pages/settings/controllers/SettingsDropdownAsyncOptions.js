@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Settings Dropdown Async Options Resolver
+ * Mixfin - Settings Dropdown Async Options Resolver
  * ============================================================================
  * Handles asynchronous population of dynamic options for specialized dropdowns
  * such as Watch Provider country regions, boxset collections for trending rows,

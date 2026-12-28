@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Favorite Button Component
+ * Mixfin - Favorite Button Component
  * ============================================================================
  * Reusable favorite toggle button.
  * Handles API calls and state updates internally.

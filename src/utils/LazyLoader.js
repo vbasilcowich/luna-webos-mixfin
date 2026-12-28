@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Lazy Loader
+ * Mixfin - Lazy Loader
  * ============================================================================
  * Polyfill-like functionality for lazy loading images using IntersectionObserver.
  * Necessary because Tizen 4 (Chromium 56) ignores loading="lazy".

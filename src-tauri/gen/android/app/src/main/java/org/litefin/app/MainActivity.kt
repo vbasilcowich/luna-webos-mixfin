@@ -40,9 +40,9 @@ import kotlin.math.roundToInt
 
 /**
  * =============================================================================
- * Litefin - Android Main Activity
+ * Mixfin - Android Main Activity
  * =============================================================================
- * Hosts Litefin's dual-plane rendering architecture:
+ * Hosts Mixfin's dual-plane rendering architecture:
  *
  * 1. Native Hardware Texture Plane (Z-Index 0):
  *    - An Android [TextureView] dedicated to video decode and rendering via
@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
  *      SurfaceFlinger punch-through holes, eliminating black screens on TVs.
  *
  * 2. Transparent Chromium WebView Plane (Z-Index 1):
- *    - A hardware-accelerated [RustWebView] hosting Litefin's HTML/CSS/JS interface.
+ *    - A hardware-accelerated [RustWebView] hosting Mixfin's HTML/CSS/JS interface.
  *    - Configured with a transparent window background ([Color.TRANSPARENT]) so that
  *      the video plane beneath is fully visible.
  *    - Renders the OSD, seekbars, chapter markers, and subtitles cleanly on top.
@@ -129,7 +129,7 @@ class MainActivity : TauriActivity() {
     // -------------------------------------------------------------------------
     // Capture Cold-Boot Deep Link Intent
     // -------------------------------------------------------------------------
-    // If Litefin was cold-started from an Android TV Play Next card, preview channel,
+    // If Mixfin was cold-started from an Android TV Play Next card, preview channel,
     // or mobile dynamic launcher shortcut, extract the target item payload.
     // -------------------------------------------------------------------------
     initialDeepLink = launcherHelper.extractDeepLinkPayload(intent)
@@ -253,7 +253,7 @@ class MainActivity : TauriActivity() {
    * Intercept Warm-Start Deep Link Intents
    * ===========================================================================
    * Triggered when a user taps an Android TV home screen tile or dynamic shortcut
-   * while Litefin is already running in the background (singleTask launchMode).
+   * while Mixfin is already running in the background (singleTask launchMode).
    * ===========================================================================
    */
   override fun onNewIntent(intent: Intent) {
@@ -962,7 +962,7 @@ class MainActivity : TauriActivity() {
    *
    * By consuming KeyEvent.KEYCODE_BACK, we prevent Chromium's WebView from
    * natively triggering browser history pop (webView.goBack()), routing it
-   * instead through Litefin's centralized eventBus ('key:back').
+   * instead through Mixfin's centralized eventBus ('key:back').
    * ===========================================================================
    */
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -985,7 +985,7 @@ class MainActivity : TauriActivity() {
     // Physical TV remotes (TCL, Philips, Sony, Panasonic) feature 4 programmable
     // contextual color keys. Chromium's WebView often swallows or misidentifies
     // these keycodes. By intercepting them natively in dispatchKeyEvent, we ensure
-    // they are dispatched cleanly to Litefin's RemoteButtonManager and OSD without drops.
+    // they are dispatched cleanly to Mixfin's RemoteButtonManager and OSD without drops.
     // -------------------------------------------------------------------------
     when (event.keyCode) {
       KeyEvent.KEYCODE_PROG_RED -> {
@@ -1105,7 +1105,7 @@ class MainActivity : TauriActivity() {
   }
 
   /**
-   * Dispatches the hardware back event to the Litefin web application.
+   * Dispatches the hardware back event to the Mixfin web application.
    */
   fun handleHardwareBack() {
     runOnUiThread {
@@ -1128,7 +1128,7 @@ class MainActivity : TauriActivity() {
   }
 
   /**
-   * Dispatches a contextual remote color button event to the Litefin frontend.
+   * Dispatches a contextual remote color button event to the Mixfin frontend.
    *
    * @param color Normalized color name ("red", "green", "yellow", "blue").
    */
@@ -1152,7 +1152,7 @@ class MainActivity : TauriActivity() {
   }
 
   /**
-   * Dispatches a media transport command to the Litefin frontend.
+   * Dispatches a media transport command to the Mixfin frontend.
    *
    * @param command Normalized transport command ("play", "pause", "playPause", "rewind", "fastForward", "stop", "next", "previous").
    */
@@ -1176,7 +1176,7 @@ class MainActivity : TauriActivity() {
   }
 
   /**
-   * Dispatches a TV shortcut key event to the Litefin frontend.
+   * Dispatches a TV shortcut key event to the Mixfin frontend.
    *
    * @param shortcut Action identifier ("captions", "info", "guide", "bookmark", "channelUp", "channelDown").
    */

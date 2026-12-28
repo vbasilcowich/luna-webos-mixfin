@@ -14,7 +14,7 @@ Start a branch from main. Keep changes scoped to webOS where possible. Preserve 
 
 Include a regression test when practical, list the commands you ran and identify any checks requiring hardware. Use synthetic screenshots for visual changes. Preserve existing credits and license headers. Add source, version and redistribution terms for each new dependency or asset. Submit your own changes under [MPL 2.0](LICENSE).
 
-## Update the Moonfin interface
+## Update the visual integration
 
 The source revision is pinned in [scripts/mixfin-ui.mjs](scripts/mixfin-ui.mjs). Keep integration changes in [moonfin.patch](integration/moonfin.patch), visual edits in [identity.patch](integration/identity.patch) and the bridge in [integration/moonfin](integration/moonfin). Changes under `.build` are temporary. Keep the cache, downloaded dependencies, local sessions and binaries out of commits.
 
@@ -30,3 +30,9 @@ git diff 4393e0c7af01b5dc1467c954eb3832bda5963684 upstream/development -- src/we
 ```
 
 The public import has different commit IDs. Compare upstream changes against the original pinned revision above and port selected changes on a review branch. Check notices, font availability, service IDs and workflows before merging. Existing upstream workflows are archived outside the active workflows directory.
+
+## Project identity
+
+Mixfin is an independent fork of Litefin with visual integrations from Moonfin. Keep [source notices](NOTICE.txt) with the distributed code. Use [the shared metadata](src/utils/Mixfin.js) for About and Jellyfin identification. Apply [branding.patch](integration/branding.patch) to the pinned visual source through the packaging script. Verify the four fallback QR assets whenever their targets change.
+
+Keep storage keys, service IDs, third-party plugin endpoints and existing theme IDs stable. The [original release workflows](https://github.com/MoazSalem/litefin/tree/4393e0c7af01b5dc1467c954eb3832bda5963684/.github) belong to the upstream project. The supported package here is webOS Normal. Other build targets retain platform and plugin identifiers from the original code and are unverified.

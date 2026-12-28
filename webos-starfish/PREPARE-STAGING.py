@@ -6,7 +6,7 @@ from pathlib import Path
 
 OLD_ID = "org.litefin.app"
 APP_ID = "org.litefin.starfish"
-TITLE = "Litefin Starfish"
+TITLE = "Mixfin Starfish"
 FILES = (
     "appinfo.json", "services/package.json", "services/services.json",
     "services/service.js", "src/api/ApiClient.js", "src/index.js",

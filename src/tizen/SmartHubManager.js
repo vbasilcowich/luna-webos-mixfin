@@ -1,11 +1,11 @@
 /**
  * ============================================================================
- * Litefin Tizen - Smart Hub Preview Manager
+ * Mixfin - Smart Hub Preview Manager
  * ============================================================================
- * Manages Samsung Smart Hub Preview integration for the Litefin Tizen app.
+ * Manages Samsung Smart Hub Preview integration for the Mixfin Tizen app.
  *
  * Smart Hub Preview surfaces personalised content tiles on the Samsung TV
- * home screen, visible when the user highlights the Litefin app icon. This
+ * home screen, visible when the user highlights the Mixfin app icon. This
  * module owns the full lifecycle:
  *
  *   1. DATA FETCHING — "Continue Watching" and "Next Up" are pulled from the
@@ -24,9 +24,9 @@
  *      and sends an ACK back through a named MessagePort.
  *
  *   4. DEEP LINK HANDLING — When the user taps a tile on the TV home screen,
- *      Samsung re-launches Litefin with a PAYLOAD AppControl key. This module
+ *      Samsung re-launches Mixfin with a PAYLOAD AppControl key. This module
  *      parses the payload and navigates to the correct details page, pushing
- *      a home page breadcrumb first so the Back key stays inside Litefin
+ *      a home page breadcrumb first so the Back key stays inside Mixfin
  *      (Samsung's Return Key Policy requirement).
  *
  *   5. REFRESH CYCLE — A cooperative setTimeout chain (not setInterval) runs
@@ -66,7 +66,7 @@ const MAX_TILES = 10;
 /* Longest a tile launch waits for its series episode before opening the series page. */
 const RESOLVE_TIMEOUT_MS = 3000;
 
-/* sessionStorage keys: they survive Litefin's own reloads but not a new launch. */
+/* sessionStorage keys: they survive Mixfin's own reloads but not a new launch. */
 const BOOT_MARKER_KEY = 'litefin:smarthub_booted';
 const RELOAD_TARGET_KEY = 'litefin:smarthub_reload_target';
 
@@ -186,7 +186,7 @@ class SmartHubManager {
      * - Starts the 10-min refresh cycle if a session is already active.
      *
      * @returns {Promise<void>} Resolves once a cold-start tile target is resolved
-     *   (immediately when Litefin was not launched from a tile)
+     *   (immediately when Mixfin was not launched from a tile)
      */
     init() {
         /* Version check — read version from TizenAdapter so all Tizen API
@@ -202,7 +202,7 @@ class SmartHubManager {
 
         // ── Deep link handler ─────────────────────────────────────────────
         // Samsung fires 'appcontrol' on the main window when any tile on the
-        // home screen is tapped while Litefin runs. A cold launch by a tile tap
+        // home screen is tapped while Mixfin runs. A cold launch by a tile tap
         // fires no event; that target is resolved now and opened by the
         // default route (openStartupTarget) or after the profile picker.
         window.addEventListener('appcontrol', () => this.handleDeepLink());
@@ -297,7 +297,7 @@ class SmartHubManager {
     }
 
     /**
-     * Read the action_data of the Smart Hub tile that launched or resumed Litefin.
+     * Read the action_data of the Smart Hub tile that launched or resumed Mixfin.
      *
      * The AppControl data contains a 'PAYLOAD' key whose first value is:
      *   JSON.stringify({ values: JSON.stringify({ id, type, seriesid? }) })
@@ -327,7 +327,7 @@ class SmartHubManager {
     }
 
     /**
-     * Cold start: resolve the tile that launched Litefin before the router
+     * Cold start: resolve the tile that launched Mixfin before the router
      * starts, so the default route can open it instead of /home (no Home flash)
      * or hold it while the profile picker is shown.
      *
@@ -336,7 +336,7 @@ class SmartHubManager {
      */
     async _prepareStartupDeepLink() {
         /* Samsung hands the launching tile to every page load of the same app
-         * instance, so Litefin's own reloads (settings changes, a profile switch
+         * instance, so Mixfin's own reloads (settings changes, a profile switch
          * with per-user settings) would replay it. sessionStorage survives those
          * reloads but not a new launch; only a target stored for the reload counts. */
         let reloaded = false;
@@ -383,7 +383,7 @@ class SmartHubManager {
     }
 
     /**
-     * Warm start: a tile was clicked while Litefin was running.
+     * Warm start: a tile was clicked while Mixfin was running.
      *
      * The target is opened directly, unless a profile still has to be chosen
      * (profile picker open, a PIN-locked profile not unlocked this run, or the
@@ -450,7 +450,7 @@ class SmartHubManager {
      * Open a pending tile's details page, looking it up again when it was
      * resolved for another profile than the active one (e.g. before the profile
      * choice). /home is the only Back step (Samsung Return Key Policy: Back
-     * stays inside Litefin).
+     * stays inside Mixfin).
      *
      * @param {Object} pending - Pending tile (see _pendingDeepLink)
      * @returns {Promise<void>}
@@ -568,7 +568,7 @@ class SmartHubManager {
             log.info('Starting Smart Hub data fetch...');
             let mergedItems = [];
 
-            // ─── Phase 1: Try server-side Litefin plugin first ─────────────────
+            // ─── Phase 1: Try server-side plugin first ─────────────────
             // ─── Phase 1: Server-side pre-merged row fetching ──────────────────
             // Parse configured Next Up max days filter from preferences, defaulting to 365
             const maxDays = parseInt(storage.getItem('pref:nextUpMaxDays'), 10);
@@ -596,11 +596,11 @@ class SmartHubManager {
                 mergedParams.NextUpDateCutoff = cutoffIso;
             }
 
-            // Query the custom endpoint provided by our Litefin plugin.
+            // Query the custom endpoint provided by our plugin.
             // When using the plugin, we fetch the home row's number of pre-merged,
             // deduplicated, and chronologically sorted items; _buildPreviewJson keeps the first 10.
             try {
-                log.info('Attempting to fetch pre-merged continue/next-up items from Litefin plugin');
+                log.info('Attempting to fetch pre-merged continue/next-up items from plugin');
                 const response = await api.getMergedRows(mergedParams);
                 if (response && response.Items && response.Items.length > 0) {
                     // Filter out container items and finished/watched items defensively
@@ -629,13 +629,13 @@ class SmartHubManager {
                     });
 
                     if (validPluginItems.length > 0) {
-                        log.info('Successfully fetched merged items from server-side Litefin plugin');
+                        log.info('Successfully fetched merged items from server-side plugin');
                         mergedItems = validPluginItems;
                     }
                 }
             } catch (err) {
                 // Plugin is not installed or returned an error; fallback to client-side logic
-                log.warn('Litefin plugin endpoint failed or not installed. Falling back to client-side merge:', err);
+                log.warn('plugin endpoint failed or not installed. Falling back to client-side merge:', err);
             }
 
             // ─── Phase 2: Fallback to client-side merging (10 and 10) ───────────
@@ -716,7 +716,7 @@ class SmartHubManager {
                         _isResume: false
                     }));
 
-                // Rank next-up items the way Jellyfin's own Next Up (and the Litefin plugin)
+                // Rank next-up items the way Jellyfin's own Next Up (and the plugin)
                 // does: by when the furthest-watched episode was played, so rewatching an
                 // earlier episode does not move the series up.
                 const seriesLastPlayedMap = await getSeriesLastWatchedDates(nextUpItems.map((item) => item.SeriesId));

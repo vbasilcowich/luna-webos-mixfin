@@ -1,6 +1,8 @@
 # Component Framework API
 
-Litefin uses a custom, lightweight component framework instead of a mainstream library like React or Vue. This document serves as a complete reference for the framework's classes, lifecycle, patterns, and best practices.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
+
+Mixfin uses a custom, lightweight component framework instead of a mainstream library like React or Vue. This document serves as a complete reference for the framework's classes, lifecycle, patterns, and best practices.
 
 ---
 

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Library Page
+ * Mixfin - Library Page
  * ============================================================================
  * Advanced grid view with tabs, sorting, filtering, and alpha-picker.
  * ============================================================================
@@ -342,7 +342,7 @@ class LibraryPage extends Page {
             }
         }
 
-        // Fall back to native Litefin standard static column counts
+        // Fall back to native Mixfin standard static column counts
         switch (mode) {
             case 'small-poster':
                 return 9;

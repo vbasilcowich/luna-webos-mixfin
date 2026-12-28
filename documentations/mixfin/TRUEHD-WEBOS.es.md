@@ -18,7 +18,7 @@ Son tres observaciones distintas. Direct Play puede entregar un MKV con varias p
 
 ### Cómo identificar la compilación
 
-El cliente de la interfaz se anuncia como `Mixfin for webOS` y el reproductor integrado como `Litefin`. Al reproducir con los IPK publicados en Chromium, el reproductor declaró 2.13.0 en Alpha 1 y 2.13.1 en Alpha 2. La interfaz declaró la versión de su propio paquete, 3.2.0, en ambas simulaciones. No se reprodujo el número de la ficha inactiva observada en Jellyfin. Una ficha inactiva del mismo televisor no identifica la sesión activa. La señalada como `Litefin 2.13.0` es compatible con el reproductor de Alpha 1 o con otro cliente de esa versión. No se puede atribuir a Alpha 2 sin más datos. Comprueba el ID de la app y la versión local junto con la ficha que avanza durante la reproducción.
+En las versiones publicadas hasta Alpha 3, el cliente de la interfaz se anuncia como `Mixfin for webOS` y el reproductor integrado como `Litefin`. Al reproducir con los IPK publicados en Chromium, el reproductor declaró 2.13.0 en Alpha 1 y 2.13.1 en Alpha 2. La interfaz declaró la versión de su propio paquete, 3.2.0, en ambas simulaciones. No se reprodujo el número de la ficha inactiva observada en Jellyfin. Una ficha inactiva del mismo televisor no identifica la sesión activa. La señalada como `Litefin 2.13.0` es compatible con el reproductor de Alpha 1 o con otro cliente de esa versión. No se puede atribuir a Alpha 2 sin más datos. Comprueba el ID de la app y la versión local junto con la ficha que avanza durante la reproducción. En la rama experimental posterior a Alpha 3, ambas rutas usan `Mixfin for webOS` y la versión del manifiesto.
 
 ### Full-rate en CX
 

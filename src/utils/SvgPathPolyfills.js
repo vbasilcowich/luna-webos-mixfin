@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - SVGPathElement Polyfills
+ * Mixfin - SVGPathElement Polyfills
  * ============================================================================
  * Polyfills for SVGPathElement.prototype.pathSegList and related methods that
  * were removed in modern Chrome but are required by libjass for ASS vector

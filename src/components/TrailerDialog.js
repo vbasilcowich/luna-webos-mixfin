@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Trailer Dialog
+ * Mixfin - Trailer Dialog
  * ============================================================================
  * Selection dialog shown when an item has BOTH local and remote trailers.
  * Offers two choices: "Play Local" (native player) and "Watch Online" (iframe).

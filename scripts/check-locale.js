@@ -79,7 +79,7 @@ function resolveLocale(arg) {
 
 // ── Core compare ─────────────────────────────────────────────────────────────
 
-const COMMENT_KEY_PREFIX = '_'; // e.g. "_Litefin Specific Keys"
+const COMMENT_KEY_PREFIX = '_'; // e.g. "_Mixfin Specific Keys"
 
 const TECHNICAL_KEYS = [
     "Option3D", "OptionBluray", "OptionDvd", "OptionIsHD", "OptionIsSD",

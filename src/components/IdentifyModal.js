@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Identify Modal (TV Adapted)
+ * Mixfin - Identify Modal (TV Adapted)
  * ============================================================================
  * Provides remote metadata provider lookup and identification for media items.
  * Allows searching by Title, Year, and External Provider IDs (TMDB, IMDb, TVDB).

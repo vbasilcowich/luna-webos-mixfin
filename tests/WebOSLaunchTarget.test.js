@@ -10,7 +10,7 @@ import test from 'node:test';
  * Verifies that a launch with { tmdbId, mediaType } params (PalmSystem stand-in):
  *   1. Opens the library item's details page when its TMDB id is in the library.
  *   2. Opens Seerr's details page when it isn't, and stays put without Seerr.
- *   3. Ignores launches without valid params and Litefin's own reloads.
+ *   3. Ignores launches without valid params and Mixfin's own reloads.
  *   4. Opens the target on webOSRelaunch while running, with /home as the Back step.
  *   5. Holds the target while the profile picker shows, until a profile is chosen.
  *   6. Plays a sent item id from its saved position (play), or opens its details,
@@ -243,7 +243,7 @@ test('cold start: a library lookup that never answers still opens Seerr', async 
     assert.equal(t.navigations[0].path, '/seerr/tv/1399');
 });
 
-test('cold start: without Seerr and without a match Litefin opens as usual', async () => {
+test('cold start: without Seerr and without a match Mixfin opens as usual', async () => {
     const t = setup({ launchParams: '{"tmdbId":1399,"mediaType":"tv"}', seerrAvailable: false });
     await t.manager.init();
     assert.equal(t.manager.openStartupTarget(), false);
@@ -259,7 +259,7 @@ test('a launch from the home screen or with bad params is ignored', async () => 
     }
 });
 
-test("Litefin's own reload does not replay the launch params", async () => {
+test("Mixfin's own reload does not replay the launch params", async () => {
     const t = setup({ launchParams: '{"tmdbId":603,"mediaType":"movie"}', library: [MATRIX] });
     t.session.set('litefin:launch_booted', '1');
     await t.manager.init();
@@ -364,7 +364,7 @@ test('cold start: an item that cannot be played opens its details page', async (
     assert.equal(t.navigations[0].path, '/details/ep-s1e3');
 });
 
-test('cold start: an unknown item without a TMDB id leaves Litefin as usual', async () => {
+test('cold start: an unknown item without a TMDB id leaves Mixfin as usual', async () => {
     const t = setup({ launchParams: '{"itemId":"gone","play":true}' });
     await t.manager.init();
     assert.equal(t.manager.openStartupTarget(), false);

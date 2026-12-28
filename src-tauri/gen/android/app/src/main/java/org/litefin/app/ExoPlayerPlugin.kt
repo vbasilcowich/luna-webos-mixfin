@@ -51,9 +51,9 @@ import java.util.Locale
 
 /**
  * =============================================================================
- * Litefin - Media3 ExoPlayer Native Tauri Plugin
+ * Mixfin - Media3 ExoPlayer Native Tauri Plugin
  * =============================================================================
- * Bridges Google Media3 ExoPlayer hardware-accelerated playback with Litefin's
+ * Bridges Google Media3 ExoPlayer hardware-accelerated playback with Mixfin's
  * frontend via Tauri v2 plugin IPC and direct WebView event channels.
  *
  * Architecture & Features:
@@ -729,7 +729,7 @@ class ExoPlayerPlugin(private val activity: Activity) : Plugin(activity) {
         if (!requestHeaders.isNullOrEmpty()) {
           httpDataSourceFactory.setDefaultRequestProperties(requestHeaders)
         }
-        httpDataSourceFactory.setUserAgent("Litefin (Linux; Android; ExoPlayer)")
+        httpDataSourceFactory.setUserAgent("Mixfin (Linux; Android; ExoPlayer)")
 
         val dataSourceFactory = DefaultDataSource.Factory(activity, httpDataSourceFactory)
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory, createExtractorsFactory())

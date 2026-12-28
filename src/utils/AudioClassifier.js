@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Audio Stream Classifier
+ * Mixfin - Audio Stream Classifier
  * ============================================================================
  * Evaluates media stream metadata across audio tracks to determine language
  * categorization (Subbed, Dubbed, Subbed/Dubbed).

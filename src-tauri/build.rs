@@ -1,5 +1,5 @@
 // =============================================================================
-// Litefin - Tauri v2 Build Script
+// Mixfin - Tauri v2 Build Script
 // =============================================================================
 // Invokes the Tauri build script generator to assemble application contexts,
 // IPC bridges, and platform-specific resources during compilation.

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Debug Overlay
+ * Mixfin - Debug Overlay
  * ============================================================================
  * Global debug console overlay for Tizen TVs.
  * Displays logs from the centralized Logger utility.
@@ -465,7 +465,7 @@ class DebugOverlay {
         // Construct header section with platform and client build metadata
         const header = [
             '================================================================================',
-            `Litefin Client Log`,
+            `Mixfin Client Log`,
             `Version: ${__APP_VERSION__}`,
             `User Agent: ${navigator.userAgent}`,
             `Time: ${new Date().toLocaleString()}`,

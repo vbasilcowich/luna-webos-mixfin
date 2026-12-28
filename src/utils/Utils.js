@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Utils extensions for screensaver
+ * Mixfin - Utils extensions for screensaver
  * ============================================================================
  */
 
@@ -115,7 +115,7 @@ function _convertWebVTTTags(text) {
                1. Hex foreground colors: color808080, colorF00, color#808080
                When overrideColors is active, we recognize it as a color
                tag and skip applying the inline color, cleanly falling back
-               to Litefin's configured subtitle color.
+               to Mixfin's configured subtitle color.
                --------------------------------------------------------- */
             const hexColorMatch = lower.match(/^color#?([0-9a-f]{3,8})$/i);
             if (hexColorMatch) {

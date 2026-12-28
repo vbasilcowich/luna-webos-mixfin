@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Discover Page (Jellyseerr)
+ * Mixfin - Discover Page (Jellyseerr)
  * ============================================================================
  * High-performance discovery view backed by Jellyseerr.
  *

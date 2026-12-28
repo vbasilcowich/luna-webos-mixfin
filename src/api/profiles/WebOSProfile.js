@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin WebOS — WebOS Device Profile
+ * Mixfin WebOS — WebOS Device Profile
  * ============================================================================
  * WebOS-specific capability detection and Jellyfin profile generation.
  * ============================================================================
@@ -338,7 +338,7 @@ export function clearCapabilitiesCache() {
 
 function _buildMinimalProfile(caps) {
     return {
-        Name: 'Litefin WebOS (Forced Transcode)',
+        Name: 'Mixfin WebOS (Forced Transcode)',
         MaxStreamingBitrate: PlayerSettings.get('maxBitrateInternet') || 40000000,
         MaxStaticBitrate: 40000000,
         MusicStreamingTranscodingBitrate: 384000,
@@ -1383,7 +1383,7 @@ export function buildJellyfinProfile(options = {}) {
             : [];
 
     return {
-        Name: `Litefin WebOS${isHtml5 ? ' (HTML5)' : ''}${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
+        Name: `Mixfin WebOS${isHtml5 ? ' (HTML5)' : ''}${playbackMode !== 'auto' ? ` (${playbackMode})` : ''}`,
         MaxStreamingBitrate: maxBitrate,
         MaxStaticBitrate: maxBitrate,
         MaxStaticMusicBitrate: 40000000,

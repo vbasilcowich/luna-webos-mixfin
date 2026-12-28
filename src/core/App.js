@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - App Controller
+ * Mixfin - App Controller
  * ============================================================================
  * Main application controller that bootstraps the app, manages global state,
  * and coordinates between core systems (Router, State, Events).
@@ -394,7 +394,7 @@ class DetailsPage extends Page {
 
         if (this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - ${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}`;
+            document.title = `${this.title} - Mixfin`;
         }
         return res;
     }
@@ -517,7 +517,7 @@ class LibraryPage extends Page {
 
         if (this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - ${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}`;
+            document.title = `${this.title} - Mixfin`;
         }
         return res;
     }
@@ -838,7 +838,7 @@ class AsyncPageProxy extends Page {
 
         if (this._realInstance && this._realInstance.title) {
             this.title = this._realInstance.title;
-            document.title = `${this.title} - ${platformInfo.isWebOS ? 'Mixfin' : 'Litefin'}`;
+            document.title = `${this.title} - Mixfin`;
         }
         return res;
     }
@@ -1170,7 +1170,7 @@ class App {
             window.performance && window.performance.timing ? window.performance.timing.navigationStart : null;
         const osToApp = navStart ? now - navStart : null;
         log.info(
-            `Initializing Litefin... [Boot Telemetry: HTML-to-App=${htmlToApp}ms, WAM-to-App=${osToApp !== null ? osToApp + 'ms' : 'N/A'}]`
+            `Initializing Mixfin... [Boot Telemetry: HTML-to-App=${htmlToApp}ms, WAM-to-App=${osToApp !== null ? osToApp + 'ms' : 'N/A'}]`
         );
 
         // 3. Initialize layout manager

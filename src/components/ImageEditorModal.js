@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Image Editor Modal (TV Adapted)
+ * Mixfin - Image Editor Modal (TV Adapted)
  * ============================================================================
  * Admin tool for viewing existing media images, deleting unwanted images,
  * and browsing / downloading high-resolution artwork from remote providers

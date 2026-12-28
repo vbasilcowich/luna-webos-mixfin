@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - Add to Target Modal (Playlist / Collection)
+ * Mixfin - Add to Target Modal (Playlist / Collection)
  * ============================================================================
  * Shared modal for adding items to a playlist or collection (BoxSet).
  * Two-page flow within a single overlay:

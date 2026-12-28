@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Debug Tab Controller
+ * Mixfin - Debug Tab Controller
  * ============================================================================
  * Manages developer diagnostics, telemetry logging, live performance overlay,
  * Movi demuxer logs, ExoPlayer native event tracing, modular filter toggles,
@@ -436,7 +436,7 @@ export class DebugTab {
                 if (!logs) throw new Error('No logs to upload');
 
                 // Dispatch telemetry bundle to Jellyfin ClientLog endpoint
-                const filename = `Litefin_Log_${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
+                const filename = `Mixfin_Log_${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
                 await api.uploadClientLog(filename, logs);
 
                 // Indicate successful upload

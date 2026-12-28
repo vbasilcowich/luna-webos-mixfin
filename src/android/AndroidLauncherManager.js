@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Litefin - Android Launcher & TV Home Screen Manager
+ * Mixfin - Android Launcher & TV Home Screen Manager
  * ============================================================================
- * Manages native Android launcher integration for the Litefin Android app,
+ * Manages native Android launcher integration for the Mixfin Android app,
  * providing complete feature parity with Tizen's Smart Hub Preview system:
  *
  * 1. Android TV & Google TV "Play Next" (Watch Next) System Row:
@@ -12,8 +12,8 @@
  *      artwork so content remains up to date.
  *
  * 2. Dedicated Android TV Preview Channels:
- *    - Automatically registers and populates Litefin's dedicated home screen
- *      channel row ("Litefin - Continue Watching").
+ *    - Automatically registers and populates Mixfin's dedicated home screen
+ *      channel row ("Mixfin - Continue Watching").
  *    - Users can browse content tiles directly on the TV launcher without
  *      launching the app first.
  *
@@ -313,7 +313,7 @@ class AndroidLauncherManager {
             log.info('Starting Android launcher data fetch...');
             let mergedItems = [];
 
-            // ── Phase 1: Query server-side Litefin companion plugin ─────────
+            // ── Phase 1: Query server-side companion plugin ─────────
             const maxDays = parseInt(storage.getItem('pref:nextUpMaxDays'), 10);
             const daysLimit = isNaN(maxDays) ? 365 : maxDays;
 
@@ -338,7 +338,7 @@ class AndroidLauncherManager {
             }
 
             try {
-                log.info('Attempting to fetch pre-merged continue/next-up items from Litefin plugin');
+                log.info('Attempting to fetch pre-merged continue/next-up items from plugin');
                 const response = await api.getMergedRows(mergedParams);
                 if (response && response.Items && response.Items.length > 0) {
                     // Filter out container folders and finished/watched items defensively
@@ -372,7 +372,7 @@ class AndroidLauncherManager {
                     }
                 }
             } catch (err) {
-                log.warn('Litefin companion plugin unavailable, using client-side fallback:', err);
+                log.warn('companion plugin unavailable, using client-side fallback:', err);
             }
 
             // ── Phase 2: Client-side merging fallback (5 resume + 5 next up) ─
@@ -439,7 +439,7 @@ class AndroidLauncherManager {
                     })
                     .map((item) => ({ ...item, _isResume: false }));
 
-                // Rank next-up items the way Jellyfin's own Next Up (and the Litefin plugin)
+                // Rank next-up items the way Jellyfin's own Next Up (and the plugin)
                 // does: by when the furthest-watched episode was played, so rewatching an
                 // earlier episode does not move the series up.
                 const seriesLastPlayedMap = await getSeriesLastWatchedDates(nextUpItems.map((item) => item.SeriesId));

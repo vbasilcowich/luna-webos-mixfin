@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Screensaver Manager
+ * Mixfin - Screensaver Manager
  * ============================================================================
  * Manages idle time detection and activates the appropriate screensaver plugin
  * (Logo or Backdrop). Blocks activation if media is currently playing.

@@ -1,10 +1,10 @@
 /**
  * ============================================================================
- * Litefin Quick-Access Header Launcher
+ * Mixfin Quick-Access Header Launcher
  * ============================================================================
  * Embedded bridge script injected into the Jellyfin Web client.
  * Injects a quick-access toolbar icon into the Jellyfin Web header
- * to launch the Litefin client with spring animations and zero lag.
+ * to launch the Mixfin client with spring animations and zero lag.
  * Responsive interactive design for tactile and fluid feedback.
  * ============================================================================
  */
@@ -54,7 +54,7 @@
     }
 
     /**
-     * Resolves the base URL endpoint where Litefin web assets and client are hosted.
+     * Resolves the base URL endpoint where Mixfin web assets and client are hosted.
      * Preserves upstream reverse proxy path prefixes if present.
      */
     function resolveLitefinBase() {
@@ -128,7 +128,7 @@
     }
 
     /**
-     * Removes all existing Litefin header buttons from the document.
+     * Removes all existing Mixfin header buttons from the document.
      */
     function removeExistingButtons() {
         var buttons = document.querySelectorAll(".headerLitefinButton");
@@ -140,7 +140,7 @@
     }
 
     /**
-     * Creates and configures the Litefin header button element.
+     * Creates and configures the Mixfin header button element.
      * Design specifications:
      * - Minimum 44x44pt click and touch target area.
      * - Subtle drop shadow and tactile spring animation on press.
@@ -157,7 +157,7 @@
             btn.innerHTML =
                 '<img src="' +
                 litefinBase +
-                '/assets/icon-130.png" style="width:24px;height:24px;border-radius:4px;vertical-align:middle;display:block;pointer-events:none;object-fit:contain;" alt="Litefin">';
+                '/assets/icon-130.png" style="width:24px;height:24px;border-radius:4px;vertical-align:middle;display:block;pointer-events:none;object-fit:contain;" alt="Mixfin">';
         }
     }
 
@@ -167,8 +167,8 @@
         btn.type = "button";
         btn.className =
             "headerButton headerButtonRight headerLitefinButton MuiButtonBase-root MuiIconButton-root MuiIconButton-colorInherit MuiIconButton-sizeLarge";
-        btn.title = "Open Litefin";
-        btn.setAttribute("aria-label", "Open Litefin");
+        btn.title = "Open Mixfin";
+        btn.setAttribute("aria-label", "Open Mixfin");
 
         // Enforce 1:1 circular aspect ratio matching Jellyfin toolbar icons (48x48)
         btn.style.width = "48px";
@@ -181,7 +181,7 @@
         // Render content matching the active button mode (Colored or White SVG)
         renderButtonContent(btn, buttonMode);
 
-        // On press, navigate directly to the Litefin client
+        // On press, navigate directly to the Mixfin client
         btn.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -210,7 +210,7 @@
     }
 
     /**
-     * Injects the Litefin launcher into modern MUI toolbars.
+     * Injects the Mixfin launcher into modern MUI toolbars.
      */
     function injectIntoToolbar(toolbar) {
         if (!toolbar || !isElementVisible(toolbar)) return false;
@@ -260,7 +260,7 @@
     }
 
     /**
-     * Injects the Litefin launcher into legacy skin headers.
+     * Injects the Mixfin launcher into legacy skin headers.
      */
     function injectIntoLegacyHeader(headerRight) {
         if (!headerRight || !isElementVisible(headerRight)) return false;
@@ -362,7 +362,7 @@
     }
 
     /**
-     * Injects the CSS rule to swap the Material TV glyph for the Litefin SVG logo
+     * Injects the CSS rule to swap the Material TV glyph for the Mixfin SVG logo
      * on the dashboard/plugins sidebar entry.
      */
     function ensureSidebarLogoStyle() {

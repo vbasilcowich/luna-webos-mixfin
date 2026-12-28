@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Tizen Adapter
+ * Mixfin - Tizen Adapter
  * ============================================================================
  * Handles all Tizen-specific functionality including:
  * - Remote control key registration
@@ -158,7 +158,7 @@ class TizenAdapter {
 
         // Keep the display at 60 Hz: after the first screen and after playback
         eventBus.on('router:navigate', ({ path } = {}) => this._onNavigateForFrameRate(path));
-        // Standby or another app can hand the screen back at 50 Hz while Litefin
+        // Standby or another app can hand the screen back at 50 Hz while Mixfin
         // keeps running (QN90D: 60 -> 50 Hz after standby), so a resume counts as
         // a first screen too.
         eventBus.on('app:hidden', () => {

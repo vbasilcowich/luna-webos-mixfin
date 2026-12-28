@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin Tizen - Sidebar Styles
+ * Mixfin - Sidebar Styles
  * ============================================================================
  */
 
@@ -499,7 +499,7 @@ body:not(.sidebar-mode-hidden) .sidebar.collapsed:not(:hover) .item-icon {
  * OPTIONAL SIDEBAR ICON SHADOWS
  * ============================================================================
  * When enabled via user settings, injects soft, unified drop shadows across all
- * icons in the sidebar rail (navigation items, Litefin brand logo, user avatar,
+ * icons in the sidebar rail (navigation items, Mixfin brand logo, user avatar,
  * and circular back button capsule) for elevated visual depth and contrast.
  * ============================================================================ */
 html[data-sidebar-icon-shadows="true"] .sidebar-back-btn .back-icon svg,

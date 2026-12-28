@@ -1,6 +1,8 @@
 # UI & UX
 
-Litefin is crafted to deliver a unified, premium visual aesthetic and responsive fluidity across diverse form factors — seamlessly transitioning between the 10-foot TV experience, desktop environments, and mobile touchscreens.
+> Reference for the inherited client and build targets. For the integrated LG app, see the [Mixfin guide](../LUNA.md).
+
+Mixfin is crafted to deliver a unified, premium visual aesthetic and responsive fluidity across diverse form factors — seamlessly transitioning between the 10-foot TV experience, desktop environments, and mobile touchscreens.
 
 ## Design System
 

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Litefin - CustomHeadersDialog
+ * Mixfin - CustomHeadersDialog
  * ============================================================================
  * Lightweight modal dialog for configuring reverse proxy HTTP authentication
  * headers (Cloudflare Zero Trust / Access, Pangolin, Authelia, Traefik, etc.).

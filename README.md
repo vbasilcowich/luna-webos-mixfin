@@ -6,11 +6,13 @@
 
 [Español](README.es.md) · [Test guide](LUNA.md) · [Interface gallery](documentations/mixfin/README.md) · [Roadmap](PROYECTO.md) · [Contributing](CONTRIBUTING.md)
 
-Mixfin is an experimental Jellyfin client for LG TVs. The webOS Normal package combines the [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV) interface with the [Litefin](https://github.com/MoazSalem/litefin) video player. This independent project targets the LG CX generation running webOS 5. Physical device testing is pending.
+Mixfin is an independent fork of [Litefin](https://github.com/MoazSalem/litefin) with visual integrations from [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV). It is an experimental Jellyfin client for LG TVs, focused on the CX series with webOS 5.
 
 **[Download Alpha 3 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.2-alpha.3/Mixfin-2.13.2-Alpha-3-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
 
 Install experimental version 2.13.2 over Alpha 1 or Alpha 2 without uninstalling Mixfin. All three use `io.github.vbasilcowich.luna`. Settings recovery depends on webOS retaining app data. Litefin remains separate.
+
+**Experimental branch after Alpha 3.** Both interfaces now identify as Mixfin. Open Settings → About for the project links, source credits and [privacy notice](PRIVACY.md). These changes are pending release.
 
 ## Mixfin identity
 
@@ -25,7 +27,7 @@ See the [visual report in Spanish](documentations/mixfin/IDENTIDAD.es.md) for th
 | Choose a layout | Pick audio and subtitles |
 | --- | --- |
 | ![Setup wizard and navigation preview](documentations/mixfin/identity/ThemeOptions.png) | ![Movie details with selected audio and subtitles](documentations/mixfin/Selected.png) |
-| ![Settings preview](documentations/mixfin/identity/Mixfin.png) | ![Litefin playback settings](documentations/mixfin/identity/Litefin.png) |
+| ![Settings preview](documentations/mixfin/identity/Mixfin.png) | ![Mixfin playback settings](documentations/mixfin/identity/Player.png) |
 
 These are Chromium captures using a simulated server and synthetic artwork. The [gallery](documentations/mixfin/README.md) covers the ten detail layouts, six featured bars and three video library layouts.
 
@@ -40,17 +42,17 @@ npm ci
 npm run package:webos-normal
 ```
 
-The output is `Luna-CX-2.13.2-webOS-Normal.ipk`. The launcher shows **Mixfin**. Its ID is `io.github.vbasilcowich.luna`, shared with the earlier Luna CX Test build. Litefin uses a separate ID. Packaging never installs the app.
+The output is `Mixfin-2.13.2-webOS-Normal.ipk`. The app ID remains `io.github.vbasilcowich.luna`. Packaging never installs the app.
 
 ## Using the remote
 
 1. Sign in to Jellyfin. In the first-run wizard use Up and Down to preview, OK to choose and Back twice to skip. You may need to sign in again after switching from the earlier test interface.
 2. Open **Settings → Appearance** to change navigation, rows, card sizes, themes, featured content, library layout, details and screensaver. Some choices depend on your server or a plugin.
 3. On the default Frost detail screen, move Up from Play and Right to the track selectors. Choose audio and subtitles, then return to Play. Back from video returns to the previous screen.
-4. Open **Settings → Playback → Player** for Litefin playback options, including DTS. The subtitle and OSD tabs also belong to Litefin.
-5. If WebGL fails at startup, the earlier Litefin-based interface remains available. Press the red remote button during startup to select it manually. It uses its own sign-in.
+4. Open **Settings → Playback → Player** for video and audio options, including DTS. Subtitles and on-screen controls have their own tabs.
+5. The fallback interface has its own sign-in. Press the red remote button during startup to select it.
 
-Original styles, plugins and credits retain their names. Jellyfin is the supported video server for this integration. Other providers, watch parties, external services and physical TV controls are unverified. Read the [test guide and limits](LUNA.md) before sharing results.
+Jellyfin is the supported video server for this integration. Other providers, watch parties, external services and physical TV controls are unverified. Read the [test guide and limits](LUNA.md) before sharing results.
 
 ## Direct Play
 
@@ -60,4 +62,4 @@ Auto is the DTS default. Enabling DTS manually allows Jellyfin to consider compa
 
 Based on [Litefin 4393e0c7](https://github.com/MoazSalem/litefin/tree/4393e0c7af01b5dc1467c954eb3832bda5963684) and [Moonfin a678aa24](https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838). Thanks to their contributors, Jellyfin, SolidTV, SolidJS and LightningJS.
 
-Mixfin contributions are licensed under [MPL 2.0](LICENSE). See [credits and notices](NOTICE.txt), [third-party terms](licenses/README.md) and the [original Litefin README](README.Litefin.md). Moonfin images follow [CC BY-SA 4.0](licenses/Jellyfin-UX-CC-BY-SA-4.0.txt). Screenshots showing those assets are shared under the same terms.
+Mixfin contributions are licensed under [MPL 2.0](LICENSE). See [credits and notices](NOTICE.txt), [third-party terms](licenses/README.md) and the [original Litefin README](https://github.com/MoazSalem/litefin/blob/4393e0c7af01b5dc1467c954eb3832bda5963684/README.md). Moonfin images follow [CC BY-SA 4.0](licenses/Jellyfin-UX-CC-BY-SA-4.0.txt). Screenshots showing those assets are shared under the same terms.

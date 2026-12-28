@@ -8,7 +8,7 @@
  * for all platform-specific branching — prefer _backendType string checks over
  * `instanceof` so that adding new backends never requires touching this class.
  *
- * Integrated directly into litefin — no UMD bundle, no bridge, no standalone
+ * Integrated directly into Mixfin — no UMD bundle, no bridge, no standalone
  * @module core/JellyfinPlayer
  */
 
@@ -4053,7 +4053,7 @@ export class JellyfinPlayer extends EventEmitter {
 
     /**
      * Retrieve the active backend type identifier.
-     * Maps to one of Litefin's hardware/platform player engines:
+     * Maps to one of Mixfin's hardware/platform player engines:
      * 'movi', 'html5', 'tizen', 'webos', or 'exoplayer'.
      *
      * @returns {'movi'|'html5'|'tizen'|'webos'|'exoplayer'} Active backend identifier

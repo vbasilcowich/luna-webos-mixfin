@@ -9,7 +9,7 @@
  *   - Create a new group
  *   - Leave the current group
  *
- * Designed to match litefin's glass-card TV UI language.
+ * Designed to match Mixfin's glass-card TV UI language.
  * clear hierarchy, large touch/focus targets,
  * clean state transitions, and spring-like CSS animations.
  *
