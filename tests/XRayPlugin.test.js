@@ -264,6 +264,10 @@ test('the server plugin is detected for everyone', async () => {
         url === '/Plugins' ? [{ Name: 'X-Ray', Id: 'guid', Status: 'Active' }] : notFound()
     );
     assert.equal(admin.available, true);
+    const disabled = await detect(true, async () => [{ Name: 'X-Ray', Id: 'guid', Status: 'Disabled' }]);
+    assert.equal(disabled.available, false);
+    const unhyphenated = await detect(true, async () => [{ Name: 'XRay', Id: 'guid', Status: 'Active' }]);
+    assert.equal(unhyphenated.available, true);
 });
 
 test('a server that does not answer is asked again later, instead of turning the plugin off', async () => {
