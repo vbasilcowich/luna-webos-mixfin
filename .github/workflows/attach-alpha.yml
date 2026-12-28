@@ -1,0 +1,28 @@
+name: Attach Mixfin alpha 1 to its draft
+on:
+  push:
+    branches: ['publish/v2.13.0-alpha.1']
+permissions:
+  contents: write
+jobs:
+  upload:
+    if: github.repository == 'vbasilcowich/luna-webos-mixfin'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch and verify the fixed distribution files
+        run: |
+          set -eu
+          git init -q
+          git fetch --depth 1 https://github.com/vbasilcowich/luna-webos-mixfin.git f9985b7299ee652b506b5014a06926fca70508ac
+          git checkout -q --detach f9985b7299ee652b506b5014a06926fca70508ac
+          echo 'bf50bde4492378ca44ed3667f891e21ecc2e31ac5e6c93bce77f895265c754cd  SHA256SUMS' | sha256sum --check
+          sha256sum --check SHA256SUMS
+      - name: Attach files to the existing draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: vbasilcowich/luna-webos-mixfin
+        run: |
+          set -eu
+          gh api repos/vbasilcowich/luna-webos-mixfin/releases/500861870 | jq -e '.draft and .prerelease and .tag_name == "v2.13.0-alpha.1" and .target_commitish == "46eafdd9ba41966a49378230ac3ef8eac6698949"'
+          gh release upload v2.13.0-alpha.1 Mixfin-2.13.0-webOS5-46eafdd9.ipk Guia-Mixfin-LG.es.md SHA256SUMS JavascriptSubtitlesOctopus-4.2.4-source.tar.xz Moonfin-a678aa24-source.tar.gz
