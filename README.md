@@ -8,15 +8,19 @@
 
 Mixfin is an independent fork of [Litefin](https://github.com/MoazSalem/litefin) with visual integrations from [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV). It is an experimental Jellyfin client for LG TVs, focused on the CX series with webOS 5.
 
-**[Download Alpha 3 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.2-alpha.3/Mixfin-2.13.2-Alpha-3-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
+**[Download Alpha 4 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.3-alpha.4/Mixfin-2.13.3-Alpha-4-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
 
-Install experimental version 2.13.2 over Alpha 1 or Alpha 2 without uninstalling Mixfin. All three use `io.github.vbasilcowich.luna`. Settings recovery depends on webOS retaining app data. Litefin remains separate.
+**Updating from 2.13.0?** Alpha 4 (2.13.3) uses the same ID, `io.github.vbasilcowich.luna`. Update in place without uninstalling or clearing data. Both published Alpha 1 packages went straight to Alpha 4 in Chromium. Real upgrades depend on webOS retaining storage and Jellyfin accepting the saved session. See the [release and checksums](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) and [storage tests](documentations/mixfin/PERSISTENCIA.es.md).
 
-**Experimental branch after Alpha 3.** Both interfaces now identify as Mixfin. Open Settings → About for the project links, source credits and [privacy notice](PRIVACY.md). These changes are pending release.
+**What changed in Alpha 4**
+
+Settings → About now links to the Mixfin repository, issue tracker, licenses and [privacy notice](PRIVACY.md). Both interfaces and the video player report `Mixfin for webOS 2.13.3` to Jellyfin. Earlier sessions may still appear under their previous names.
+
+![Mixfin Alpha 4 in Settings](documentations/mixfin/identity/About.png)
 
 ## Mixfin identity
 
-The main branch carries the Mixfin mark through launch, sign-in, profile selection and interface setup. The original wizard still offers live previews and remote navigation. Its final step includes **Mixfin** (blue and violet), **Laguna** (sea green) and **Cobre** (amber), alongside the four original themes. You can also switch in Settings → Appearance. Explicit theme selections are preserved.
+Alpha 4 carries the Mixfin mark through launch, sign-in, profile selection and interface setup. The original wizard still offers live previews and remote navigation. Its final step includes **Mixfin** (blue and violet), **Laguna** (sea green) and **Cobre** (amber), alongside the four original themes. You can also switch in Settings → Appearance. Explicit theme selections are preserved.
 
 See the [visual report in Spanish](documentations/mixfin/IDENTIDAD.es.md) for this revision.
 
@@ -36,13 +40,13 @@ These are Chromium captures using a simulated server and synthetic artwork. The 
 Use Linux with Node.js 24, npm, Git and tar. The first build fetches a pinned Moonfin revision and installs its locked dependencies. Allow several minutes. The task cleans previous build output, including IPKs at the repository root.
 
 ```sh
-git clone https://github.com/vbasilcowich/luna-webos-mixfin.git
+git clone --branch v2.13.3-alpha.4 https://github.com/vbasilcowich/luna-webos-mixfin.git
 cd luna-webos-mixfin
 npm ci
 npm run package:webos-normal
 ```
 
-The output is `Mixfin-2.13.2-webOS-Normal.ipk`. The app ID remains `io.github.vbasilcowich.luna`. Packaging never installs the app.
+The output is `Mixfin-2.13.3-webOS-Normal.ipk`. The app ID remains `io.github.vbasilcowich.luna`. Packaging never installs the app.
 
 ## Using the remote
 

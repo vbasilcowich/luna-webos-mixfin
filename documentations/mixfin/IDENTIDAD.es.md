@@ -8,9 +8,9 @@ El símbolo de las dos aletas y el triángulo de reproducción identifica el lan
 | **Selección de perfil** | **Inicio** |
 | ![Perfiles ficticios](identity/Profiles.png) | ![Inicio](identity/Home.png) |
 
-## Acerca de Mixfin después de Alpha 3
+## Acerca de Mixfin en Alpha 4
 
-La [revisión experimental 62928ba4](https://github.com/vbasilcowich/luna-webos-mixfin/commit/62928ba46112d6011247dc20592d16bd77aae9b0) identifica el cliente, el reproductor y el servicio de descubrimiento como Mixfin. Conserva el ID de webOS, los perfiles y las claves de preferencias. En **Ajustes → Acerca de → Legal** se explica la procedencia del código. Los avisos completos se distribuyen en el IPK. El paquete publicado de Alpha 3 es anterior a esta revisión.
+La [revisión experimental 62928ba4](https://github.com/vbasilcowich/luna-webos-mixfin/commit/62928ba46112d6011247dc20592d16bd77aae9b0) identifica el cliente, el reproductor y el servicio de descubrimiento como Mixfin. Conserva el ID de webOS, los perfiles y las claves de preferencias. En **Ajustes → Acerca de → Legal** se explica la procedencia del código. Los avisos completos se distribuyen en el IPK. La [publicación de Alpha 4](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) incluye estos cambios. Las cuatro capturas de esta sección proceden del IPK 2.13.3 con una biblioteca ficticia.
 
 | Versión de Mixfin | Código fuente |
 | --- | --- |
@@ -22,7 +22,7 @@ La [revisión experimental 62928ba4](https://github.com/vbasilcowich/luna-webos-
 
 - Se extrajo el IPK y se verificaron los manifiestos, las licencias, las imágenes y 96 catálogos de traducción. El inventario conservó las 37 rutas revisadas y los 210 controles de apariencia. De 281 ajustes ajenos al reproductor se conservaron 277. Se retiraron dos enlaces promocionales. Las dos opciones ausentes de la cuenta ya se habían excluido antes.
 - En Chromium, con datos ficticios, se navegó con las flechas, se abrieron los diálogos de ambas interfaces y se decodificaron los ocho QR de las capturas. Conducen al repositorio, incidencias, avisos y privacidad de Mixfin.
-- El servidor simulado recibió una única identidad, `Mixfin for webOS 2.13.2`, durante la prueba de negociación de TrueHD. Se comprobó también el paso de las pistas de audio y subtítulos al reproductor. Falta comprobar la sesión en un Jellyfin real, la TV y el audio por eARC.
+- El servidor simulado recibió una única identidad, `Mixfin for webOS 2.13.3`, durante la prueba de negociación de TrueHD. Se comprobó también el paso de las pistas de audio y subtítulos al reproductor. Falta comprobar la sesión en un Jellyfin real, la TV y el audio por eARC.
 - Pasaron 1.632 pruebas del cliente y 261 comprobaciones de la interfaz. ESLint mostró los mismos cuatro errores y tres avisos que en Alpha 3. El comprobador de idiomas sigue señalando claves sin traducir o ausentes en algunos idiomas.
 
 ## Por qué aparece tu servidor al abrir Mixfin

@@ -8,15 +8,19 @@
 
 Mixfin es un fork independiente de [Litefin](https://github.com/MoazSalem/litefin) con integraciones visuales de [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV). Es un cliente experimental de Jellyfin para televisores LG, orientado a la serie CX con webOS 5.
 
-**[Descargar Alpha 3 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.2-alpha.3/Mixfin-2.13.2-Alpha-3-webOS5.ipk)** · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
+**[Descargar Alpha 4 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.3-alpha.4/Mixfin-2.13.3-Alpha-4-webOS5.ipk)** · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
 
-Instala la versión experimental 2.13.2 sobre Alpha 1 o Alpha 2 sin desinstalar Mixfin. Las tres usan `io.github.vbasilcowich.luna`. Las preferencias dependen de que webOS conserve los datos. Litefin se mantiene por separado.
+**Si tienes la versión 2.13.0**, puedes actualizar directamente a Alpha 4 (2.13.3) con el mismo ID `io.github.vbasilcowich.luna`. Actualiza encima sin desinstalar ni borrar datos. El salto directo se simuló en Chromium con los dos IPK publicados de Alpha 1. La recuperación depende de que webOS conserve los datos y Jellyfin acepte la sesión guardada. Consulta las [sumas de comprobación](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) y las [pruebas de persistencia](documentations/mixfin/PERSISTENCIA.es.md).
 
-**Rama experimental posterior a Alpha 3.** Ambas interfaces se presentan como Mixfin. En Ajustes → Acerca de encontrarás los enlaces al proyecto, la procedencia y el [aviso de privacidad](PRIVACY.md). Estos cambios están pendientes de publicación.
+**Novedades de Alpha 4**
+
+En Ajustes → Acerca de encontrarás el repositorio de Mixfin, las incidencias, las licencias y el [aviso de privacidad](PRIVACY.md). Las dos interfaces y el reproductor se identifican en Jellyfin como `Mixfin for webOS 2.13.3`. Las sesiones anteriores pueden conservar el nombre antiguo.
+
+![Acerca de Mixfin en Alpha 4](documentations/mixfin/identity/About.png)
 
 ## Identidad de Mixfin
 
-La rama principal muestra el símbolo de Mixfin al arrancar, iniciar sesión, elegir perfil y configurar la interfaz. El asistente conserva los pasos de diseño y las vistas previas con el mando. En el último paso puedes probar **Mixfin** (azul y violeta), **Laguna** (verde mar) y **Cobre** (ámbar), además de los cuatro temas anteriores. También puedes cambiarlos en Ajustes → Apariencia. Las preferencias explícitas se conservan.
+Alpha 4 muestra el símbolo de Mixfin al arrancar, iniciar sesión, elegir perfil y configurar la interfaz. El asistente conserva los pasos de diseño y las vistas previas con el mando. En el último paso puedes probar **Mixfin** (azul y violeta), **Laguna** (verde mar) y **Cobre** (ámbar), además de los cuatro temas anteriores. También puedes cambiarlos en Ajustes → Apariencia. Las preferencias explícitas se conservan.
 
 El [informe visual](documentations/mixfin/IDENTIDAD.es.md) incluye las capturas de esta revisión.
 
@@ -36,13 +40,13 @@ Las capturas proceden de Chromium con un servidor simulado y gráficos propios d
 Usa Linux con Node.js 24, npm, Git y tar. La primera compilación descarga una revisión fija de Moonfin y sus dependencias. Puede tardar varios minutos. La tarea limpia las salidas anteriores, incluidos los IPK de la raíz del repositorio.
 
 ```sh
-git clone https://github.com/vbasilcowich/luna-webos-mixfin.git
+git clone --branch v2.13.3-alpha.4 https://github.com/vbasilcowich/luna-webos-mixfin.git
 cd luna-webos-mixfin
 npm ci
 npm run package:webos-normal
 ```
 
-El resultado es `Mixfin-2.13.2-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
+El resultado es `Mixfin-2.13.3-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
 
 ## Uso con mando
 

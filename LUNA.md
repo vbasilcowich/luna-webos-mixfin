@@ -14,7 +14,7 @@ The original Mixfin HTML interface is still at `index.html`. Red during boot or 
 
 After the integration patch, [identity.patch](integration/identity.patch) applies the visual changes to the pinned interface. [Three local palettes](integration/moonfin/themes.js) extend the theme registry. A fresh profile uses Mixfin. Existing explicit theme IDs are still valid. The original wizard step order, answers, preview logic, language controls and server storage remain in place. The loading and screensaver IDs are retained so existing preferences resolve to the new artwork. The version shown on the login screen comes from the webOS manifest. The [branding patch](integration/branding.patch) separates source credits from the Mixfin version and project links. The interface and player use [one client identity](src/utils/Mixfin.js) and the webOS package version when talking to Jellyfin. Storage keys and external plugin endpoints remain compatible with existing installations.
 
-Open Settings → About and verify the four QR targets against the project repository, issue tracker, NOTICE.txt and PRIVACY.md. In the fallback, check the device, GitHub, issue and legal cards with the D-pad and Back. The code and issues buttons must match the QR destinations. On the Jellyfin dashboard compare the active session before and during playback. Both should show `Mixfin for webOS` and the manifest version in builds after Alpha 3. Historical sessions can retain their old names.
+Open Settings → About and verify the four QR targets against the project repository, issue tracker, NOTICE.txt and PRIVACY.md. In the fallback, check the device, GitHub, issue and legal cards with the D-pad and Back. The code and issues buttons must match the QR destinations. On the Jellyfin dashboard compare the active session before and during playback. Both should show `Mixfin for webOS` and the manifest version in Alpha 4. Historical sessions can retain their old names.
 
 [The details patch](integration/details.patch) keeps video chapter rows, tabs and cards on series, seasons and episodes when available and enabled. Movie details omit them even if the server supplies chapter markers. The same filter applies to appearance previews. Spotlight still lists extras under their own title. The player receives the original metadata, and audiobook navigation keeps its chapters.
 
@@ -48,7 +48,7 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Mixfin-2.13.2-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Mixfin-2.13.3-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
@@ -66,11 +66,13 @@ node scripts/luna-smoke.mjs
 
 The [TrueHD investigation and LG test plan](documentations/mixfin/TRUEHD-WEBOS.es.md) covers the experimental audio changes. See [settings and profile recovery](documentations/mixfin/PERSISTENCIA.es.md) for update behavior on both branches. The published Alpha 1 predates these changes.
 
-For the [Alpha 3 prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.2-alpha.3), follow the [in-place update guide](documentations/mixfin/PRUEBAS-LG.es.md).
+The [Alpha 4 prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) uses [revision c636653e](https://github.com/vbasilcowich/luna-webos-mixfin/tree/c636653e35b1b293ee3730d7fd51dcfda7741f05) from `experimental/webos-playback`. The [in-place update guide](documentations/mixfin/PRUEBAS-LG.es.md) covers both 2.13.0 packages, 2.13.1 and 2.13.2. The distributed IPK is 16,009,260 bytes. Its SHA-256 is `f34a15d945597f8c0ad49919c29bad23eb7b060ad8be156336450653f9f82f02`.
+
+The extracted package has the same application ID, service ID and entry point as Alpha 3. The app vendor now reads Mixfin. The release includes the matching source location, licenses and privacy notice. All 1,632 client tests and 261 interface checks passed. The [storage report](documentations/mixfin/PERSISTENCIA.es.md) separates mock upgrades from hardware validation. The [About report](documentations/mixfin/IDENTIDAD.es.md) covers QR destinations and the Jellyfin client name. The existing ESLint and translation findings remain open.
 
 See the [experimental webOS report](documentations/mixfin/REPRODUCCION-EXPERIMENTAL.es.md) for the playback fixes, chapter visibility comparison and package checks.
 
-The [seven-phase report](documentations/mixfin/README.md) records the source inventory, outcomes and visual samples. The production IPK was built from [46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949). Later test and documentation changes do not affect its app code. SHA-256 `0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d`.
+The [seven-phase report](documentations/mixfin/README.md) records the source inventory, outcomes and visual samples. The first Alpha 1 IPK was built from [46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949). Later test and documentation changes do not affect its app code. SHA-256 `0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d`.
 
 The [Alpha 1 launcher update](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.0-alpha.1/Mixfin-2.13.0-webOS5-44096271.ipk) was built from [44096271](https://github.com/vbasilcowich/luna-webos-mixfin/tree/440962713c7481900364f9cc3a0d1bb072096728). It keeps the original package ID and version. The original tag points to the first build. Use the revision in each package’s `SOURCE.txt` for the matching sources. Updated IPK SHA-256 `66773b2e6349e2db9033a6b0ca51a60cb778f4af546e7c9e414d38bc2a59989c`.
 

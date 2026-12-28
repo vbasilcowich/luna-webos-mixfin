@@ -2,6 +2,10 @@
 
 Track progress in the [webOS 5 validation milestone](https://github.com/vbasilcowich/luna-webos-mixfin/milestone/1). Reports in English and Spanish are welcome.
 
+## [Alpha 4 for webOS 5](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4)
+
+The experimental package uses version 2.13.3. See the [LG guide](documentations/mixfin/PRUEBAS-LG.es.md) for update steps and hardware checks.
+
 ## Available for desktop testing
 
 - [x] Separate webOS application and service IDs, Normal build and launcher icons.
@@ -11,6 +15,8 @@ Track progress in the [webOS 5 validation milestone](https://github.com/vbasilco
 - [x] Search, favorites, profiles, screensaver and renderer budgets.
 - [x] [Seven-phase inventory, gallery and validation limits](documentations/mixfin/README.md).
 - [x] Mixfin playback paths, track selection, capability negotiation and static stream checks.
+- [x] [Mixfin About screens, project links and QR destinations](documentations/mixfin/IDENTIDAD.es.md).
+- [x] [Simulated direct updates from both Alpha 1 packages, Alpha 2 and Alpha 3](documentations/mixfin/PERSISTENCIA.es.md).
 - [x] [Source notices](NOTICE.txt), [build instructions and test results](LUNA.md).
 
 ## Before a hardware-tested release
@@ -18,7 +24,7 @@ Track progress in the [webOS 5 validation milestone](https://github.com/vbasilco
 - [ ] Verify coexistence, file loading, DB8, memory pressure, lifecycle, player frame access and Magic Remote on LG CX.
 - [ ] Validate audio, subtitle switching and Jellyfin playback decisions against a real server.
 - [ ] Record DTS core, DTS-HD and receiver output independently. Leave unobserved modes unconfirmed.
-- [ ] Reproduce the [inherited failures and cancellations](documentations/luna/RESULTADOS.md) and prioritize webOS playback.
+- [ ] Check session and preference recovery on a physical LG after an in-place update. Verify player settings separately from the active profile.
 - [ ] Recheck source availability, applicable dependency licenses and package contents for the exact release revision.
 
 ## Maintainer setup

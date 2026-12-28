@@ -2,7 +2,9 @@
 
 [Español](../../README.es.md) · [Build and test commands](../../LUNA.md) · [Roadmap](../../PROYECTO.md) · [Credits](../../NOTICE.txt)
 
-The Normal package built from [Mixfin 46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949) uses [Moonfin Smart TV 3.2.0](https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838) for browsing and [Litefin](https://github.com/MoazSalem/litefin) for Jellyfin video. The images below come from the extracted IPK running in Chromium with a simulated library and original test artwork. Open an image to inspect it at full resolution.
+For [Alpha 4](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4), see the [new About screens](IDENTIDAD.es.md), [update checks](PERSISTENCIA.es.md) and [LG test guide](PRUEBAS-LG.es.md). The settings inventory below has been rerun on Alpha 4.
+
+The original gallery documents the Alpha 1 Normal package. The package built from [Mixfin 46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949) uses [Moonfin Smart TV 3.2.0](https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838) for browsing and [Litefin](https://github.com/MoazSalem/litefin) for Jellyfin video. The images below come from the extracted IPK running in Chromium with a simulated library and original test artwork. Open an image to inspect it at full resolution.
 
 ## Seven phases
 
@@ -26,16 +28,16 @@ The [inventory](../../scripts/mixfin-inventory.mjs) compares the original and pa
 | Appearance | 210 | 210 |
 | Account | 12 | 14 |
 | Integrations | 31 | 31 |
-| About | 15 | 15 |
+| About | 13 | 15 |
 | Storage | 2 | 2 |
-| **Total** | **279** | **281** |
+| **Total** | **277** | **281** |
 
-**99.3% of declared non-player settings** cleared the 95% inventory threshold. Mixfin omits the insecure certificate proxy and developer mode keepalive controls because the companion services are absent. Kids Mode has no matching rows in this schema. Some controls depend on the platform, plugin, server or active profile. Routes are counted separately. These figures describe source coverage. They cannot establish a percentage of visual similarity, working combinations or verified features on an LG TV.
+**98.6% of declared non-player settings** remain in Alpha 4. The About screen dropped two promotional links. Mixfin omits the insecure certificate proxy and developer mode keepalive controls because the companion services are absent. Kids Mode has no matching rows in this schema. Some controls depend on the platform, plugin, server or active profile. Routes are counted separately. These figures describe source coverage. They cannot establish a percentage of visual similarity, working combinations or verified features on an LG TV.
 
 ## Test results and limits
 
-- All 261 Moonfin checks and 153 focused Mixfin and Litefin tests passed. The [full regression suite](../luna/RESULTADOS.md) had 1,548 passes, 18 failures and 16 cancellations. All 34 problem locations also appeared in the baseline.
-- Syntax parsing with Acorn covered 133 interface asset scripts at ES5 and 59 Litefin scripts at ES2018. Chromium 156 used a Chrome 68 user agent and software WebGL. It served the extracted files over a simulated HTTP origin because the managed browser blocked local file navigation.
+- All 1,632 client tests and 261 interface checks passed for Alpha 4. The [Alpha 1 baseline](../luna/RESULTADOS.md) documents the original failures and cancellations.
+- Syntax parsing with Acorn covered 133 interface asset scripts at ES5 and 59 player and fallback scripts at ES2018. Chromium 156 used a Chrome 68 user agent and software WebGL. It served the extracted files over a simulated HTTP origin because the managed browser blocked local file navigation.
 - The [gallery script](../../scripts/mixfin-gallery.mjs) loads ten saved preference combinations and opens routes programmatically. The [playback checks](../../scripts/mixfin-check.mjs) also press keys for track selection, playback, Back and settings. The [setup checks](../../scripts/mixfin-setup.mjs) start from synthetic profiles.
 - A generated H.264/AAC MP4 played beyond one second. LG Back code 461 returned to the detail page. The second test selected audio index 2 and subtitle index 3, verified the Jellyfin playback request and saw a static MKV request with DTS enabled. That fixture provided no DTS audio to decode. A real server may choose another playback method.
 - LG file access, physical remote operation, decoder access from the embedded player, memory pressure, HDMI output and long sessions still need device testing with permission. DTS-HD MA and soundbar output remain unknown. See the [device checklist](../../LUNA.md#physical-validation-still-needed).
