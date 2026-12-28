@@ -2,7 +2,7 @@
 
 Consulta la [pantalla de carga y las mediciones de la versión 2.13.7](CARGA.es.md).
 
-El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Falta medir la [2.13.8](#almacenamiento-lento-en-2138) en ese equipo.
+El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Con la 2.13.8, el usuario informó de [menos de diez segundos en la misma LG CX](#resultado-en-la-lg-cx).
 
 ## Primera ronda con la 2.13.5
 
@@ -143,9 +143,15 @@ Pasaron 1.649 pruebas de cliente y 261 comprobaciones de interfaz. Se comprobó 
 
 El ensayo de una sola pulsación ahora entrega una fila de «Seguir viendo» al liberar su respuesta. Pasó tres veces con Canvas 2D y una con WebGL. La medición de tiempo mantiene las filas de progreso vacías. Con 1,2 s extra para las novedades y almacenamiento local, Inicio apareció a los 1,147 s y el movimiento a los 2,643 s. Con DB8 a 150 ms fueron 3,016 y 3,098 s. La aplicación conserva el comportamiento de navegación original. Puede ser necesario volver a pulsar ↓ si aún no hay filas.
 
-## Prueba pendiente en la LG
+## Resultado en la LG CX
 
-1. Si se prueba esta versión, actualizar sobre la 2.13.4 con el mismo identificador. Conservar los datos. Mantener el mismo servidor, usuario, tema, red y ajustes para que los tiempos sean comparables.
+Tras instalar la versión experimental 2.13.8 en la LG OLED55CX6LA con webOS 5, el usuario confirmó que **la pantalla de carga se mostró correctamente y la aplicación tardó menos de diez segundos en cargar**. La prueba cumple el objetivo de carga percibida en ese equipo. El informe no distingue entre un arranque en frío y una reanudación ni incluye un cronometraje hasta el primer movimiento del foco con el mando. Los tiempos exactos de las tablas anteriores proceden de la nube.
+
+El usuario también confirmó que Dolby Vision y Dolby Atmos funcionaron sin retraso perceptible. El [informe de audio](TRUEHD-WEBOS.es.md#prueba-de-reproducción-con-la-2138) recoge qué se puede concluir sobre la señal de entrada de la barra.
+
+### Cómo repetir la medición en frío
+
+1. Mantener el mismo servidor, usuario, tema, red y ajustes para que los tiempos sean comparables.
 2. Cerrar la app completamente entre intentos. Iniciar el cronómetro al pulsar el icono. Anotar cuándo aparece el logotipo, cuándo se ve la portada de Inicio y cuándo ↓ mueve el foco a una fila y ↑ permite volver.
-3. Repetir tres veces. Separar las aperturas desde segundo plano. Anotar los tres tiempos, la mediana y el más lento. Considerar pendiente el objetivo si alguna apertura en frío supera o iguala diez segundos.
+3. Repetir tres veces. Separar las reanudaciones desde segundo plano. Anotar los tres tiempos, la mediana y el más lento para comprobar si todas las aperturas en frío quedan por debajo de diez segundos.
 4. Si tarda, indicar en qué tramo se concentra la espera. Basta con los tiempos y la versión. No hacen falta direcciones, tokens, acceso remoto ni cambios en el televisor.

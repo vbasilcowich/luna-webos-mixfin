@@ -38,6 +38,10 @@ En [DTS Enabler 2.121.6](https://github.com/josippapez/dts_restore_plus/blob/web
 - Las pistas TrueHD y MLP siguen el mismo criterio de selección. Si una lista nativa incompleta impide identificar la pista solicitada, la app deja de asumir que la pista restante es la correcta y solicita una conversión de audio con copia de vídeo permitida. El reintento es limitado, conserva posición, audio y subtítulos y no penaliza a todos los MKV. Si hay una sola salida ya seleccionada por el servidor, no se vuelven a aplicar los índices del original. Una lista totalmente vacía con la pista predeterminada en modo manual sigue siendo inconcluyente. La app no puede medir el sonido que sale de la barra.
 - La línea de diagnóstico `[webOS audio]` sustituye al registro de la URL de conversión en esa decisión. Incluye índice, códec y canales de entrada, backend, modo, ajuste, audio informado por el servidor, candidatos de la petición y motivos disponibles. `unknown` significa que falta ese dato. Los candidatos y el valor `original` describen la entrega al cliente. No son mediciones de la barra. No compartas registros íntegros, URL con parámetros, identificadores privados ni tokens.
 
+## Prueba de reproducción con la 2.13.8
+
+En la [prueba en la LG CX](TIEMPO-ARRANQUE.es.md#resultado-en-la-lg-cx), el usuario indicó que Dolby Vision y Dolby Atmos funcionaron correctamente, sin retraso perceptible. No se registraron el título, la pista seleccionada, la decisión de reproducción de Jellyfin ni el formato de entrada de la Hisense AX5140Q para esta prueba. Atmos puede viajar tanto en Dolby TrueHD como en Dolby Digital Plus. El formato recibido por eARC y el paso directo de TrueHD sin pérdidas siguen sin confirmarse.
+
 ## Cómo contrastarlo en el equipo
 
 Cuando decidas probar una compilación experimental, usa un archivo local de tu biblioteca con pistas identificadas de antemano. Mantén iguales los ajustes de TV y barra. Para cada prueba anota el índice, idioma, códec y canales reales del archivo. Empieza con volumen bajo. Detén la prueba ante ruido o silencio.

@@ -14,7 +14,9 @@ The published Alpha 4 package uses version 2.13.3. See the [LG guide](documentat
 - [x] [Match the native webOS splash to the animated first frame and verify the transition to Home](documentations/mixfin/CARGA.es.md).
 - [x] [Compare slow storage with and without a settings migration and verify one Home cache read per load](documentations/mixfin/TIEMPO-ARRANQUE.es.md#almacenamiento-lento-en-2138).
 - [x] [Test a lost WebGL context before Home and keep manual retry available](documentations/mixfin/ARRANQUE.es.md#pantalla-negra-al-abrir-la-2134).
-- [ ] Verify a cold start under ten seconds on LG CX from the launcher to a visible D-pad focus move. Check wake, previews and profile recovery separately.
+- [x] [LG CX owner reported a working launch screen and a load time under ten seconds](documentations/mixfin/TIEMPO-ARRANQUE.es.md#resultado-en-la-lg-cx).
+- [x] [LG CX owner reported Dolby Vision and Dolby Atmos playback with no noticeable delay](documentations/mixfin/TRUEHD-WEBOS.es.md#prueba-de-reproducción-con-la-2138).
+- [ ] Time repeated cold starts from the launcher to a visible D-pad focus move. Check wake, previews and profile recovery separately.
 
 ## Available for desktop testing
 
