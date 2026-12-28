@@ -1,26 +1,26 @@
 # Mixfin 2.13.0 alpha 1 en LG webOS 5
 
-[Descargar desde la prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.0-alpha.1) · [Capturas](https://github.com/vbasilcowich/luna-webos-mixfin/tree/550b3d82/documentations/mixfin) · [Código del IPK](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949)
+[Descargar desde la prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.0-alpha.1) · [Capturas](https://github.com/vbasilcowich/luna-webos-mixfin/tree/550b3d82/documentations/mixfin) · [Código del IPK](https://github.com/vbasilcowich/luna-webos-mixfin/tree/440962713c7481900364f9cc3a0d1bb072096728)
 
 Esta primera prueba combina la interfaz de Moonfin con el reproductor de vídeo de Litefin. Se ha probado en Chromium con una biblioteca simulada. Quedan por validar el arranque en la LG, el mando, el decodificador y la salida de audio. La configuración de referencia es LG OLED55CX6LA, webOS 5, firmware 04.63.25, DTS Restore Plus y barra Hisense AX5140Q.
 
 ## 1. Antes de instalar
 
-Descarga **Mixfin-2.13.0-webOS5-46eafdd9.ipk** en el ordenador. Los ZIP y TAR de código fuente son para desarrollo. El IPK ocupa 15.996.202 bytes. Compara su SHA-256 con el siguiente valor. Si difiere, descarta esa descarga.
+Descarga [**Mixfin-2.13.0-webOS5-44096271.ipk**](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.0-alpha.1/Mixfin-2.13.0-webOS5-44096271.ipk) en el ordenador. Esta compilación muestra la M de Mixfin en el lanzador. La anterior termina en `46eafdd9.ipk` y muestra la luna. Los ZIP y TAR de código fuente son para desarrollo. El IPK ocupa 15.999.686 bytes. Compara su SHA-256 con el siguiente valor. Si difiere, descarta esa descarga.
 
 ```text
-0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d
+66773b2e6349e2db9033a6b0ca51a60cb778f4af546e7c9e414d38bc2a59989c
 ```
 
 En PowerShell, abre la carpeta de descarga y ejecuta
 
 ```powershell
-Get-FileHash .\Mixfin-2.13.0-webOS5-46eafdd9.ipk -Algorithm SHA256
+Get-FileHash .\Mixfin-2.13.0-webOS5-44096271.ipk -Algorithm SHA256
 ```
 
-En Linux usa `sha256sum Mixfin-2.13.0-webOS5-46eafdd9.ipk` y en macOS, `shasum -a 256 Mixfin-2.13.0-webOS5-46eafdd9.ipk`.
+En Linux usa `sha256sum Mixfin-2.13.0-webOS5-44096271.ipk` y en macOS, `shasum -a 256 Mixfin-2.13.0-webOS5-44096271.ipk`.
 
-**Comprueba el identificador antes de aceptar.** Mixfin usa `io.github.vbasilcowich.luna`. Litefin usa `org.litefin.app` y se conserva. Si ya hay una Luna CX Test o Mixfin con el primer identificador, ambas comparten espacio y versión interna 2.13.0. Anota sus ajustes antes de actualizar. Si se rechaza por versión duplicada, desinstalar solo la prueba anterior puede borrar sus perfiles y preferencias.
+**Comprueba el identificador antes de aceptar.** Mixfin usa `io.github.vbasilcowich.luna`. Litefin usa `org.litefin.app` y se conserva. Si ya hay una Luna CX Test o Mixfin con el primer identificador, ambas comparten espacio y versión interna 2.13.0. Anota sus ajustes antes de actualizar. Prueba primero a instalar encima y vuelve a abrir el menú de la TV para comprobar el icono. Si se rechaza por versión duplicada, desinstalar solo la prueba anterior puede borrar sus perfiles y preferencias.
 
 ## 2. Instalar desde el ordenador
 
@@ -93,7 +93,7 @@ Usa el mismo vídeo y una pista de audio ya comprobada. Elige una escena con di�
 Usa la incidencia de [navegación](https://github.com/vbasilcowich/luna-webos-mixfin/issues/1), [reproducción y subtítulos](https://github.com/vbasilcowich/luna-webos-mixfin/issues/2) o [DTS](https://github.com/vbasilcowich/luna-webos-mixfin/issues/3). Copia este bloque una vez por caso. Oculta nombres, direcciones de red, credenciales, códigos de emparejamiento, enlaces de reproducción y tokens. Evita adjuntar registros completos.
 
 ```text
-Mixfin 2.13.0 alpha 1 / 46eafdd9
+Mixfin 2.13.0 alpha 1 / 44096271
 LG, webOS, firmware y versión de Jellyfin =
 Interfaz principal o alternativa / mando o puntero =
 Pasos, resultado esperado y observado =
