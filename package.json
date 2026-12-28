@@ -1,6 +1,6 @@
 {
     "name": "luna-webos-mixfin",
-    "version": "2.13.0",
+    "version": "2.13.1",
     "private": true,
     "description": "Experimental Jellyfin client for LG webOS, based on Litefin",
     "main": "src/index.js",

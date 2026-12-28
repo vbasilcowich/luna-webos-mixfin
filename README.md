@@ -8,15 +8,15 @@
 
 Mixfin is an experimental Jellyfin client for LG TVs. The webOS Normal package combines the [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV) interface with the [Litefin](https://github.com/MoazSalem/litefin) video player. This independent project targets the LG CX generation running webOS 5. Physical device testing is pending.
 
-**[Download Alpha 1 with the new icon (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.0-alpha.1/Mixfin-2.13.0-webOS5-44096271.ipk)** · [LG installation and test guide in Spanish](documentations/mixfin/PRUEBAS-LG.es.md)
+**[Download Alpha 2 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.1-alpha.2/Mixfin-2.13.1-Alpha-2-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
 
-Choose `Mixfin-2.13.0-webOS5-44096271.ipk` on the [prerelease page](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.0-alpha.1). Mixfin installs alongside Litefin. It shares an ID with Luna CX Test and retains the original Alpha 1 package version, 2.13.0.
+Install experimental version 2.13.1 over Alpha 1 without removing it first. Both use `io.github.vbasilcowich.luna`. Settings recovery depends on webOS retaining app data. Litefin remains separate.
 
 ## Mixfin identity
 
 The main branch carries the Mixfin mark through launch, sign-in, profile selection and interface setup. The original wizard still offers live previews and remote navigation. Its final step includes **Mixfin** (blue and violet), **Laguna** (sea green) and **Cobre** (amber), alongside the four original themes. You can also switch in Settings → Appearance. Explicit theme selections are preserved.
 
-See the [visual report in Spanish](documentations/mixfin/IDENTIDAD.es.md) for this revision. The Alpha 1 download above has the new launcher icon and the earlier sign-in screen.
+See the [visual report in Spanish](documentations/mixfin/IDENTIDAD.es.md) for this revision.
 
 ![Mixfin sign-in with a simulated server](documentations/mixfin/identity/Welcome.png)
 
@@ -40,7 +40,7 @@ npm ci
 npm run package:webos-normal
 ```
 
-The output is `Luna-CX-2.13.0-webOS-Normal.ipk`. The launcher shows **Mixfin**. Its ID is `io.github.vbasilcowich.luna`, shared with the earlier Luna CX Test build. Litefin uses a separate ID. Packaging never installs the app.
+The output is `Luna-CX-2.13.1-webOS-Normal.ipk`. The launcher shows **Mixfin**. Its ID is `io.github.vbasilcowich.luna`, shared with the earlier Luna CX Test build. Litefin uses a separate ID. Packaging never installs the app.
 
 ## Using the remote
 

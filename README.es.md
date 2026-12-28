@@ -8,15 +8,15 @@
 
 Mixfin es un cliente experimental de Jellyfin para televisores LG. El paquete Normal combina la interfaz de [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV) con el reproductor de vídeo de [Litefin](https://github.com/MoazSalem/litefin). Es un proyecto independiente orientado a LG CX con webOS 5. Falta validarlo en un televisor físico.
 
-**[Descargar Alpha 1 con el nuevo icono (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.0-alpha.1/Mixfin-2.13.0-webOS5-44096271.ipk)** · [Instalación en LG y guía de pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
+**[Descargar Alpha 2 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.1-alpha.2/Mixfin-2.13.1-Alpha-2-webOS5.ipk)** · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
 
-Elige `Mixfin-2.13.0-webOS5-44096271.ipk` en la [prerelease](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.0-alpha.1). Mixfin se instala por separado de Litefin. Comparte identificador con Luna CX Test y conserva la versión interna 2.13.0 de la primera compilación.
+Instala la versión experimental 2.13.1 sobre Alpha 1 sin desinstalarla. Ambas usan `io.github.vbasilcowich.luna`. Las preferencias dependen de que webOS conserve los datos. Litefin se mantiene por separado.
 
 ## Identidad de Mixfin
 
 La rama principal muestra el símbolo de Mixfin al arrancar, iniciar sesión, elegir perfil y configurar la interfaz. El asistente conserva los pasos de diseño y las vistas previas con el mando. En el último paso puedes probar **Mixfin** (azul y violeta), **Laguna** (verde mar) y **Cobre** (ámbar), además de los cuatro temas anteriores. También puedes cambiarlos en Ajustes → Apariencia. Las preferencias explícitas se conservan.
 
-El [informe visual](documentations/mixfin/IDENTIDAD.es.md) incluye las capturas de esta revisión. La Alpha 1 enlazada arriba lleva la M en el lanzador y la pantalla de acceso anterior.
+El [informe visual](documentations/mixfin/IDENTIDAD.es.md) incluye las capturas de esta revisión.
 
 ![Acceso a Mixfin con un servidor de prueba](documentations/mixfin/identity/Welcome.png)
 
@@ -40,7 +40,7 @@ npm ci
 npm run package:webos-normal
 ```
 
-El resultado es `Luna-CX-2.13.0-webOS-Normal.ipk`. En el menú aparecerá **Mixfin**. Conserva el identificador de Luna CX Test, `io.github.vbasilcowich.luna`. Las dos versiones de prueba comparten ese espacio. Litefin tiene otro identificador. Compilar no instala nada.
+El resultado es `Luna-CX-2.13.1-webOS-Normal.ipk`. En el menú aparecerá **Mixfin**. Conserva el identificador de Luna CX Test, `io.github.vbasilcowich.luna`. Las dos versiones de prueba comparten ese espacio. Litefin tiene otro identificador. Compilar no instala nada.
 
 ## Uso con mando
 
