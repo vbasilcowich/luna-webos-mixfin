@@ -45,7 +45,7 @@ Usa primero la cruceta, OK y Atrás, sin puntero. Repite con el puntero del Magi
 - [ ] Inicia un vídeo. Prueba pausa, avance, retroceso y reanudación. Cierra los controles con Atrás si están visibles. Vuelve a la ficha y después a la biblioteca. Comprueba si el foco vuelve al título y se conserva la posición de la lista.
 - [ ] Prueba búsqueda y favoritos. Cambia una opción visible en Ajustes → Apariencia, por ejemplo el reloj. Cierra y abre Mixfin para comprobar si se guarda. Prueba también suspender y reanudar la TV.
 
-Si la interfaz se queda en negro, espera hasta 45 segundos. Si no responde, vuelve a abrir Mixfin y pulsa el botón rojo durante el arranque. La interfaz alternativa de Mixfin guarda su propia sesión. Anota en cuál de las dos interfaces hiciste las pruebas.
+**En Alpha 4**, si ves «Conectar al servidor» junto a «Encabezados de proxy», has entrado en otra interfaz con su propia sesión. La app podía abrirla al fallar el inicio, al superar 45 segundos o al pulsar el botón rojo. Cierra completamente Mixfin y vuelve a abrirla sin pulsar botones. Evita borrar datos. La [rama experimental 2.13.4](ARRANQUE.es.md) elimina ese cambio de interfaz.
 
 ## 4. Comprobar Direct Play en Jellyfin
 

@@ -10,11 +10,13 @@ Mixfin es un fork independiente de [Litefin](https://github.com/MoazSalem/litefi
 
 **[Descargar Alpha 4 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.3-alpha.4/Mixfin-2.13.3-Alpha-4-webOS5.ipk)** · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
 
+**En desarrollo · 2.13.4**. La rama experimental abre directamente el inicio de sesión con tarjetas, los temas y las vistas personalizables. Si ya hay una sesión válida, se aplica la preferencia del perfil. El botón rojo y el tiempo de carga ya no cambian de interfaz. [Diagnóstico y capturas](documentations/mixfin/ARRANQUE.es.md).
+
 **Si tienes la versión 2.13.0**, puedes actualizar directamente a Alpha 4 (2.13.3) con el mismo ID `io.github.vbasilcowich.luna`. Actualiza encima sin desinstalar ni borrar datos. El salto directo se simuló en Chromium con los dos IPK publicados de Alpha 1. La recuperación depende de que webOS conserve los datos y Jellyfin acepte la sesión guardada. Consulta las [sumas de comprobación](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) y las [pruebas de persistencia](documentations/mixfin/PERSISTENCIA.es.md).
 
 **Novedades de Alpha 4**
 
-En Ajustes → Acerca de encontrarás el repositorio de Mixfin, las incidencias, las licencias y el [aviso de privacidad](PRIVACY.md). Las dos interfaces y el reproductor se identifican en Jellyfin como `Mixfin for webOS 2.13.3`. Las sesiones anteriores pueden conservar el nombre antiguo.
+En Ajustes → Acerca de encontrarás el repositorio de Mixfin, las incidencias, las licencias y el [aviso de privacidad](PRIVACY.md). En Alpha 4, la interfaz y el reproductor se identifican en Jellyfin como `Mixfin for webOS 2.13.3`. Las sesiones anteriores pueden conservar el nombre antiguo.
 
 ![Acerca de Mixfin en Alpha 4](documentations/mixfin/identity/About.png)
 
@@ -35,18 +37,18 @@ El [informe visual](documentations/mixfin/IDENTIDAD.es.md) incluye las capturas 
 
 Las capturas proceden de Chromium con un servidor simulado y gráficos propios de prueba. En la [galería](documentations/mixfin/README.md) puedes comparar los diez diseños de ficha, los seis carruseles y las tres vistas de biblioteca de vídeo.
 
-## Compilación
+## Compilación de la rama experimental
 
 Usa Linux con Node.js 24, npm, Git y tar. La primera compilación descarga una revisión fija de Moonfin y sus dependencias. Puede tardar varios minutos. La tarea limpia las salidas anteriores, incluidos los IPK de la raíz del repositorio.
 
 ```sh
-git clone --branch v2.13.3-alpha.4 https://github.com/vbasilcowich/luna-webos-mixfin.git
+git clone --branch experimental/webos-playback https://github.com/vbasilcowich/luna-webos-mixfin.git
 cd luna-webos-mixfin
 npm ci
 npm run package:webos-normal
 ```
 
-El resultado es `Mixfin-2.13.3-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
+El resultado es `Mixfin-2.13.4-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
 
 ## Uso con mando
 
@@ -54,7 +56,6 @@ El resultado es `Mixfin-2.13.3-webOS-Normal.ipk`. El ID sigue siendo `io.github.
 2. En **Ajustes → Apariencia** configura navegación, filas, tarjetas, temas, destacados, biblioteca, fichas y salvapantallas. Algunas opciones dependen del servidor o de complementos.
 3. En la ficha Frost, pulsa ↑ desde Reproducir y después → para acceder al selector de audio. Debajo está el selector de subtítulos. Vuelve a Reproducir y pulsa OK. Atrás regresa a la pantalla previa.
 4. En **Ajustes → Reproducción → Reproductor** encontrarás las opciones de vídeo y audio, incluido DTS. También puedes abrir los ajustes de subtítulos y los controles en pantalla.
-5. La interfaz alternativa tiene su propio inicio de sesión. Puedes seleccionarla con el botón rojo durante el arranque.
 
 La integración de vídeo está diseñada para Jellyfin. Quedan por validar otras integraciones, las sesiones compartidas, los servicios externos y el mando físico.
 

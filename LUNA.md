@@ -8,13 +8,13 @@ The [video component](integration/moonfin/Player.jsx) mounts the packaged player
 
 The video player, OSD, webOS adapter, codec probes and device profile come from the earlier Mixfin base. Playback options live in the player. The interface's music, previews and reader features use their own components. The project targets Jellyfin video. The presence of menus for other providers and optional services is not a compatibility guarantee. Some server-specific functions need a plugin. Shared playback sessions and the behavior of live streams need real server testing.
 
-The original Mixfin HTML interface is still at `index.html`. Red during boot or a failed UI startup selects this fallback. The launcher waits up to 45 seconds for initialization. Test the fallback separately because it has its own profile store.
+In the experimental 2.13.4 package both entry points lead to the same customizable interface. The launcher waits for initialization without a deadline or a red-key shortcut. Only the player and playback settings mount the embedded document. If an essential script fails to load, OK retries the same page. The [startup patch](integration/startup.patch) and [renderer](integration/moonfin/renderer.js) use WebGL when available. If the context is refused, Canvas 2D draws the same scene graph. The 2D path uses the bundled fonts and clips the preview overlay around the corners so the scene stays visible. See the [startup report and device checks](documentations/mixfin/ARRANQUE.es.md).
 
 ## Mixfin interface layer
 
 After the integration patch, [identity.patch](integration/identity.patch) applies the visual changes to the pinned interface. [Three local palettes](integration/moonfin/themes.js) extend the theme registry. A fresh profile uses Mixfin. Existing explicit theme IDs are still valid. The original wizard step order, answers, preview logic, language controls and server storage remain in place. The loading and screensaver IDs are retained so existing preferences resolve to the new artwork. The version shown on the login screen comes from the webOS manifest. The [branding patch](integration/branding.patch) separates source credits from the Mixfin version and project links. The interface and player use [one client identity](src/utils/Mixfin.js) and the webOS package version when talking to Jellyfin. Storage keys and external plugin endpoints remain compatible with existing installations.
 
-Open Settings → About and verify the four QR targets against the project repository, issue tracker, NOTICE.txt and PRIVACY.md. In the fallback, check the device, GitHub, issue and legal cards with the D-pad and Back. The code and issues buttons must match the QR destinations. On the Jellyfin dashboard compare the active session before and during playback. Both should show `Mixfin for webOS` and the manifest version in Alpha 4. Historical sessions can retain their old names.
+Open Settings → About and verify the four QR targets against the project repository, issue tracker, NOTICE.txt and PRIVACY.md. On the Jellyfin dashboard compare the active session before and during playback. Both should show `Mixfin for webOS` and the manifest version. Historical sessions can retain their old names.
 
 [The details patch](integration/details.patch) keeps video chapter rows, tabs and cards on series, seasons and episodes when available and enabled. Movie details omit them even if the server supplies chapter markers. The same filter applies to appearance previews. Spotlight still lists extras under their own title. The player receives the original metadata, and audiobook navigation keeps its chapters.
 
@@ -37,7 +37,7 @@ The first interface build fetches the pinned public commit into an ignored Git c
 ## Reproduce checks
 
 ```bash
-node --test --test-timeout=5000 tests/{MixfinBrand,MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
+node --test --test-timeout=5000 tests/{MixfinStartup,MixfinBrand,MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
 ui_dir=$(node --input-type=module -e 'import { prepare } from "./scripts/mixfin-ui.mjs"; console.log(prepare())')
 (cd "$ui_dir" && node scripts/checks.mjs)
 ```
@@ -48,14 +48,19 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Mixfin-2.13.3-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Mixfin-2.13.4-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
-for flag in --about --boot --discovery --chapters --tracks --aac --setup --identity --tour --gallery; do
+node scripts/luna-smoke.mjs --shell --boot --slow
+for flag in --canvas --startup-errors --about --discovery --chapters --tracks --aac --setup --identity --tour --gallery; do
     mkdir -p "$tools_dir/$flag"
     CAPTURES="$tools_dir/$flag" node scripts/luna-smoke.mjs --shell "$flag" || exit 1
 done
+for flag in --discovery --tour --tracks --truehd-direct --aac; do
+    node scripts/luna-smoke.mjs --shell --no-webgl "$flag" || exit 1
+done
+# Standalone player document served by the test harness only.
 CAPTURES="$tools_dir" node scripts/luna-smoke.mjs --about
 node scripts/luna-smoke.mjs --no-hero
 node scripts/luna-smoke.mjs --aac

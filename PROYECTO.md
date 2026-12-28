@@ -4,7 +4,12 @@ Track progress in the [webOS 5 validation milestone](https://github.com/vbasilco
 
 ## [Alpha 4 for webOS 5](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4)
 
-The experimental package uses version 2.13.3. See the [LG guide](documentations/mixfin/PRUEBAS-LG.es.md) for update steps and hardware checks.
+The published Alpha 4 package uses version 2.13.3. See the [LG guide](documentations/mixfin/PRUEBAS-LG.es.md) for update steps and hardware checks.
+
+## Experimental branch · 2.13.4
+
+- [x] [Single startup interface, remote and preview checks](documentations/mixfin/ARRANQUE.es.md).
+- [ ] Verify cold start, wake, preview performance and profile recovery on LG CX.
 
 ## Available for desktop testing
 

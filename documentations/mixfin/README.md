@@ -2,11 +2,13 @@
 
 [Español](../../README.es.md) · [Build and test commands](../../LUNA.md) · [Roadmap](../../PROYECTO.md) · [Credits](../../NOTICE.txt)
 
+For the experimental branch, see the [2.13.4 startup tests and screenshots](ARRANQUE.es.md). Both entry points now open the same customizable interface.
+
 For [Alpha 4](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4), see the [new About screens](IDENTIDAD.es.md), [update checks](PERSISTENCIA.es.md) and [LG test guide](PRUEBAS-LG.es.md). The settings inventory below has been rerun on Alpha 4.
 
 The original gallery documents the Alpha 1 Normal package. The package built from [Mixfin 46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949) uses [Moonfin Smart TV 3.2.0](https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838) for browsing and [Litefin](https://github.com/MoazSalem/litefin) for Jellyfin video. The images below come from the extracted IPK running in Chromium with a simulated library and original test artwork. Open an image to inspect it at full resolution.
 
-## Seven phases
+## Seven phases in Alpha 1
 
 | Phase | Implementation | Evidence from the cloud build |
 | --- | --- | --- |
