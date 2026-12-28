@@ -8,7 +8,7 @@ The [video component](integration/moonfin/Player.jsx) mounts the packaged player
 
 The video player, OSD, webOS adapter, codec probes and device profile come from the earlier Mixfin base. Playback options live in the player. The interface's music, previews and reader features use their own components. The project targets Jellyfin video. The presence of menus for other providers and optional services is not a compatibility guarantee. Some server-specific functions need a plugin. Shared playback sessions and the behavior of live streams need real server testing.
 
-In the experimental 2.13.4 package both entry points lead to the same customizable interface. The launcher waits for initialization without a deadline or a red-key shortcut. Only the player and playback settings mount the embedded document. If an essential script fails to load, OK retries the same page. The [startup patch](integration/startup.patch) and [renderer](integration/moonfin/renderer.js) use WebGL when available. If the context is refused, Canvas 2D draws the same scene graph. The 2D path uses the bundled fonts and clips the preview overlay around the corners so the scene stays visible. See the [startup report and device checks](documentations/mixfin/ARRANQUE.es.md).
+Since experimental version 2.13.4 both entry points lead to the same customizable interface. The launcher waits for initialization without a deadline or a red-key shortcut. Only the player and playback settings mount the embedded document. If an essential script fails to load, OK retries the same page. The [startup patch](integration/startup.patch) and [renderer](integration/moonfin/renderer.js) use WebGL when available. If the context is refused, Canvas 2D draws the same scene graph. The 2D path uses the bundled fonts and clips the preview overlay around the corners so the scene stays visible. See the [startup report and device checks](documentations/mixfin/ARRANQUE.es.md).
 
 ## Mixfin interface layer
 
@@ -37,9 +37,12 @@ The first interface build fetches the pinned public commit into an ignored Git c
 ## Reproduce checks
 
 ```bash
-node --test --test-timeout=5000 tests/{MixfinStartup,MixfinBrand,MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
+node --test --test-timeout=5000 tests/{MixfinStartupReads,MixfinStartup,MixfinBrand,MixfinSession,MixfinNotices,LunaPackage,FocusTrap,HomeInitialFocus,LibraryPosterResumeLocal,WebOSProfileCodecProbes,WebOSForcedDts,WebOSNativeSubtitles,WebOSResumeAudioTrack,WebOSProfileHlsDirectPlay,WebOSScreensaverSuppression,WebOSLaunchTarget,AudioTrackSelector,AudioTrackSwitchRestart,ForceDirectPlayOptions,WebOSPlayerReviewFixesStartupTrackSwitch,AndroidLauncherDeepLink,ProfilesPageBackSecurity,DesktopWebBackNavigation,SmartHubDeepLink}.test.js
 ui_dir=$(node --input-type=module -e 'import { prepare } from "./scripts/mixfin-ui.mjs"; console.log(prepare())')
 (cd "$ui_dir" && node scripts/checks.mjs)
+node scripts/mixfin-persistence-check.mjs "$ui_dir"
+node scripts/mixfin-storage-launch-check.mjs "$ui_dir"
+node scripts/mixfin-launch-plugin-check.mjs "$ui_dir"
 ```
 
 Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your executable differs from /usr/bin/chromium. The checks use a synthetic server and library. CAPTURES saves the images. The shell checks allow time for transitions with or without image capture.
@@ -48,7 +51,7 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Mixfin-2.13.4-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Mixfin-2.13.5-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
@@ -66,6 +69,23 @@ node scripts/luna-smoke.mjs --no-hero
 node scripts/luna-smoke.mjs --aac
 node scripts/luna-smoke.mjs
 ```
+
+## Timing the first focus move
+
+Use the same extracted package and synthetic Jellyfin profile as above. Launch each sample in a new browser process. The timer starts at document navigation and stops when the first Down key has visibly moved focus off the featured area, after two animation frames. Up must restore the original focus. The timer excludes webOS launching the browser. The [Spanish report](documentations/mixfin/TIEMPO-ARRANQUE.es.md) separates the measured scenarios from the target on LG.
+
+```bash
+export MIXFIN_LIMIT_MS=10000 MIXFIN_SERVER_MS=60
+MIXFIN_DB=150 node scripts/luna-smoke.mjs --shell --launch-time
+for db in local 150 silent probe; do
+    MIXFIN_DB="$db" node scripts/luna-smoke.mjs --shell --launch-time --no-webgl || exit 1
+done
+MIXFIN_DB=120 node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --stall-games
+MIXFIN_CPU=4 MIXFIN_DB=250 MIXFIN_SERVER_MS=80 node scripts/luna-smoke.mjs --shell --launch-time --no-webgl
+unset MIXFIN_LIMIT_MS MIXFIN_SERVER_MS
+```
+
+A numeric MIXFIN_DB delays each simulated database operation in milliseconds. Use local for no bridge, silent for no replies and probe for an unanswered first read. The stall test holds only the optional game-library request open. MIXFIN_CPU selects the Chromium CPU throttling factor. To reproduce the baseline, point LUNA_ROOT at the extracted 2.13.4 application, omit MIXFIN_LIMIT_MS and run the same timing script from the new checkout.
 
 ## Validation scope
 
