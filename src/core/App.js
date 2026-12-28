@@ -1528,7 +1528,7 @@ class App {
             }
 
             // Trigger auto-update check (respects user settings inside)
-            versionChecker.checkAtStartup();
+            if (!storage.mixfin) versionChecker.checkAtStartup();
 
             // ====================================================================
             // DEFERRED BOOT SERVICES
@@ -1624,6 +1624,18 @@ class App {
         this._registerRoutes();
 
         // Initialize router (will navigate to current hash or default)
+        if (storage.mixfin) {
+            if (!state.get('user:authenticated') || state.get('server:offline')) {
+                storage.mixfin.finish(true);
+                return;
+            }
+            const { request } = storage.mixfin;
+            state.set('player:initialMediaSourceId', request.source ?? null);
+            state.set('player:initialAudioIndex', request.audio ?? null);
+            state.set('player:initialSubtitleIndex', request.subtitle ?? null);
+            if (request.queue?.length) playQueue.launchQueue = request.queue;
+            storage.mixfin.ready();
+        }
         router.init();
 
         // 3. Initial Sidebar visibility check
@@ -1648,6 +1660,7 @@ class App {
         // showing the sidebar (which contains the active user's name) would be inconsistent.
         const fullScreenRoutes = ['/login', '/offline', '/profiles'];
         const isFullScreen =
+            !!storage.mixfin ||
             fullScreenRoutes.includes(path) ||
             path.startsWith('/offline') ||
             path.startsWith('/player') ||

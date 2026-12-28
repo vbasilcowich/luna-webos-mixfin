@@ -1,4 +1,5 @@
 import gulp from 'gulp';
+import { stageInterface } from './scripts/mixfin-ui.mjs';
 import { deleteAsync as del } from 'del';
 import {
     readFileSync,
@@ -352,6 +353,7 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
         'LICENSE',
         'NOTICE.txt',
         'licenses/Moonfin-MPL-2.0.txt',
+        'licenses/Jellyfin-UX-CC-BY-SA-4.0.txt',
         'licenses/README.md',
         'licenses/Fonts.txt',
         'licenses/Dependencies.txt',
@@ -373,6 +375,10 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
         if (status.stdout.trim()) source += '\nModified checkout. Supply the matching sources with this build.';
     }
     writeFileSync(path.join(stagingDir, 'SOURCE.txt'), source + '\n');
+
+    if (buildDir === 'dist/normal' && process.env.npm_lifecycle_event === 'package:webos-normal') {
+        stageInterface(stagingDir);
+    }
 
     console.info(`Running ares-package on ${stagingDir}...`);
     try {

@@ -200,6 +200,18 @@ class Router {
      * @param {Object} [options.state] - Additional state to pass to the page
      */
     navigate(path, options = {}) {
+        if (storage.mixfin) {
+            // The outer router owns history. A player exit must never open the
+            // standalone client's profile selector or previous user's library.
+            if (path.startsWith('/player/') && storage.mixfin.request.path.startsWith('/player/')) {
+                storage.mixfin.request.path = path;
+                this._onHashChange();
+            } else {
+                storage.flush();
+                storage.mixfin.finish(path.startsWith('/offline') || path.startsWith('/login'));
+            }
+            return;
+        }
         const { replace = false, state: pageState = null, isBack = false } = options;
 
         if (isBack) {
@@ -319,6 +331,11 @@ class Router {
      * @returns {boolean} True if back navigation was successfully triggered.
      */
     back() {
+        if (storage.mixfin) {
+            storage.flush();
+            storage.mixfin.finish(false);
+            return true;
+        }
         // Multi-entry history stack: pop current entry and restore preceding route
         if (this._history.length > 1) {
             // Remove current page from active history stack
@@ -382,6 +399,7 @@ class Router {
      * @returns {string} Current path without the hash
      */
     getCurrentPath() {
+        if (storage.mixfin) return storage.mixfin.request.path;
         return window.location.hash.slice(1) || '/';
     }
 

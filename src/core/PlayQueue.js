@@ -205,6 +205,14 @@ class PlayQueue {
      * @param {string} [boxsetSortBy] - Optional sort field for BoxSet queues (e.g., 'PremiereDate', 'SortName')
      */
     async init(item, contextType = null, contextId = null, boxsetSortBy = null) {
+        // An explicitly ordered list from the UI takes precedence over series inference.
+        // Consume once. PlayerPage fetches full details for the later ID-only entries.
+        if (this.launchQueue?.length) {
+            const remaining = this.launchQueue;
+            this.launchQueue = null;
+            this.setQueue([item, ...remaining.map((Id) => ({ Id }))]);
+            return;
+        }
         log.info('PlayQueue.init called', { itemId: item?.Id, contextType, contextId, boxsetSortBy });
         this.clear();
         this._contextType = contextType;

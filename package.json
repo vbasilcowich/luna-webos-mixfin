@@ -54,6 +54,7 @@
         "package:legacy": "gulp buildPackageCombinedLegacy",
         "package:ultra-legacy": "gulp buildPackageCombinedUltraLegacy",
         "package:ultra-legacy-no-service": "gulp buildPackageCombinedUltraLegacyNoService",
+        "build:interface": "node scripts/mixfin-ui.mjs --prepare",
         "package:webos-normal": "gulp buildPackageWebos",
         "package:webos-modern": "gulp buildPackageWebosModern",
         "package:webos-legacy": "gulp buildPackageWebosLegacy",

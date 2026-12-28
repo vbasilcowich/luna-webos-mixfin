@@ -87,6 +87,21 @@ class StorageService {
             }
         }
 
+        // Mixfin's same-origin player document borrows the active Jellyfin
+        // session for one launch. Never migrate, clear or persist the host's session keys.
+        if (typeof window !== 'undefined' && window.location?.href === 'about:srcdoc') {
+            this.mixfin = window.frameElement?.mixfinStart?.();
+            if (this.mixfin) {
+                this._sessionKeys = new Set([
+                    'litefin:sessions', 'litefin:serverInfoMap', 'litefin:accessToken',
+                    'litefin:userId', 'litefin:serverNames', 'litefin:settings_per_user',
+                    ...Object.keys(this.mixfin.overlay)
+                ]);
+                for (const key of this._sessionKeys) this._cache.delete(key);
+                for (const [key, value] of Object.entries(this.mixfin.overlay)) this._cache.set(key, value);
+                delete this.mixfin.overlay;
+            }
+        }
         this._initialized = true;
         const elapsed = (performance.now() - startTime).toFixed(1);
         log.info(`Loaded ${this._cache.size} keys from localStorage in ${elapsed}ms`);
@@ -487,6 +502,7 @@ class StorageService {
         // Write all dirty keys to disk
         if (this._dirtyKeys.size > 0) {
             for (const key of this._dirtyKeys) {
+                if (this._sessionKeys?.has(key)) continue;
                 try {
                     localStorage.setItem(key, this._cache.get(key));
                 } catch (e) {
@@ -525,6 +541,7 @@ class StorageService {
         // Remove all keys marked for deletion from disk
         if (this._removedKeys.size > 0) {
             for (const key of this._removedKeys) {
+                if (this._sessionKeys?.has(key)) continue;
                 try {
                     localStorage.removeItem(key);
                 } catch (e) {

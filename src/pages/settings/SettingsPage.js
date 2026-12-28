@@ -79,7 +79,8 @@ class SettingsPage extends Page {
     constructor() {
         super();
         this.title = i18n.t('Settings');
-        this.activeTab = 'display'; // Default tab
+        const tab = storage.mixfin?.request.tab;
+        this.activeTab = storage.mixfin ? (['subtitles', 'osd'].includes(tab) ? tab : 'player') : 'display';
 
         // UI Languages (for app interface)
         this.uiLanguages = availableLanguages;
@@ -370,6 +371,7 @@ class SettingsPage extends Page {
             }
         }
 
+        if (storage.mixfin) return tabs.filter((tab) => ['player', 'osd', 'subtitles'].includes(tab.id));
         return tabs;
     }
 

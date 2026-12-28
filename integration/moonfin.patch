@@ -1,0 +1,446 @@
+diff --git a/index.html b/index.html
+index 34e9b4e..27d7727 100644
+--- a/index.html
++++ b/index.html
+@@ -3,5 +3,5 @@
+   <head>
+     <meta charset="utf-8" />
+-    <title>Moonfin</title>
++    <title>Mixfin</title>
+     <style>
+       html, body { margin: 0; padding: 0; background: #000; overflow: hidden; width: 1920px; height: 1080px; }
+diff --git a/src/context/defaultSettings.js b/src/context/defaultSettings.js
+index 71e54f6..f57611a 100644
+--- a/src/context/defaultSettings.js
++++ b/src/context/defaultSettings.js
+@@ -278,5 +278,5 @@ export const defaultSettings = {
+ 	serverSortBy: 'name',
+ 	exitConfirmation: true,
+-	updateNotificationsEnabled: true,
++	updateNotificationsEnabled: false,
+ 	navbarPosition: 'top',
+ 	// A value this app doesn't know draws classic.
+diff --git a/src/index.jsx b/src/index.jsx
+index f85177a..56cb114 100644
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -32,5 +32,5 @@ import App from './App.jsx'
+ //   a number  draw at that fraction of 1920x1080, for a set that doesn't report its panel.
+ //             768 / 1080 fits a 1366x768 panel.
+-const RENDER_SCALE = null
++const RENDER_SCALE = 'panel'
+ 
+ // Text batching that keeps the z-order (scripts/patch-renderer.mjs, "text waits until something
+@@ -161,5 +161,5 @@ const boot = async () => {
+     // stays blank. Newer engines get more room, but a 200 MB limit let low-memory Tizen sets keep
+     // 90 MB of pictures nothing showed, so past 100 MB the unheld ones go when the app idles.
+-    textureMemory: legacy
++    textureMemory: legacy || /Chrome\/(?:[3-6]\d|7[0-5])\./.test(navigator.userAgent)
+       ? {
+           criticalThreshold: 90 * 1024 * 1024,
+@@ -190,4 +190,5 @@ const boot = async () => {
+ 
+   render(() => <App />)
++  window.mixfinStarted()
+ 
+   // The watch party engine loads once the first screens have drawn.
+@@ -197,3 +198,3 @@ const boot = async () => {
+ }
+ 
+-boot()
++boot().catch(() => window.mixfinFallback())
+diff --git a/src/pages/Settings/settingsSchema.js b/src/pages/Settings/settingsSchema.js
+index a2b5821..48df0cc 100644
+--- a/src/pages/Settings/settingsSchema.js
++++ b/src/pages/Settings/settingsSchema.js
+@@ -1,2 +1,3 @@
++import {router as mixfinRouter} from '../../app/router.js';
+ import $L from '../../services/i18n.js';
+ import {isSignInPinEnabled} from '../../utils/signInPin.js';
+@@ -342,5 +343,4 @@ export const SETTINGS_SCHEMA = [
+ 					{
+ 						kind: KIND.TOGGLE,
+-						key: 'allowInsecureCerts',
+ 						label: () => $L('Allow Self-Signed Certificates'),
+ 						desc: (ctx) => (ctx.isXbox
+@@ -355,5 +355,4 @@ export const SETTINGS_SCHEMA = [
+ 					{
+ 						kind: KIND.TOGGLE,
+-						key: 'keepDevModeAlive',
+ 						label: () => $L('Keep Developer Mode Active'),
+ 						desc: () => $L('Renew the TV\'s Developer Mode session each time Moonfin opens, so webOS doesn\'t uninstall the app when the session runs out'),
+@@ -1630,4 +1629,18 @@ export const SETTINGS_SCHEMA = [
+ ];
+ 
++const playback = SETTINGS_SCHEMA.find(category => category.id === 'playback');
++playback.description = () => 'Litefin';
++playback.alwaysMenu = false;
++playback.subcategories = [{
++    id: 'player',
++    label: () => 'Litefin',
++    icon: 'play_circle',
++    rows: [
++        {kind: KIND.NAV, id: 'litefinVideo', label: () => $L('Player'), desc: () => 'Litefin · DTS · Direct Play', icon: 'play_circle', action: () => mixfinRouter.to('/litefin/player')},
++        {kind: KIND.NAV, id: 'litefinSubtitles', label: () => $L('Subtitles'), icon: 'closed_caption', action: () => mixfinRouter.to('/litefin/subtitles')},
++        {kind: KIND.NAV, id: 'litefinOsd', label: () => 'Litefin OSD', icon: 'tune', action: () => mixfinRouter.to('/litefin/osd')}
++    ]
++}];
++
+ export const SCHEMA_BY_KEY = SETTINGS_SCHEMA.reduce((acc, category) => {
+ 	category.subcategories.forEach((sub) => {
+diff --git a/src/platform/webos/storage.check.mjs b/src/platform/webos/storage.check.mjs
+index de243e9..63d32ea 100644
+--- a/src/platform/webos/storage.check.mjs
++++ b/src/platform/webos/storage.check.mjs
+@@ -32,15 +32,15 @@ log.length = 0
+ db = { returnValue: true }
+ assert.equal(await storage.saveToStorage('k', { b: 2 }), true)
+-assert.deepEqual(log, ['del', 'set moonfin_k', 'put'])
++assert.deepEqual(log, ['del', 'set mixfin_k', 'put'])
+ assert.equal(await storage.removeFromStorage('k'), true)
+-assert.deepEqual(log, ['del', 'set moonfin_k', 'put', 'remove moonfin_k', 'del'])
++assert.deepEqual(log, ['del', 'set mixfin_k', 'put', 'remove mixfin_k', 'del'])
+ 
+ // DB8 failing falls back to the copy in localStorage.
+-items.moonfin_k = JSON.stringify({ c: 3 })
++items.mixfin_k = JSON.stringify({ c: 3 })
+ log.length = 0
+ db = null
+ assert.deepEqual(await storage.getFromStorage('k'), { c: 3 })
+-assert.deepEqual(log, ['find', 'get moonfin_k'])
++assert.deepEqual(log, ['find', 'get mixfin_k'])
+ assert.equal(await storage.saveToStorage('k', { d: 4 }), true)
+-assert.equal(items.moonfin_k, JSON.stringify({ d: 4 }))
++assert.equal(items.mixfin_k, JSON.stringify({ d: 4 }))
+ console.log('webOS storage ok')
+diff --git a/src/platform/webos/storage.js b/src/platform/webos/storage.js
+index b2e12ab..3ec8ee1 100644
+--- a/src/platform/webos/storage.js
++++ b/src/platform/webos/storage.js
+@@ -12,10 +12,10 @@ const loadLS2Request = async () => {
+ };
+ 
+-const DB_KIND = 'org.moonfin.webos:1';
++const DB_KIND = 'io.github.vbasilcowich.luna:1';
+ const DB_SERVICES = [
+ 	'luna://com.webos.service.db',
+ 	'luna://com.palm.db'
+ ];
+-const LS_PREFIX = 'moonfin_';
++const LS_PREFIX = 'mixfin_';
+ const LS2_TIMEOUT_MS = 5000;
+ 
+@@ -112,5 +112,5 @@ export const initStorage = async () => {
+ 			parameters: {
+ 				id: DB_KIND,
+-				owner: 'org.moonfin.webos',
++				owner: 'io.github.vbasilcowich.luna',
+ 				indexes: [{name: 'key', props: [{name: 'key'}]}]
+ 			},
+diff --git a/src/routes.js b/src/routes.js
+index 90b6647..3b3bdc9 100644
+--- a/src/routes.js
++++ b/src/routes.js
+@@ -21,5 +21,5 @@ const Genres = lazy(() => import('./pages/Library/Genres.jsx'))
+ const Favorites = lazy(() => import('./pages/Library/Favorites.jsx'))
+ const Search = lazy(() => import('./pages/Search/Search.jsx'))
+-const Player = lazy(() => import('./pages/Player/Player.jsx'))
++const Player = lazy(() => import('./mixfin/Player.jsx'))
+ const SeerrDiscover = lazy(() => import('./pages/Seerr/Discover.jsx'))
+ const SeerrRequests = lazy(() => import('./pages/Seerr/Requests.jsx'))
+@@ -66,4 +66,5 @@ defineRoutes([
+   { path: '/settings', component: Settings },
+   { path: '/player/:id', component: Player },
++  { path: '/litefin/:tab', component: Player },
+   { path: '/livetv', component: LiveTV, keepAlive: true },
+   { path: '/recordings', component: Recordings, keepAlive: true },
+diff --git a/src/services/jellyfinApi.js b/src/services/jellyfinApi.js
+index 202a25f..6e2b20b 100644
+--- a/src/services/jellyfinApi.js
++++ b/src/services/jellyfinApi.js
+@@ -21,5 +21,5 @@ const PLATFORM_IDENTITY = {
+ 	roku: {appName: 'Moonfin for Roku', deviceName: 'Roku', tag: 'roku'},
+ 	vega: {appName: 'Moonfin for Fire TV', deviceName: 'Fire TV', tag: 'vega'},
+-	webos: {appName: 'Moonfin for webOS', deviceName: 'LG Smart TV', tag: 'webos'},
++	webos: {appName: 'Mixfin for webOS', deviceName: 'LG Smart TV', tag: 'webos'},
+ 	xbox: {appName: 'Moonfin for Xbox', deviceName: 'Xbox', tag: 'xbox'}
+ };
+diff --git a/src/services/secureFetch.js b/src/services/secureFetch.js
+index 035cb62..e6202cf 100644
+--- a/src/services/secureFetch.js
++++ b/src/services/secureFetch.js
+@@ -1,194 +1,5 @@
+-// Old webOS TVs have a root store older than the current Let's Encrypt roots, so the WebView
+-// aborts the handshake and the page only sees a TypeError, like a real network failure. On webOS
+-// a network error against an https server is retried through the bundled Luna service, which
+-// carries its own CA bundle.
+-
+-import {untrack} from 'solid-js';
+-import {abortError, fetchWithTimeout} from '../utils/fetchTimeout';
+-import {classifyError, INSECURE_CERT, DNS_OR_NETWORK, TIMEOUT} from '../utils/connectionErrors';
+-import {traceRequest} from '../utils/networkLogSink';
+-import {isVega, isWebOS, isXbox} from '../platform';
+-import * as settings from '../state/settings.js';
+-import {loadShellBridge} from './shellBridge';
+-
+-const SERVICE_URI = 'luna://org.moonfin.webos.service/fetch';
+-
+-// Origins where the native path failed and the proxy worked, for the rest of the session.
+-const proxyHosts = new Set();
+-
+-const originOf = (url) => {
+-	const m = /^(https?:\/\/[^/]+)/i.exec(url || '');
+-	return m ? m[1].toLowerCase() : url;
+-};
+-
+-const isHttps = (url) => /^https:\/\//i.test(url || '');
+-
+-// A subset of the Fetch Response API, enough for jellyfinApi's request().
+-const makeResponse = ({status, body, headers}) => {
+-	const text = body == null ? '' : body;
+-	return {
+-		ok: status >= 200 && status < 300,
+-		status,
+-		statusText: '',
+-		headers: {
+-			get: (name) => (headers ? headers[String(name).toLowerCase()] : undefined) || null,
+-			forEach: (fn) => Object.keys(headers || {}).forEach((name) => fn(headers[name], name))
+-		},
+-		text: () => Promise.resolve(text),
+-		json: () => Promise.resolve(text ? JSON.parse(text) : null)
+-	};
+-};
+-
+-// Plex and Emby account calls carry a password or token, so the setting never reaches them.
+-const ACCOUNT_SERVICE = /[/.](plex\.tv|emby\.media)(:\d+)?$/;
+-// Read untracked, so an effect that starts a request doesn't run again on every settings change.
+-const allowInsecureFor = (url) => !!untrack(() => settings.get('allowInsecureCerts')) && !ACCOUNT_SERVICE.test(originOf(url));
+-
+-// The WebView on Fire TV and on Xbox refuses a certificate it can't verify and the
+-// page only sees a network error. With the setting on, the shell is told to
+-// accept the host and the request is tried once more.
+-const shellAllowedHosts = new Set();
+-
+-const httpsHostOf = (url) => (/^https:\/\/([^/?#]+)/i.exec(url || '') || [])[1];
+-
+-const allowHostInShell = async (url) => {
+-	const host = httpsHostOf(url);
+-	if (!host || shellAllowedHosts.has(host)) return false;
+-	const bridge = await loadShellBridge();
+-	if (!bridge) return false;
+-	if (!allowInsecureFor(url)) return false;
+-	bridge.allowInsecureHost(host);
+-	shellAllowedHosts.add(host);
+-	return true;
+-};
+-
+-// Sends the request through the webOS Luna service, outside the WebView's TLS stack. It
+-// resolves with a Response-like object, or rejects with a connectionType of INSECURE_CERT
+-// for a certificate rejection or DNS_OR_NETWORK for anything else.
+-const sendViaProxy = (url, options, timeoutMs, allowInsecure) => new Promise((resolve, reject) => {
+-	const Bridge = typeof window !== 'undefined' && window.PalmServiceBridge;
+-	if (!Bridge) {
+-		reject(new Error('PalmServiceBridge unavailable'));
+-		return;
+-	}
+-
+-	let settled = false;
+-	let timer = null;
+-	const bridge = new Bridge();
+-	const cleanup = () => {
+-		if (timer) clearTimeout(timer);
+-		try { bridge.cancel(); } catch (e) { /* bridge already closed */ }
+-	};
+-	timer = setTimeout(() => {
+-		if (settled) return;
+-		settled = true;
+-		cleanup();
+-		const err = new Error('Proxy request timed out');
+-		err.connectionType = DNS_OR_NETWORK;
+-		reject(err);
+-	}, (timeoutMs || 15000) + 2000);
+-
+-	bridge.onservicecallback = (msg) => {
+-		if (settled) return;
+-		settled = true;
+-		cleanup();
+-		let res;
+-		try {
+-			res = JSON.parse(msg);
+-		} catch (e) {
+-			const parseErr = new Error('Malformed proxy response');
+-			parseErr.connectionType = DNS_OR_NETWORK;
+-			reject(parseErr);
+-			return;
+-		}
+-		if (res.returnValue) {
+-			resolve(makeResponse(res));
+-			return;
+-		}
+-		const failErr = new Error(res.errorText || 'Proxy request failed');
+-		failErr.connectionType = res.errorClass === 'cert' ? INSECURE_CERT : DNS_OR_NETWORK;
+-		reject(failErr);
+-	};
+-
+-	bridge.call(SERVICE_URI, JSON.stringify({
+-		url,
+-		method: options.method || 'GET',
+-		headers: options.headers || {},
+-		body: options.body,
+-		timeoutMs: timeoutMs || 30000,
+-		insecure: !!allowInsecure
+-	}));
+-});
+-
+-// The proxy goes through the Luna bridge rather than fetch, so it needs its own trace or
+-// the path that exists precisely because these TVs have connection trouble stays invisible.
+-const proxyRequest = (url, options, timeoutMs, allowInsecure) => traceRequest(
+-	`${options.method || 'GET'} (proxy)`,
+-	url,
+-	() => sendViaProxy(url, options, timeoutMs, allowInsecure)
+-);
+-
+-// fetchWithTimeout with the webOS proxy fallback. It answers with a fetch Response or a
+-// Response-like object.
+-export const platformFetch = async (url, options = {}, timeoutMs) => {
+-	const webos = isWebOS();
+-	const origin = originOf(url);
+-	const canProxy = webos && isHttps(url) && typeof window !== 'undefined' && window.PalmServiceBridge;
+-
+-	// A host known to fail natively goes straight to the proxy, which saves a doomed fetch
+-	// and its timeout on every request.
+-	if (canProxy && proxyHosts.has(origin)) {
+-		return proxyRequest(url, options, timeoutMs, allowInsecureFor(url));
+-	}
+-
+-	try {
+-		return await fetchWithTimeout(url, options, timeoutMs);
+-	} catch (err) {
+-		// Only a network-class failure (a TypeError) can be a certificate rejection.
+-		// Timeouts and aborts are rethrown as they are.
+-		if (classifyError(err) !== DNS_OR_NETWORK) {
+-			throw err;
+-		}
+-		if (isHttps(url) && await allowHostInShell(url)) {
+-			return fetchWithTimeout(url, options, timeoutMs);
+-		}
+-		if (!canProxy) {
+-			throw err;
+-		}
+-		// A host the proxy reaches skips the native attempt from then on. A certificate
+-		// rejection from the proxy carries INSECURE_CERT, so the UI shows the certificate
+-		// guidance instead of a generic can't reach.
+-		const res = await proxyRequest(url, options, timeoutMs, allowInsecureFor(url));
+-		proxyHosts.add(origin);
+-		return res;
+-	}
+-};
+-
+-export const originFreeFetch = (url, options = {}, timeoutMs) => {
+-	const canProxy = isWebOS() && isHttps(url) && typeof window !== 'undefined' && window.PalmServiceBridge;
+-	return canProxy ? proxyRequest(url, options, timeoutMs, false) : fetch(url, options);
+-};
+-
+-// A Plex server only lets app.plex.tv read its answers across origins, Silo sends no CORS
+-// headers, and the page on Fire TV sits at file:// and on Xbox at http://moonfin.internal,
+-// so the shell makes those requests there. The shell can't stop a request it has sent, so a
+-// caller that gives up only stops one that hasn't gone out yet. One already sent is waited
+-// for and keeps its place in the queue.
+-export const corsFreeFetch = async (url, options = {}, timeoutMs) => {
+-	const bridge = isVega() || isXbox() ? await loadShellBridge() : null;
+-	if (!bridge?.requestThroughShell) return platformFetch(url, options, timeoutMs);
+-	if (options.signal?.aborted) throw abortError();
+-	return traceRequest(`${options.method || 'GET'} (shell)`, url, async () => {
+-		let answer = await bridge.requestThroughShell(url, options, timeoutMs);
+-		// When the shell refused the certificate and the setting allows it, try once more, even if another request already
+-		// let the host through. Only the Xbox host reports this, and never after a redirect, since that server already acted.
+-		if (!answer.status && answer.failure === 'certificate' && !answer.redirected && (shellAllowedHosts.has(httpsHostOf(url)) || await allowHostInShell(url))) {
+-			if (options.signal?.aborted) throw abortError();
+-			answer = await bridge.requestThroughShell(url, options, timeoutMs);
+-		}
+-		if (answer.status) return makeResponse(answer);
+-		const err = new Error(answer.failure === 'timeout' ? 'Shell request timed out' : 'Shell request failed');
+-		err.connectionType = answer.failure === 'timeout' ? TIMEOUT : answer.failure === 'certificate' ? INSECURE_CERT : DNS_OR_NETWORK;
+-		throw err;
+-	});
+-};
++// Mixfin does not ship a proxy service. Use native TLS for all server requests.
++import {fetchWithTimeout} from '../utils/fetchTimeout';
++export const platformFetch = (url, options = {}, timeoutMs) => fetchWithTimeout(url, options, timeoutMs);
++export const originFreeFetch = platformFetch;
++export const corsFreeFetch = platformFetch;
+diff --git a/src/services/versionChecker.js b/src/services/versionChecker.js
+index 37c6636..d711255 100644
+--- a/src/services/versionChecker.js
++++ b/src/services/versionChecker.js
+@@ -9,5 +9,5 @@ import packageJson from '../../package.json';
+ const APP_VERSION = packageJson.version;
+ 
+-const GITHUB_RELEASES_URL = 'https://api.github.com/repos/Moonfin-Client/Smart-TV/releases';
++const GITHUB_RELEASES_URL = 'https://api.github.com/repos/vbasilcowich/luna-webos-mixfin/releases';
+ const CHECK_COOLDOWN_HOURS = 24;
+ const STORAGE_KEY_LAST_CHECK = 'version_last_check';
+diff --git a/src/utils/appLifecycle.js b/src/utils/appLifecycle.js
+index afb2c53..6a986ae 100644
+--- a/src/utils/appLifecycle.js
++++ b/src/utils/appLifecycle.js
+@@ -16,56 +16,7 @@ export const activateApp = () => {
+ };
+ 
+-// The page can't start itself again, so the platform's background service opens
+-// the app once this instance has closed. Without that service a reload stands in.
+-export const relaunchApp = () => {
+-	const reload = () => window.location.reload();
+-	if (isWebOS() && window.PalmServiceBridge) {
+-		const bridge = new window.PalmServiceBridge();
+-		bridge.onservicecallback = (msg) => {
+-			let ok = false;
+-			try {
+-				ok = JSON.parse(msg).returnValue;
+-			} catch (e) {
+-				// treated as a failed call
+-			}
+-			// The service closes the app itself, so only a failure needs anything from here.
+-			if (!ok) reload();
+-		};
+-		bridge.call('luna://org.moonfin.webos.service/relaunch', '{}');
+-		return;
+-	}
+-	if (isTizen() && typeof tizen !== 'undefined') {
+-		try {
+-			const app = tizen.application.getCurrentApplication();
+-			tizen.application.launchAppControl(
+-				new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/pick', null, 'image/jpeg', null,
+-					[new tizen.ApplicationControlData('Relaunch', ['1'])]),
+-				app.appInfo.packageId + '.service',
+-				() => app.exit(),
+-				reload
+-			);
+-			return;
+-		} catch (e) {
+-			// Tizen 2.4 builds have no service
+-		}
+-	}
+-	reload();
+-};
+-
+-export const renewDevMode = () => {
+-	if (!isWebOS() || !window.PalmServiceBridge) return;
+-	const bridge = new window.PalmServiceBridge();
+-	bridge.onservicecallback = (msg) => {
+-		let result = 'no reply';
+-		try {
+-			const res = JSON.parse(msg);
+-			result = !res.returnValue ? res.errorText : res.status !== 200 ? 'HTTP ' + res.status : JSON.parse(res.body).result;
+-		} catch (e) {
+-			result = 'unreadable reply';
+-		}
+-		if (result !== 'success') console.warn('[DevMode] Session not renewed: ' + result);
+-	};
+-	bridge.call('luna://org.moonfin.webos.service/extendDevMode', '{}');
+-};
++// No companion service for device management.
++export const relaunchApp = () => window.location.reload();
++export const renewDevMode = () => {};
+ 
+ export const exitApp = () => {
