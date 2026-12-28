@@ -15,6 +15,8 @@
     var timeout = setTimeout(classic, 45000);
     window.addEventListener('keydown', choose, true);
     window.mixfinStarted = function () {
+        var welcome = document.getElementById('mixfin-welcome');
+        if (welcome) welcome.remove();
         started = true;
         clearTimeout(timeout);
         window.removeEventListener('keydown', choose, true);

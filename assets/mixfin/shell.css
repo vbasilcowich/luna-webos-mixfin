@@ -1,0 +1,14 @@
+/* The fallback and the embedded preferences share the webOS launcher mark. */
+html[data-platform='webos'] .login-page {
+    background: #081328 url('tide.webp') center / cover no-repeat;
+}
+
+html[data-platform='webos'] .settings-sidebar-header h2::before {
+    content: '';
+    display: inline-block;
+    width: 1.45em;
+    height: 1.45em;
+    vertical-align: middle;
+    margin-right: 0.4em;
+    background: url('mark-110.webp') center / contain no-repeat;
+}

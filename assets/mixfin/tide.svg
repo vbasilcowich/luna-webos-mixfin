@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="960" height="540">
+  <title>Mixfin</title>
+  <defs>
+    <linearGradient id="tide" x1="0" x2="1" y1="0" y2=".15">
+      <stop stop-color="#ab5fea" stop-opacity=".85"/>
+      <stop offset=".46" stop-color="#675aff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#1dccf8" stop-opacity=".86"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" x2=".95" y1="1" y2=".3">
+      <stop stop-color="#070b20" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#020d1e" stop-opacity=".04"/>
+    </linearGradient>
+    <radialGradient id="violet">
+      <stop stop-color="#854ddd" stop-opacity=".47"/>
+      <stop offset="1" stop-color="#553089" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blue">
+      <stop stop-color="#117edf" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#105398" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="#03091a" opacity=".8"/>
+  <ellipse cx="70" cy="660" rx="964" ry="820" fill="url(#violet)"/>
+  <ellipse cx="1876" cy="790" rx="1090" ry="860" fill="url(#blue)"/>
+  <path d="M-20 440 C420 532 665 1070 1940 867 V1120 H-20Z" fill="url(#tide)" fill-opacity=".29" stroke="url(#tide)" stroke-width="2"/>
+  <path d="M-20 550 C489 627 684 1077 1940 867 V1120 H-20Z" fill="url(#sea)"/>
+  <path d="M-20 940 C910 765 1323 1110 1940 510 V1120 H-20Z" fill="url(#tide)" fill-opacity=".27" stroke="url(#tide)" stroke-width="2"/>
+  <path d="M-20 959 C890 733 1480 1210 1940 625 V1120 H-20Z" fill="url(#sea)"/>
+  <path d="M-20 704 Q292 701 859 986 Q1588 1261 1940 815 V1120 H-20Z" fill="url(#sea)"/>
+</svg>

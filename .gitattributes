@@ -1,3 +1,4 @@
 
 # Unified diffs retain the original indentation and context markers.
 integration/moonfin.patch text eol=lf -whitespace
+integration/identity.patch text eol=lf -whitespace

@@ -350,6 +350,10 @@ async function createIpk(buildDir, outputDir, finalName, includeServices = true)
     const webosAssets = [
         'assets/luna-80.png',
         'assets/luna-130.png',
+        'assets/mixfin/mark-110.webp',
+        'assets/mixfin/wordmark.webp',
+        'assets/mixfin/tide.webp',
+        'assets/mixfin/shell.css',
         'LICENSE',
         'NOTICE.txt',
         'licenses/Moonfin-MPL-2.0.txt',

@@ -24,13 +24,15 @@ https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee3
 The Normal Mixfin package builds the Moonfin Smart TV webOS interface
 from this revision under MPL 2.0, with changes for Mixfin's playback and
 settings routes, service isolation, updates, storage, launch and rendering.
-See integration/moonfin.patch, integration/moonfin and scripts/mixfin-ui.mjs
+See integration/moonfin.patch, integration/identity.patch, integration/moonfin
+and scripts/mixfin-ui.mjs
 in the Mixfin source. Moonfin's license is in licenses/Moonfin-MPL-2.0.txt.
 Credits include the Jellyfin Project, Jellyfin Tizen and webOS contributors,
 Moonfin contributors, SolidTV, SolidJS and LightningJS.
 Upstream identifies its images as licensed on the same terms as Jellyfin UX.
 Images from the Moonfin revision are included under CC BY-SA 4.0, with
-a second filename for an unchanged captions icon. See
+a second filename for an unchanged captions icon. The webOS package uses
+Mixfin artwork in place of the upstream app logo and wordmark. See
 https://github.com/jellyfin/jellyfin-ux and licenses/Jellyfin-UX-CC-BY-SA-4.0.txt.
 Apache 2.0 material and third-party notices are in the generated
 licenses/Moonfin-components.txt. See also interface/fonts and interface/reader.

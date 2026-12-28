@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1179" height="266" viewBox="0 0 1179 266">
+  <title>Mixfin</title>
+  <image xlink:href="../luna.svg" x="-14" y="-38" width="342" height="342"/>
+  <g stroke="#f6f9ff" stroke-width="37" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M377 215 V55 L459 165 L541 55 V215"/>
+    <path d="M615 105 V215 M680 105 L775 215 M775 105 L680 215"/>
+    <path d="M848 215 V94 Q848 38 906 41 M821 110 H905"/>
+    <path d="M963 105 V215 M1030 105 V215 M1030 156 C1030 86 1147 79 1147 155 V215"/>
+  </g>
+  <circle cx="615" cy="48" r="21" fill="#ab87fa"/>
+  <circle cx="963" cy="48" r="21" fill="#59daff"/>
+</svg>

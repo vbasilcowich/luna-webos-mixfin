@@ -1,4 +1,5 @@
 // MPL-2.0. Compare declarations, not lines of code or assumed screen similarity.
+import process from 'node:process';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -84,6 +85,16 @@ for (const [option, count] of Object.entries(lists)) {
 }
 const themes = (await load('src/theme/builtinThemes.js')).default;
 assert.equal(Object.keys(themes).length, 4);
+const { getAvailableThemeList, builtInFocusColor } = await load('src/theme/themeRegistry.js');
+const list = getAvailableThemeList();
+assert.deepEqual(
+    list.map((t) => t.id),
+    ['mixfin', 'mixfin_laguna', 'mixfin_cobre', 'moonfin', 'neon_pulse', 'glass', '8bit_hero']
+);
+for (const theme of list.slice(0, 3)) {
+    assert.equal(builtInFocusColor(theme.id), '#' + theme.borders.focusBorder.color.slice(3).toLowerCase());
+}
+console.log('Installed themes', list.map((t) => t.displayName).join(', '));
 assert.equal((await load('src/ui/components/account/keyboardStyles.js')).getKeyboardStyleOptions().length, 4);
 for (const file of [
     'src/pages/Settings/settingsOptions.js',
@@ -92,13 +103,22 @@ for (const file of [
     'src/pages/Details/Details.jsx',
     'src/pages/Home.jsx',
     'src/pages/Library/Library.jsx',
-    'src/pages/Settings/Settings.jsx',
+    'src/utils/setupWizardGate.js',
     'src/utils/homeRowTypes.js',
     'src/ui/components/settings/LivePreview.jsx',
-    'src/pages/Shell/SetupWizard.jsx'
+    'src/ui/components/account/setupSteps.js'
 ]) {
     assert.ok(built(file) === source(file), file);
 }
+// The only wizard edits are a decorative mark and its inset in the progress bar.
+const wizard = 'src/pages/Shell/SetupWizard.jsx';
+assert.equal(
+    built(wizard)
+        .replace('178 + n * 80', '96 + n * 80')
+        .replace('178 + i * 80', '96 + i * 80')
+        .replace('        <view x={90} y={54} width={70} height={70} src="loading/moonfin-logo-110.webp" />\n', ''),
+    source(wizard)
+);
 assert.ok(!built('src/routes.js').includes('/pages/Player/Player.jsx'));
 assert.ok(built('src/routes.js').includes('./mixfin/Player.jsx'));
 console.log('Verified declarations and key component sources at', revision);

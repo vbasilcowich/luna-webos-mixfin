@@ -118,7 +118,7 @@ class LoginPage extends Page {
                     <div class="login-header">
                         <div class="login-logo-container">
                             ${logoSvg}
-                            <h1 class="login-logo">Litefin</h1>
+                            ${platformInfo.isWebOS ? '' : '<h1 class="login-logo">Litefin</h1>'}
                         </div>
                         <p class="login-tagline" data-i18n="LitefinTagline">${i18n.t('LitefinTagline')}</p>
                     </div>
@@ -317,7 +317,7 @@ class LoginPage extends Page {
                     <div class="login-header">
                         <div class="login-logo-container">
                             ${logoSvg}
-                            <h1 class="login-logo">Litefin</h1>
+                            ${platformInfo.isWebOS ? '' : '<h1 class="login-logo">Litefin</h1>'}
                         </div>
                         <p class="login-tagline" data-i18n="LitefinTagline">${i18n.t('LitefinTagline')}</p>
                     </div>
@@ -525,9 +525,12 @@ class LoginPage extends Page {
 
     /**
      * Shared logo image markup for both login page layouts.
-     * Uses icon-130.png for the Litefin brand logo icon.
+     * webOS has a single lockup for the symbol and name.
      */
     _logoSvg() {
+        if (platformInfo.isWebOS) {
+            return '<img src="assets/mixfin/wordmark.webp" width="400" height="90" alt="Mixfin" />';
+        }
         return `<img src="assets/icon-130.png" class="login-logo-img" alt="Litefin Logo" />`;
     }
 

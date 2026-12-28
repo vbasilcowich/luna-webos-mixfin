@@ -16,6 +16,10 @@ The public import retains the upstream commit structure and human credits. Commi
 
 Before distributing binaries, archive the exact source, applicable library sources and build scripts, provide recipients with access to them, and preserve the notices. Check the source link in SOURCE.txt, especially for local modifications. Recheck licenses when changing dependencies, fonts or build targets.
 
+## Mixfin identity
+
+The [launcher symbol](../assets/luna.svg), [Mixfin wordmark and background](../assets/mixfin) and their exports are available under [CC BY-SA 4.0](Jellyfin-UX-CC-BY-SA-4.0.txt). Credit Mixfin contributors and indicate modifications. The [UI patch](../integration/identity.patch) and [additional palettes](../integration/moonfin/themes.js) are distributed under MPL 2.0. The palettes extend Moonfin’s schema. Names of upstream services and styles identify their respective projects.
+
 ## Moonfin interface in the integrated package
 
 The [pinned source](https://github.com/Moonfin-Client/Smart-TV/tree/a678aa24e5939cba70d5d9571fe0dee322d38838), [local patch](../integration/moonfin.patch), [playback bridge](../integration/moonfin) and [packaging code](../scripts/mixfin-ui.mjs) reproduce the UI. The UI uses Moonfin's patched SolidTV renderer. The list of renderer changes is in [the pinned patch script](https://github.com/Moonfin-Client/Smart-TV/blob/a678aa24e5939cba70d5d9571fe0dee322d38838/scripts/patch-renderer.mjs). Preserve its Apache notices, the package's generated component notices, the font and reader licenses and [image terms](Jellyfin-UX-CC-BY-SA-4.0.txt). The included Moonfin privacy document describes upstream. Server connections, enabled services, theme downloads, external artwork and profile sync depend on the selected settings. The packaged client does not install a certificate proxy or device management service.

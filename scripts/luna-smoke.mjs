@@ -1,4 +1,6 @@
 // MPL-2.0. Headless UI smoke test. All requests stay inside Playwright.
+import process from 'node:process';
+import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
@@ -150,6 +152,12 @@ await page.addInitScript(
         if (shell) {
             if (window !== window.top) return;
             const save = (k, v) => localStorage.setItem('mixfin_' + k, JSON.stringify(v));
+            const options = new URL(location.href).searchParams;
+            if (options.has('welcome')) {
+                localStorage.clear();
+                save('settings', { uiLanguage: 'es', updateNotificationsEnabled: false });
+                return;
+            }
             save('jellyfin_servers', {
                 local: {
                     name: 'Mock',
@@ -160,7 +168,6 @@ await page.addInitScript(
             });
             save('jellyfin_active_server', 'local');
             save('jellyfin_active_user', userId);
-            const options = new URL(location.href).searchParams;
             const profile = JSON.parse(options.get('profile') || '{}');
             save('settings', {
                 ...profile,
@@ -170,7 +177,7 @@ await page.addInitScript(
                 screensaverEnabled: options.has('idle'),
                 screensaverTimeout: 4,
                 screensaverBackdrop: 'black',
-                screensaverComponent: 'clock'
+                screensaverComponent: options.has('mark') ? 'moonfinLogo' : 'clock'
             });
             if (!options.has('firstRun')) save('setupWizard', { ['local_' + userId]: 1 });
             if (!direct) localStorage.setItem('player:enableDts', 'enable');
@@ -319,11 +326,13 @@ async function reach(selector, direction) {
 }
 try {
     if (shell) {
-        const exercise = process.argv.includes('--setup')
-            ? (await import('./mixfin-setup.mjs')).setup
-            : process.argv.includes('--gallery')
-              ? (await import('./mixfin-gallery.mjs')).gallery
-              : (await import('./mixfin-check.mjs')).exercise;
+        const exercise = process.argv.includes('--identity')
+            ? (await import('./mixfin-identity.mjs')).identity
+            : process.argv.includes('--setup')
+              ? (await import('./mixfin-setup.mjs')).setup
+              : process.argv.includes('--gallery')
+                ? (await import('./mixfin-gallery.mjs')).gallery
+                : (await import('./mixfin-check.mjs')).exercise;
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';

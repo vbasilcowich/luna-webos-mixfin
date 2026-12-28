@@ -1,0 +1,183 @@
+diff --git a/src/context/defaultSettings.js b/src/context/defaultSettings.js
+index f57611a..1576d88 100644
+--- a/src/context/defaultSettings.js
++++ b/src/context/defaultSettings.js
+@@ -98,7 +98,7 @@ export const defaultSettings = {
+ 	cinemaModeEnabled: false,
+ 	cinemaModeSkipEnabled: false,
+ 	theme: 'dark',
+-	visualTheme: 'moonfin',
++	visualTheme: 'mixfin',
+ 	customThemeId: '',
+ 	homeRows: DEFAULT_HOME_ROWS,
+ 	displayFavoritesRows: false,
+diff --git a/src/pages/AfterHours/AfterHours.js b/src/pages/AfterHours/AfterHours.js
+index a7c2eff..e2a3015 100644
+--- a/src/pages/AfterHours/AfterHours.js
++++ b/src/pages/AfterHours/AfterHours.js
+@@ -162,7 +162,7 @@ export const openAfterHours = ({ onClose }) => {
+         `<div class="ah-card" data-card="${i}"><canvas width="${W}" height="${H}" class="ah-thumb" data-thumb="${id}"></canvas><span>${esc(text[id].name)}</span></div>`
+     ).join('')
+     return (
+-      `<div class="ah-menu"><div class="ah-brand"><span>Moonfin</span><b>${esc($L('After Hours'))}</b></div>` +
++      `<div class="ah-menu"><div class="ah-brand"><span>Mixfin</span><b>${esc($L('After Hours'))}</b></div>` +
+       '<div class="ah-info" data-info></div><div data-top></div>' +
+       `<div class="ah-row" data-row>${cards}<div class="ah-card" data-card="${LEADERBOARDS}"><div class="ah-thumb ah-trophy">${TROPHY}</div>` +
+       `<span>${esc($L('Leaderboards'))}</span></div></div></div>`
+diff --git a/src/pages/Login.jsx b/src/pages/Login.jsx
+index ec8c08a..a283a4f 100644
+--- a/src/pages/Login.jsx
++++ b/src/pages/Login.jsx
+@@ -156,7 +156,7 @@ export default function Login(props) {
+     scroll: 0,
+     dormant: false,
+   })
+-  const version = process.env.REACT_APP_VERSION || ''
++  const version = MIXFIN_VERSION
+   const bold = uiFont('bold')
+   const medium = uiFont('medium')
+   const regular = uiFont()
+@@ -1788,6 +1788,7 @@ export default function Login(props) {
+         return true
+       }}
+     >
++      <view width={1920} height={1080} src="resources/mixfin-tide.webp" alpha={theme().id === 'mixfin' ? 1 : 0.22} />
+       <view ref={own} width={1} height={1} />
+       <view alpha={s.loading ? 1 : 0}>
+         <Ring x={937} y={496.3} size={46.07} />
+diff --git a/src/pages/Settings/Settings.jsx b/src/pages/Settings/Settings.jsx
+index bda4d86..5df47c6 100644
+--- a/src/pages/Settings/Settings.jsx
++++ b/src/pages/Settings/Settings.jsx
+@@ -147,7 +147,7 @@ export default function Settings(props) {
+     store.settingsVersion
+     const kids = !!s().kidsModeEnabled
+     const width = (text, size) => uiWidth(text, size, 'bold')
+-    const titleW = width(heading, dp(24))
++    const titleW = width(heading, dp(24)) + 70
+     const items = categories().map((c) => ({ ...c, w: width(c.label, PILL_FS) + 2 * PILL_PAD_X }))
+     const pillW = items.reduce((a, it) => a + it.w, 0) + PILL_GAP * Math.max(0, items.length - 1) + 2 * PILL_PAD
+     const rowW = 1920 - 2 * PANEL_X
+@@ -1102,11 +1102,12 @@ export default function Settings(props) {
+       onBack={onBack}
+     >
+       <view ref={(n) => (topEl = n)} width={1920} height={140}>
++        <view x={49} y={52} width={58} height={58} src="loading/moonfin-logo-64.webp" />
+         <text
+           fontFamily={titleFont()}
+           fontSize={40.07}
+           lineHeight={33}
+-          x={53.43}
++          x={123.43}
+           y={65.65 + faceDy(40.07, false, titleFont())}
+           letterSpacing={themeSpacing()}
+           color={theme().onSurface}
+diff --git a/src/pages/Settings/screens/index.js b/src/pages/Settings/screens/index.js
+index f72d0ad..5d596e6 100644
+--- a/src/pages/Settings/screens/index.js
++++ b/src/pages/Settings/screens/index.js
+@@ -18,7 +18,7 @@ const aboutHeader = () => ({
+   block: 'aboutHeader',
+   k: 'aboutHeader',
+   h: 262.12,
+-  version: $L('Version {version}').replace('{version}', process.env.REACT_APP_VERSION || '0.0.0'),
++  version: $L('Version {version}').replace('{version}', MIXFIN_VERSION + '   ·   Moonfin ' + process.env.REACT_APP_VERSION + '   ·   Litefin'),
+ })
+ 
+ export const CUSTOM = {
+diff --git a/src/pages/Settings/settingsSchema.js b/src/pages/Settings/settingsSchema.js
+index 48df0cc..bfd3983 100644
+--- a/src/pages/Settings/settingsSchema.js
++++ b/src/pages/Settings/settingsSchema.js
+@@ -1488,7 +1488,7 @@ export const SETTINGS_SCHEMA = [
+ 				rows: [
+ 					{kind: KIND.CUSTOM, id: 'aboutHeader', render: 'aboutHeader'},
+ 					{kind: KIND.SECTION, id: 'appInfo', label: () => $L('APP INFO')},
+-					{kind: KIND.INFO, id: 'appVersion', label: () => $L('Version'), value: () => process.env.REACT_APP_VERSION || '0.0.0', icon: 'info_outline', onSelect: (ctx) => ctx.actions.pressVersion()},
++					{kind: KIND.INFO, id: 'appVersion', label: () => $L('Version'), value: () => MIXFIN_VERSION, icon: 'info_outline', onSelect: (ctx) => ctx.actions.pressVersion()},
+ 					{
+ 						kind: KIND.INFO,
+ 						id: 'platform',
+diff --git a/src/pages/Shell/SetupWizard.jsx b/src/pages/Shell/SetupWizard.jsx
+index 8473e4e..1d0d3d2 100644
+--- a/src/pages/Shell/SetupWizard.jsx
++++ b/src/pages/Shell/SetupWizard.jsx
+@@ -119,14 +119,14 @@ export default function SetupWizard() {
+     const n = steps().length
+     const stepText = $L('Step {n} of {total}').replace('{n}', String(s.cur + 1)).replace('{total}', String(n))
+     const name = info() ? info().settingName() : ''
+-    const stepX = 96 + n * 80 - 8 + 24
++    const stepX = 178 + n * 80 - 8 + 24
+     const chipX = stepX + textWidth(stepText, 24) + 24
+     const skip = $L('Skip setup')
+     const skipW = textWidth(skip, 28) + 32
+     return { stepText, stepX, name, chipX, chipW: textWidth(name, 24, 'bold') + 42, skip, skipW, skipX: 1824 - skipW }
+   })
+   const segments = createMemo(() =>
+-    steps().map((st, i) => ({ x: 96 + i * 80, color: i < s.cur ? t().onSurface : i === s.cur ? t().accent : t().os(0.18) })),
++    steps().map((st, i) => ({ x: 178 + i * 80, color: i < s.cur ? t().onSurface : i === s.cur ? t().accent : t().os(0.18) })),
+   )
+   // A settings path wraps onto another 33px line at maxW, since a theme's wider face can need one.
+   const crumbs = (list, name, y, left, maxW) => {
+@@ -552,6 +552,7 @@ export default function SetupWizard() {
+       {/* The theme background is drawn opaque, so a see-through one like Glass's still shows its solid color. */}
+       <view width={1920} height={1080} color={t().background.slice(0, 7) + 'ff'} />
+       <view alpha={s.ready ? 1 : 0}>
++        <view x={90} y={54} width={70} height={70} src="loading/moonfin-logo-110.webp" />
+         <view>
+           <Index each={segments()}>{(g) => <view x={g().x} y={86} width={72} height={6} borderRadius={3} color={g().color} />}</Index>
+         </view>
+diff --git a/src/services/i18n.js b/src/services/i18n.js
+index 1cf810c..840fc1a 100644
+--- a/src/services/i18n.js
++++ b/src/services/i18n.js
+@@ -71,7 +71,12 @@ const $L = (str) => {
+     const key = str.key || str.value
+     return table[key] || str.value || key
+   }
+-  return table[str] || str
++  const value = table[str] || str
++  // Only rename the app in UI copy. Keep service names, credits and original style names.
++  if (typeof str === 'string' && /^(Exit Moonfin[?]|Moonfin version |Moonfin Logo$|Moonfin Recommends$|Customize the loading animations used throughout Moonfin|Close Moonfin after |Check for the latest Moonfin release|Moonfin scores your own library|Unlinking makes Moonfin forget)/.test(str)) {
++    return value.replace(/Moonfin/gi, 'Mixfin')
++  }
++  return value
+ }
+ 
+ export default $L
+diff --git a/src/theme/themeRegistry.js b/src/theme/themeRegistry.js
+index 085daa5..160592e 100644
+--- a/src/theme/themeRegistry.js
++++ b/src/theme/themeRegistry.js
+@@ -1,8 +1,10 @@
+ import {parseThemeSpec} from './themeSpec.js';
++import {mixfinThemes, palettes} from '../mixfin/themes.js';
+ import builtInJson from './builtinThemes.js';
+ 
+ // The built-ins are pinned copies of the Themes repo's, in ./builtin.
+ const builtInThemes = Object.freeze({
++	...mixfinThemes(builtInJson.moonfin, parseThemeSpec),
+ 	moonfin: parseThemeSpec(builtInJson.moonfin),
+ 	neon_pulse: parseThemeSpec(builtInJson.neon_pulse),
+ 	glass: parseThemeSpec(builtInJson.glass),
+@@ -20,6 +22,7 @@ export const isBuiltInThemeId = (id) => builtInThemeIds.has(id);
+ // The Focus Color a built-in pick writes, the picker's and sync's named colors: moonfinCyan,
+ // neonPulseMagenta, white and eightBitGold.
+ const BUILT_IN_FOCUS_COLORS = {moonfin: '#00a4dc', neon_pulse: '#ff2e92', glass: '#ffffff', '8bit_hero': '#ffcd75'};
++for (const palette of palettes) BUILT_IN_FOCUS_COLORS[palette.id] = '#' + palette.accent.toLowerCase();
+ export const builtInFocusColor = (id) => BUILT_IN_FOCUS_COLORS[id];
+ 
+ export const getAvailableThemes = () => ({
+diff --git a/src/ui/components/nav/TopBar.jsx b/src/ui/components/nav/TopBar.jsx
+index 5763a7e..bbbb1af 100644
+--- a/src/ui/components/nav/TopBar.jsx
++++ b/src/ui/components/nav/TopBar.jsx
+@@ -295,6 +295,8 @@ export default function TopBar(props) {
+       onEnter={enter}
+       onBack={back}
+     >
++      <view x={160} y={24} width={195} height={44} src="resources/logo-and-text.webp"
++        alpha={router.state.path === '/home' && pillX() > 385 ? userOpacity() : 0} />
+       <NavAvatar ref={(n) => ((nodes.user = n), (n.onPointerOver = () => point(0)))} x={62} y={10} focused={isOn(0)} opacity={userOpacity()} />
+       <view>
+         <For each={edgeGlows()}>
