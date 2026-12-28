@@ -4,6 +4,10 @@
 
 Mixfin es un cliente experimental de Jellyfin para televisores LG. El paquete Normal combina la interfaz de [Moonfin Smart TV](https://github.com/Moonfin-Client/Smart-TV) con el reproductor de vídeo de [Litefin](https://github.com/MoazSalem/litefin). Es un proyecto independiente orientado a LG CX con webOS 5. Falta validarlo en un televisor físico.
 
+**[Descargar el IPK de prueba 2.13.0 alpha 1](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.0-alpha.1)** · [Instalación en LG y guía de pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
+
+En la prerelease, abre **Assets** y descarga el archivo `.ipk`. La prueba comparte identificador con Luna CX Test y se instala por separado de Litefin.
+
 ![Inicio de Mixfin con contenido de prueba](documentations/mixfin/Inicio.png)
 
 | Personalización | Reproducción |
