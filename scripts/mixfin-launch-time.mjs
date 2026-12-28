@@ -20,6 +20,9 @@ export async function launchTime({ page, entry, errors }) {
     }
     const hangGames = process.argv.includes('--stall-games');
     const savedDevice = process.argv.includes('--saved-device');
+    const serial = process.argv.includes('--serial-db');
+    const migrated = process.argv.includes('--migrated-settings');
+    if (serial) assert.ok(Number(db) > 0, 'Use a positive MIXFIN_DB delay for serialized DB8 requests');
     const device = 'mixfin-benchmark-tv';
     let restoredDevice = false;
     if (savedDevice) {
@@ -29,7 +32,8 @@ export async function launchTime({ page, entry, errors }) {
     }
     let indexReads = 0;
     page.on('request', (request) => {
-        if (request.method() === 'GET' && request.url() === 'http://jellyfin.test/Moonfin/Games/Libraries') indexReads++;
+        if (request.method() === 'GET' && request.url() === 'http://jellyfin.test/Moonfin/Games/Libraries')
+            indexReads++;
         if (savedDevice && request.method() === 'GET' && request.url().startsWith('http://jellyfin.test/Users/')) {
             const headers = request.headers();
             const auth = headers.authorization || headers['x-emby-authorization'] || '';
@@ -42,34 +46,40 @@ export async function launchTime({ page, entry, errors }) {
             // The browser keeps waiting until its own timeout or context close.
         });
     }
-    await page.addInitScript((mode) => {
-        if (window !== window.top) return;
-        const stats = { calls: 0, finds: 0, cancels: 0 };
-        window.mixfinBench = stats;
-        if (mode === 'local') return;
-        const rows = new Map();
-        // Delay each operation separately. Never read or report a real profile.
-        window.PalmServiceBridge = class {
-            call(uri, data) {
-                if (!/com[.](webos[.]service|palm)[.]db[/]/.test(uri)) {
-                    this.onservicecallback(JSON.stringify({ returnValue: false }));
-                    return;
-                }
-                const method = uri.split('/').pop();
-                this.isDatabase = true;
-                if (stats.calls++ === 0) {
-                    for (const name of Object.keys(localStorage)) {
-                        if (!name.startsWith('mixfin_')) continue;
-                        const key = name.slice(7);
-                        rows.set(key, { key, value: JSON.parse(localStorage[name]), _id: key, _rev: 1 });
+    await page.addInitScript(
+        ({ mode, queue }) => {
+            if (window !== window.top) return;
+            const stats = { calls: 0, finds: 0, cancels: 0, browseReads: 0 };
+            let nextAvailable = 0;
+            window.mixfinBench = stats;
+            if (mode === 'local') return;
+            const rows = new Map();
+            // Delay each operation separately. Never read or report a real profile.
+            window.PalmServiceBridge = class {
+                call(uri, data) {
+                    if (!/com[.](webos[.]service|palm)[.]db[/]/.test(uri)) {
+                        this.onservicecallback(JSON.stringify({ returnValue: false }));
+                        return;
                     }
-                }
-                if (method === 'find') stats.finds++;
-                if (mode === 'silent' || (mode === 'probe' && method === 'find')) return;
-                const { query, objects } = JSON.parse(data);
-                const key = query?.where?.[0]?.val;
-                this.timer = setTimeout(
-                    () => {
+                    const method = uri.split('/').pop();
+                    this.isDatabase = true;
+                    if (stats.calls++ === 0) {
+                        for (const name of Object.keys(localStorage)) {
+                            if (!name.startsWith('mixfin_')) continue;
+                            const key = name.slice(7);
+                            rows.set(key, { key, value: JSON.parse(localStorage[name]), _id: key, _rev: 1 });
+                        }
+                    }
+                    if (method === 'find') stats.finds++;
+                    if (mode === 'silent' || (mode === 'probe' && method === 'find')) return;
+                    const { query, objects } = JSON.parse(data);
+                    const key = query?.where?.[0]?.val;
+                    if (method === 'find' && key === 'browse_cache_v7') stats.browseReads++;
+                    // Model a busy bridge servicing one request at a time, including cleanup.
+                    const now = performance.now();
+                    const delay = (Number(mode) || 0) + (queue ? Math.max(0, nextAvailable - now) : 0);
+                    nextAvailable = now + delay;
+                    this.timer = setTimeout(() => {
                         this.done = true;
                         if (method === 'del') {
                             if (key) rows.delete(key);
@@ -78,19 +88,21 @@ export async function launchTime({ page, entry, errors }) {
                         if (method === 'put') for (const row of objects) rows.set(row.key, row);
                         const results = key ? (rows.has(key) ? [rows.get(key)] : []) : [...rows.values()].slice(0, 1);
                         this.onservicecallback(JSON.stringify({ returnValue: true, results }));
-                    },
-                    Number(mode) || 0
-                );
-            }
-            cancel() {
-                if (this.isDatabase && !this.done) stats.cancels++;
-                clearTimeout(this.timer);
-            }
-        };
-    }, db);
+                    }, delay);
+                }
+                cancel() {
+                    if (this.isDatabase && !this.done) stats.cancels++;
+                    clearTimeout(this.timer);
+                }
+            };
+        },
+        { mode: db, queue: serial }
+    );
 
     // Time from document navigation through the first visible focus move, not the splash or route.
-    await page.goto(entry);
+    const url = new URL(entry);
+    if (migrated) url.searchParams.set('profile', JSON.stringify({ blurScale: 25 }));
+    await page.goto(url.href);
     await page.waitForFunction(() => {
         if (document.getElementById('mixfin-welcome')) return false;
         const app = window.__moonfin;
@@ -121,15 +133,18 @@ export async function launchTime({ page, entry, errors }) {
         assert.fail('No visible focus change by ' + elapsed + ' ms. Games requests: ' + indexReads);
     }
     const result = await page.evaluate(() => {
-        const { home, calls, finds, cancels } = window.mixfinBench;
+        const { home, calls, finds, cancels, browseReads } = window.mixfinBench;
         const renderer = window.__moonfin.renderer.stage.renderer.mode;
-        return { renderer, home, calls, finds, cancels };
+        return { renderer, home, calls, finds, cancels, browseReads };
     });
     const afterHome = ready - result.home;
-    console.log(JSON.stringify({ db, cpu, server, ...result, ready, indexReads, afterHome, savedDevice }));
+    console.log(
+        JSON.stringify({ db, cpu, server, ...result, ready, indexReads, afterHome, savedDevice, serial, migrated })
+    );
     if (savedDevice) assert.ok(restoredDevice, 'Expected the stored device ID on the synthetic user request');
     if (hangGames || process.argv.includes('--no-plugin')) assert.ok(indexReads > 0);
     if (process.env.MIXFIN_INDEX_READS) assert.equal(indexReads, Number(process.env.MIXFIN_INDEX_READS));
+    if (process.env.MIXFIN_BROWSE_READS) assert.equal(result.browseReads, Number(process.env.MIXFIN_BROWSE_READS));
     await page.keyboard.press('ArrowUp');
     await page.waitForFunction(() => window.__moonfin.activeElement() === window.mixfinBench.hero);
     assert.equal(await page.evaluate(() => window.__moonfin.router.state.path), '/home');

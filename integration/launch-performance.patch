@@ -212,3 +212,50 @@ diff --git a/src/utils/gameLibrary.js b/src/utils/gameLibrary.js
  
  const sameName = (a, b) =>
  	Boolean(a) && Boolean(b) && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+diff --git a/src/index.jsx b/src/index.jsx
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -106,5 +106,8 @@
+   try {
+     await initStorage()
+-    const stored = (await getFromStorage('settings')) || {}
++    // Finish the local theme read before settings migration can queue a DB8 write.
++    // The following profile restore reads the settings too.
++    const [saved] = await Promise.all([getFromStorage('settings'), loadSavedThemes()])
++    const stored = saved || {}
+     // App builds with the stored settings, so a nav or theme that differs from the defaults isn't
+     // built twice before the first frame.
+@@ -112,5 +115,4 @@
+       loadSettings(),
+       loadStrings(stored.uiLanguage || navigator.language || 'en-US').catch((e) => console.warn('[boot] strings', e)),
+-      loadSavedThemes(),
+       auth.hydrateStartupThemes(stored),
+     ])
+diff --git a/src/pages/Home.jsx b/src/pages/Home.jsx
+--- a/src/pages/Home.jsx
++++ b/src/pages/Home.jsx
+@@ -451,4 +451,9 @@
+     const key = cache.rowConfigKey(st)
+     const mem = cache.memoryCache
++    // A miss still answers which sections were empty. Share one read only within
++    // this load, so a new profile or a refresh always gets its own request.
++    const { serverUrl, userId } = owner()
++    let pendingRows
++    const readStoredRows = () => pendingRows || (pendingRows = cache.loadBrowseCache(serverUrl, userId))
+     if (!cache.hasDynamicRowConfig(st)) {
+       if (mem.rowConfigKey === key && mem.rowData && mem.libraries && mem.featuredItems && cache.isCacheValid(mem.timestamp, cache.CACHE_TTL_VOLATILE)) {
+@@ -458,6 +463,5 @@
+       // Silo's artwork is signed and only known once its item is read in this session, so stored
+       // rows would come back without pictures.
+-      const { serverUrl, userId } = owner()
+-      const stored = isSiloServer(serverUrl) ? null : await cache.loadBrowseCache(serverUrl, userId)
++      const stored = isSiloServer(serverUrl) ? null : await readStoredRows()
+       if (g !== gen) return { g }
+       const valid =
+@@ -490,5 +494,5 @@
+     mem.rowConfigKey = key
+     mem.libraries = serverLibraries() || store.libraries || []
+-    const storedRows = mem.emptySectionsSeeded ? null : cache.loadBrowseCache(owner().serverUrl, owner().userId)
++    const storedRows = mem.emptySectionsSeeded ? null : readStoredRows()
+     const reading = loadSlots(
+       slots.filter((slot) => FIRST_PHASE[slot.section.id]),
