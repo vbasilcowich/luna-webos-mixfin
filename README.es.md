@@ -10,7 +10,7 @@ Mixfin es un fork independiente de [Litefin](https://github.com/MoazSalem/litefi
 
 **[Descargar Alpha 4 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.3-alpha.4/Mixfin-2.13.3-Alpha-4-webOS5.ipk)** · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
 
-**En desarrollo · 2.13.5**. El objetivo es que Inicio responda al mando en menos de diez segundos con una sesión guardada. La rama experimental comparte lecturas de perfil y limita la espera del índice opcional de juegos. Se conserva la [interfaz personalizable](documentations/mixfin/ARRANQUE.es.md). Consulta las [mediciones y la prueba en la LG](documentations/mixfin/TIEMPO-ARRANQUE.es.md).
+**En desarrollo · 2.13.6**. El objetivo es que Inicio responda al mando en menos de diez segundos con una sesión guardada. La rama experimental comparte lecturas de perfil y limita la espera del índice opcional de juegos. Se conserva la [interfaz personalizable](documentations/mixfin/ARRANQUE.es.md). Consulta las [mediciones y la prueba en la LG](documentations/mixfin/TIEMPO-ARRANQUE.es.md).
 
 **Si tienes la versión 2.13.0**, puedes actualizar directamente a Alpha 4 (2.13.3) con el mismo ID `io.github.vbasilcowich.luna`. Actualiza encima sin desinstalar ni borrar datos. El salto directo se simuló en Chromium con los dos IPK publicados de Alpha 1. La recuperación depende de que webOS conserve los datos y Jellyfin acepte la sesión guardada. Consulta las [sumas de comprobación](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) y las [pruebas de persistencia](documentations/mixfin/PERSISTENCIA.es.md).
 
@@ -48,7 +48,7 @@ npm ci
 npm run package:webos-normal
 ```
 
-El resultado es `Mixfin-2.13.5-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
+El resultado es `Mixfin-2.13.6-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
 
 ## Uso con mando
 

@@ -1,8 +1,8 @@
-# Tiempo de arranque de Mixfin 2.13.5 en webOS
+# Tiempo de arranque de Mixfin en webOS
 
-El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Falta medir la 2.13.5 en ese equipo.
+El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se puede navegar por Inicio. En la LG CX con 2.13.4 se informó de **más de 30 segundos** con servidor guardado. También se confirmó que la configuración y los servidores seguían disponibles. Falta medir la [2.13.6](#segunda-ronda-con-jellyfin-sin-complemento) en ese equipo.
 
-## Qué se ha cambiado
+## Primera ronda con la 2.13.5
 
 - La [lectura del perfil](../../integration/moonfin/startupReads.js) empieza las consultas independientes en paralelo y comparte los resultados durante el arranque. Cada consumidor recibe su propia copia de los objetos. Una escritura o eliminación invalida la clave. La memoria temporal se vacía al consultar el asistente, al borrar datos o, como máximo, a los ocho segundos.
 - La [inicialización de DB8](../../integration/launch-performance.patch) se comparte entre los consumidores. Si ninguno de los dos servicios responde al registro, se esperan hasta 1,5 segundos por servicio. Antes se esperaban cinco por cada uno. La comprobación de lectura dispone de 1,5 segundos. Los límites de las operaciones normales y el orden de prioridad de las ediciones pendientes se conservan. Si DB8 tarda demasiado en abrirse, se usa la copia local durante esa sesión. Un perfil guardado exclusivamente en DB8 puede no estar disponible en ese arranque.
@@ -10,7 +10,7 @@ El objetivo es bajar de diez segundos desde que se pulsa el icono hasta que se p
 - En el primer Inicio de Jellyfin para webOS, la consulta opcional de bibliotecas de juegos comparte una espera de hasta 1,2 segundos por petición. La consulta puede terminar en segundo plano. Una respuesta tardía de otra cuenta se descarta. Si el complemento tarda, la identificación de una biblioteca mixta de juegos puede depender inicialmente de su nombre. Después de abrir Inicio se conserva la espera habitual.
 - Se mantienen la autenticación, el PIN, los controles de acceso, las consultas de bibliotecas de Jellyfin y los ajustes de reproducción. Un servidor lento al responder a esas consultas todavía puede retrasar el inicio. La prueba con la consulta de juegos bloqueada reproduce una espera posible. No identifica la causa concreta en el televisor.
 
-## Medición en la nube
+### Medición en la nube
 
 El [código del IPK 2.13.5](https://github.com/vbasilcowich/luna-webos-mixfin/tree/7427df261f1e42b82c757cd949ef2fbfd99b268b) está en la rama experimental. ID `io.github.vbasilcowich.luna`. El paquete medido tiene 16.011.006 bytes y SHA-256 `8c86952371f552184e2aa0697f0ba4ed70dfb95e8b9afbf41e2620047c15a1ae`. La referencia es el [IPK de prueba 2.13.4](ARRANQUE.es.md).
 
@@ -34,12 +34,53 @@ Los demás escenarios tienen una medición por versión. En la prueba del índic
 
 La latencia configurada de Jellyfin es de 60 ms por petición. En la prueba con CPU limitada son 80 ms. El retardo de DB8 se aplica a cada operación. Salvo en la prueba de WebGL, se usó Canvas 2D. Consulta los [comandos para repetir las pruebas](../../LUNA.md#timing-the-first-focus-move).
 
-## Controles de regresión
+### Controles de regresión
 
 - 1.643 pruebas del cliente y 261 comprobaciones de interfaz superadas. Se probaron los dos servicios de DB8, lecturas compartidas, cancelación, escrituras, restablecimiento, cierre de sesión pendiente y respuestas tardías de la cuenta anterior.
 - En los árboles de código preparados, las únicas diferencias de la app se encuentran en el almacenamiento webOS, el nuevo módulo de lecturas y la consulta del índice de juegos. No se modificaron el reproductor, el renderizado ni los componentes de códecs de audio y vídeo.
 - Se compararon 1.325 archivos de ambos paquetes, incluidas las imágenes, fuentes, estilos, traducciones y la plantilla del reproductor. Coincidieron byte a byte. En el manifiesto solo cambió la versión.
 - Con una cuenta simulada se comprobó la actualización directa de 2.13.4 a 2.13.5 durante dos aperturas. También se ensayaron la selección de audio y subtítulos, el paso al reproductor, el vídeo sintético H.264/AAC y las peticiones de negociación de TrueHD. Estas pruebas no miden el bitstream ni la señal de la barra.
+
+## Segunda ronda con Jellyfin sin complemento
+
+En la prueba con un servidor guardado, la 2.13.5 volvía a consultar el índice de juegos durante el inicio de sesión y al cargar las filas. Cuando el servidor devolvía HTTP 404, la aplicación hacía tres solicitudes a la misma ruta. Una prueba con el procesador y el servidor ralentizados superó diez segundos. La medición anterior con el índice bloqueado cubría otra situación, donde la petición inicial seguía pendiente.
+
+La [2.13.6 experimental](https://github.com/vbasilcowich/luna-webos-mixfin/tree/2606c7de22871fa819d9b903da92b63d11922d9f) recuerda ese 404 para el mismo servidor y la misma sesión hasta que se muestra Inicio o pasan diez segundos. No guarda el error en disco. Sigue permitiendo reintentos ante errores 401, 403 y 500. Un 404 mantiene la detección por nombre si falta el índice. Además, el estado del asistente se lee junto con el resto del perfil. Se comprueba después de autenticar la cuenta y pasar el control de PIN, como antes.
+
+En la **prueba de estrés en la nube** se ralentizó la CPU de Chromium por un factor de cuatro y se simuló una demora de 250 ms por operación de DB8. Se usó Canvas 2D y se configuró el servidor simulado para que respondiera HTTP 404 en las rutas del complemento. La latencia afecta a todas las solicitudes al servidor simulado. Los tiempos se expresan en segundos hasta que ↓ mueve la selección.
+
+| Demora por petición a Jellyfin | 2.13.4 | 2.13.5 | 2.13.6 |
+| --- | ---: | ---: | ---: |
+| 500 ms | 12,271 | 8,924 | 7,952 |
+| 1.000 ms | 13,205 | 10,334 | 9,112 |
+
+Con 1.000 ms de latencia se muestran las medianas de tres aperturas de las dos versiones más recientes. En la 2.13.5 se midieron 10,334 / 10,518 / 10,201 s y en la 2.13.6, 9,112 / 8,894 / 10,306 s. **El último intento de la 2.13.6 superó el límite de diez segundos.** Inicio se veía a los 5,984 s, pero hasta los 10,306 s no fue posible confirmar el primer desplazamiento. Las otras celdas de la tabla tienen una muestra cada una. Se contó una sola petición del índice de juegos en cada prueba de la 2.13.6. Los resultados dependen del servidor y la carga del equipo. No permiten atribuir a ese complemento la demora comunicada en la LG.
+
+### Comparación de la 2.13.6 con las pruebas anteriores
+
+| Escenario | 2.13.6 (s) |
+| --- | ---: |
+| DB8 a 150 ms y Jellyfin a 60 ms (mediana de tres) | 2,365 |
+| Las mismas demoras con HTTP 404 en el complemento | 2,654 |
+| Índice de juegos bloqueado y DB8 a 120 ms | 3,560 |
+| Ambos servicios de DB8 sin respuesta | 4,183 |
+| WebGL por software y DB8 a 150 ms | 4,405 |
+| Solo almacenamiento local | 1,277 |
+
+La primera fila corresponde a 2,551 / 2,365 / 2,263 s. La mediana bajó un 52 % respecto a los 4,936 s de la 2.13.4. Las otras filas tienen una sola muestra. En las pruebas de DB8 sin respuesta, WebGL y almacenamiento local se midieron tiempos más altos que en la ronda de la 2.13.5. Con tan pocas muestras no se puede distinguir una regresión de la variabilidad del entorno.
+
+Playwright sirvió los archivos extraídos de los IPK a Chromium 156 desde un origen HTTP simulado. La política del navegador de nube bloqueó la navegación mediante `file://`. La carga del proceso de webOS y el acceso al almacenamiento físico del televisor quedan pendientes de medición.
+
+### Comprobaciones de la 2.13.6
+
+- Pasaron 1.644 pruebas del cliente y 261 comprobaciones de la interfaz. Las pruebas del arranque verifican la caducidad de la respuesta 404, los cambios de cuenta, las respuestas tardías y la invalidación de los datos del asistente al guardar o borrar. Los fallos de tiempo de la prueba de estrés se contabilizan aparte.
+- Se actualizó una cuenta ficticia directamente desde la 2.13.4 y otra desde la 2.13.5 en el mismo origen simulado. En dos aperturas por versión de origen se conservaron el servidor, la sesión, el tema, la posición de la navegación, el reloj, el idioma de subtítulos y las preferencias de DTS y TrueHD. Se comprobó una petición directa de MKV con la selección de audio restaurada.
+- También se probó la actualización desde la 2.13.4 con las claves del perfil disponibles solo en DB8. Con ese servicio operativo se recuperaron la sesión, el tema y el estado del asistente. Las preferencias exclusivas del reproductor se guardan en el almacenamiento local y no se recuperan si se borra esa copia. En la TV conviene actualizar sin borrar datos.
+- Se probaron la detección de servidores, el asistente de primera ejecución, la selección de perfiles y la vuelta del salvapantallas. Con el servidor de prueba tardando 2,4 s en indicar que la cuenta requería PIN, la aplicación esperó y abrió la pantalla de PIN sin permitir el paso a Inicio.
+- Se probaron la selección de audio y subtítulos, la reproducción de un vídeo sintético H.264/AAC y las solicitudes de negociación de TrueHD con modo automático y con activación manual. Quedan fuera el decodificador de la TV y el enlace eARC.
+- Frente al código de interfaz preparado para 2.13.5 solo cambiaron `startupReads.js` y `gameLibrary.js`. Los 1.325 recursos comparados con el IPK 2.13.4 coinciden byte a byte. El manifiesto de webOS solo cambió de versión.
+
+El IPK de prueba tiene 16.011.096 bytes y SHA-256 `920084c67456c40d4427183ebb995547ef5b84e965f4550b190a7e8b04686a60`. Mantiene `io.github.vbasilcowich.luna`. Para comparar en la LG se puede actualizar directamente desde 2.13.4, sin instalar versiones intermedias ni borrar datos.
 
 ## Prueba pendiente en la LG
 

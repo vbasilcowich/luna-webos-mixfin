@@ -6,10 +6,11 @@ Track progress in the [webOS 5 validation milestone](https://github.com/vbasilco
 
 The published Alpha 4 package uses version 2.13.3. See the [LG guide](documentations/mixfin/PRUEBAS-LG.es.md) for update steps and hardware checks.
 
-## Experimental branch · 2.13.5
+## Experimental branch · 2.13.6
 
 - [x] [Single startup interface, remote and preview checks](documentations/mixfin/ARRANQUE.es.md).
 - [x] [Compare simulated launches and bound optional discovery](documentations/mixfin/TIEMPO-ARRANQUE.es.md).
+- [x] [Test startup with HTTP 404 responses from a Jellyfin server without the optional plugin](documentations/mixfin/TIEMPO-ARRANQUE.es.md#segunda-ronda-con-jellyfin-sin-complemento).
 - [ ] Verify a cold start under ten seconds on LG CX from the launcher to a visible D-pad focus move. Check wake, previews and profile recovery separately.
 
 ## Available for desktop testing

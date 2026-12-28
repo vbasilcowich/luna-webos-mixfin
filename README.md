@@ -10,7 +10,7 @@ Mixfin is an independent fork of [Litefin](https://github.com/MoazSalem/litefin)
 
 **[Download Alpha 4 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.3-alpha.4/Mixfin-2.13.3-Alpha-4-webOS5.ipk)** · [Spanish update and test guide](documentations/mixfin/PRUEBAS-LG.es.md)
 
-**In development · 2.13.5**. The target is a responsive Home screen within ten seconds with a saved session. The experimental branch shares profile reads and limits the wait for the optional game index. It keeps the [customizable interface](documentations/mixfin/ARRANQUE.es.md). See the [timings and LG test procedure in Spanish](documentations/mixfin/TIEMPO-ARRANQUE.es.md).
+**In development · 2.13.6**. The target is a responsive Home screen within ten seconds with a saved session. The experimental branch shares profile reads and limits the wait for the optional game index. It keeps the [customizable interface](documentations/mixfin/ARRANQUE.es.md). See the [timings and LG test procedure in Spanish](documentations/mixfin/TIEMPO-ARRANQUE.es.md).
 
 **Updating from 2.13.0?** Alpha 4 (2.13.3) uses the same ID, `io.github.vbasilcowich.luna`. Update in place without uninstalling or clearing data. Both published Alpha 1 packages went straight to Alpha 4 in Chromium. Real upgrades depend on webOS retaining storage and Jellyfin accepting the saved session. See the [release and checksums](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.3-alpha.4) and [storage tests](documentations/mixfin/PERSISTENCIA.es.md).
 
@@ -48,7 +48,7 @@ npm ci
 npm run package:webos-normal
 ```
 
-The output is `Mixfin-2.13.5-webOS-Normal.ipk`. The app ID remains `io.github.vbasilcowich.luna`. Packaging never installs the app.
+The output is `Mixfin-2.13.6-webOS-Normal.ipk`. The app ID remains `io.github.vbasilcowich.luna`. Packaging never installs the app.
 
 ## Using the remote
 

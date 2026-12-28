@@ -51,7 +51,7 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Mixfin-2.13.5-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Mixfin-2.13.6-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
@@ -82,10 +82,14 @@ for db in local 150 silent probe; do
 done
 MIXFIN_DB=120 node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --stall-games
 MIXFIN_CPU=4 MIXFIN_DB=250 MIXFIN_SERVER_MS=80 node scripts/luna-smoke.mjs --shell --launch-time --no-webgl
+for delay in 500 1000; do
+    MIXFIN_CPU=4 MIXFIN_DB=250 MIXFIN_SERVER_MS="$delay" MIXFIN_INDEX_READS=1 \
+        node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin || exit 1
+done
 unset MIXFIN_LIMIT_MS MIXFIN_SERVER_MS
 ```
 
-A numeric MIXFIN_DB delays each simulated database operation in milliseconds. Use local for no bridge, silent for no replies and probe for an unanswered first read. The stall test holds only the optional game-library request open. MIXFIN_CPU selects the Chromium CPU throttling factor. To reproduce the baseline, point LUNA_ROOT at the extracted 2.13.4 application, omit MIXFIN_LIMIT_MS and run the same timing script from the new checkout.
+A numeric MIXFIN_DB delays each simulated database operation in milliseconds. Use local for no bridge, silent for no replies and probe for an unanswered first read. The stall test holds only the optional game-library request open. MIXFIN_CPU selects the Chromium CPU throttling factor. The `--no-plugin` fixture returns HTTP 404 on optional plugin routes. `MIXFIN_INDEX_READS=1` checks that the first focus move needs just one request for the game index. To reproduce an earlier result, point LUNA_ROOT at the extracted 2.13.4 or 2.13.5 app and run the same timing script from this checkout. Omit MIXFIN_LIMIT_MS and MIXFIN_INDEX_READS to record times and counts outside the new targets.
 
 ## Validation scope
 
