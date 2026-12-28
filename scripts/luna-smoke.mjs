@@ -339,7 +339,12 @@ await page.route('**/*', async (route) => {
     else if (/\/(User)?Views$/i.test(p)) json = { Items: libraries, TotalRecordCount: libraries.length };
     else if (checkChapters && /\/Episodes$/i.test(p)) json = { Items: [movies[2]], TotalRecordCount: 1 };
     else if (checkChapters && /\/Seasons$/i.test(p)) json = { Items: [movies[4]], TotalRecordCount: 1 };
-    else if (/\/Items\/Latest$/i.test(p)) json = movies;
+    else if (p === '/UserItems/Resume' && process.argv.includes('--splash')) {
+        // The single-key test releases this row before asking Down to focus it.
+        // The launch benchmark keeps Resume empty and can delay Latest separately.
+        const title = { ...movies[0], UserData: { Played: false, PlaybackPositionTicks: 1500000000 } };
+        json = { Items: [title], TotalRecordCount: 1 };
+    } else if (/\/Items\/Latest$/i.test(p)) json = movies;
     else if (/\/Items$/i.test(p)) json = { Items: movies, TotalRecordCount: movies.length };
     else if (p.endsWith(library.Id)) json = library;
     else if (movie && p.endsWith(movie.Id)) json = movie;

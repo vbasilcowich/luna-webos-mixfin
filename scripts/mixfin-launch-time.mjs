@@ -22,6 +22,18 @@ export async function launchTime({ page, entry, errors }) {
     const savedDevice = process.argv.includes('--saved-device');
     const serial = process.argv.includes('--serial-db');
     const migrated = process.argv.includes('--migrated-settings');
+    const slowLatest = process.argv.includes('--slow-latest');
+    let latestRequests = 0;
+    if (slowLatest) {
+        // Titles may also feed the featured bar. Never condition their delivery on a key press.
+        await page.route('http://jellyfin.test/Items/Latest*', async (route) => {
+            if (route.request().method() === 'GET') {
+                latestRequests++;
+                await new Promise((resolve) => setTimeout(resolve, 1200));
+            }
+            await route.fallback();
+        });
+    }
     if (serial) assert.ok(Number(db) > 0, 'Use a positive MIXFIN_DB delay for serialized DB8 requests');
     const device = 'mixfin-benchmark-tv';
     let restoredDevice = false;
@@ -114,7 +126,9 @@ export async function launchTime({ page, entry, errors }) {
         return true;
     });
     let ready;
-    for (let attempt = 0; attempt < (hangGames ? 350 : 75) && !ready; attempt++) {
+    let attempts = 0;
+    while (attempts < (hangGames ? 350 : 75) && !ready) {
+        attempts++;
         await page.keyboard.press('ArrowDown');
         ready = await page.evaluate(async () => {
             // Let the renderer present the changed selection.
@@ -138,8 +152,22 @@ export async function launchTime({ page, entry, errors }) {
         return { renderer, home, calls, finds, cancels, browseReads };
     });
     const afterHome = ready - result.home;
+    if (slowLatest) assert.ok(latestRequests > 0, 'Expected Latest to supply the first titles');
     console.log(
-        JSON.stringify({ db, cpu, server, ...result, ready, indexReads, afterHome, savedDevice, serial, migrated })
+        JSON.stringify({
+            db,
+            cpu,
+            server,
+            ...result,
+            ready,
+            indexReads,
+            afterHome,
+            attempts,
+            savedDevice,
+            serial,
+            migrated,
+            slowLatest
+        })
     );
     if (savedDevice) assert.ok(restoredDevice, 'Expected the stored device ID on the synthetic user request');
     if (hangGames || process.argv.includes('--no-plugin')) assert.ok(indexReads > 0);
