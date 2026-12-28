@@ -406,6 +406,9 @@ try {
         if (process.argv.includes('--launch-time')) {
             const { launchTime } = await import('./mixfin-launch-time.mjs');
             await launchTime({ page, entry, errors });
+        } else if (process.argv.includes('--splash')) {
+            const { splash } = await import('./mixfin-splash-check.mjs');
+            await splash({ page, entry, errors, capture });
         } else if (process.argv.includes('--startup-errors')) {
             const { failedLaunch } = await import('./mixfin-identity.mjs');
             await failedLaunch({ page, entry, errors });

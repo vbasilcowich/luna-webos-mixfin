@@ -3,6 +3,7 @@ import { existsSync, readFileSync as get, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { join } from 'node:path';
 import * as acorn from 'acorn';
+import { splashMarkup } from './mixfin-splash.mjs';
 import process from 'node:process';
 
 const read = (file) => get(join(process.env.LUNA_ROOT, file));
@@ -12,7 +13,17 @@ assert.equal(manifest.id, 'io.github.vbasilcowich.luna');
 assert.equal(manifest.title, 'Mixfin');
 assert.equal(manifest.main, 'interface/index.html');
 const entry = read(manifest.main).toString();
-assert.match(entry, /mixfin-welcome/);
+assert.equal(manifest.splashBackground, 'splash.png');
+const banner = read(manifest.splashBackground);
+assert.ok(banner.equals(get('assets/mixfin/splash.png')));
+assert.equal(banner.toString('ascii', 1, 4), 'PNG');
+assert.deepEqual([banner.readUInt32BE(16), banner.readUInt32BE(20)], [1920, 1080]);
+assert.equal(banner[25], 2, 'The launch image must be opaque RGB');
+for (const html of [entry, read('index.html').toString()]) {
+    const start = html.indexOf(splashMarkup());
+    assert.ok(start >= 0 && start < html.indexOf('<script'), 'Draw the loader before any script');
+}
+console.log('Verified webOS splash and both animated entry points');
 const scripts = [...entry.matchAll(/<link rel="preload" as="script" href="([^"]+)">/g)].map((match) => match[1]);
 assert.ok(scripts.includes(entry.match(/data-src="([^"]+)"/)[1]));
 assert.equal(new Set(scripts).size, scripts.length);

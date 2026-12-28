@@ -40,6 +40,9 @@ function start() {
                 };
             if (id === 'mixfin-welcome')
                 return {
+                    setAttribute(name) {
+                        if (name === 'data-error') state.error = true;
+                    },
                     remove() {
                         state.welcome = false;
                     }
@@ -102,6 +105,7 @@ test('missing boot dependencies allow only a retry of the same URL', () => {
         const app = start();
         delete app.window[dependency];
         app.window.mixfinLoad();
+        assert.equal(app.error, true);
         assert.equal(app.alert.role, 'alert');
         assert.match(app.alert.textContent, /Pulsa OK/);
         app.key(403);

@@ -15,6 +15,8 @@
     // Only an actual startup failure gets a retry. Slow launches keep loading.
     window.mixfinStartupFailed = function () {
         if (started || failure) return;
+        var welcome = document.getElementById('mixfin-welcome');
+        if (welcome) welcome.setAttribute('data-error', '');
         failure = document.createElement('div');
         failure.setAttribute('role', 'alert');
         failure.style.cssText =

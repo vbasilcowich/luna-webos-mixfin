@@ -92,6 +92,7 @@ export async function launchTime({ page, entry, errors }) {
     // Time from document navigation through the first visible focus move, not the splash or route.
     await page.goto(entry);
     await page.waitForFunction(() => {
+        if (document.getElementById('mixfin-welcome')) return false;
         const app = window.__moonfin;
         if (app?.router.state.path !== '/home' || !app.getStore().libraries.length) return false;
         const node = app.activeElement();

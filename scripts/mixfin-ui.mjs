@@ -1,5 +1,6 @@
 // MPL-2.0. Build from verified Git objects, never from an unpinned branch.
 import process from 'node:process';
+import { splashMarkup } from './mixfin-splash.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import {
@@ -30,6 +31,7 @@ export function prepare() {
         'integration/startup.patch',
         'integration/launch-performance.patch',
         'integration/moonfin/startupReads.js',
+        'integration/moonfin/firstScreen.js',
         'integration/moonfin/renderer.js',
         'integration/moonfin.patch',
         'integration/identity.patch',
@@ -175,6 +177,7 @@ export function stageInterface(target, source) {
     });
     cpSync(join(ui, 'icons/settings/closed_caption_outlined.webp'), join(ui, 'icons/settings/closed_caption.webp'));
     stageBrand(target, ui);
+    const welcome = splashMarkup();
     const root = join(target, 'index.html');
     const html = read(root).replace('<head>', '<head><base href="../">');
     // Launchers that open the package root must land on the same UI as appinfo.main.
@@ -182,7 +185,8 @@ export function stageInterface(target, source) {
     writeFileSync(
         root,
         '<!doctype html><meta charset="utf-8"><title>Mixfin</title>' +
-            '<body style="background:#081328"><script>location.replace("./interface/index.html")</script></body>'
+            '<body style="margin:0;background:#050a20">' + welcome +
+            '<script>location.replace("./interface/index.html")</script></body>'
     );
     // Keep all markup static. Only the single-use in-memory frame callback supplies the session.
     writeFileSync(
@@ -213,13 +217,14 @@ export function stageInterface(target, source) {
             .replace(/ crossorigin/g, '')
             .replace(
                 '<body>',
-                '<body><script src="./mixfin-player.js"></script><script>' + read('integration/launch.js') + '</script>' +
-                    '<div id="mixfin-welcome" aria-hidden="true" style="position:fixed;inset:0;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;' +
-                    'background:url(./resources/logo-and-text.webp) center/26% auto no-repeat,url(./resources/mixfin-tide.webp) center/cover #081328"></div>'
+                '<body>' + welcome + '<script>' + read('integration/launch.js') + '</script>' +
+                    '<script src="./mixfin-player.js" onerror="window.mixfinStartupFailed()"></script>'
             )
     );
     const manifest = join(target, 'appinfo.json');
     const app = JSON.parse(read(manifest));
+    cpSync('assets/mixfin/splash.png', join(target, 'splash.png'));
+    app.splashBackground = 'splash.png';
     app.main = 'interface/index.html';
     app.title = 'Mixfin';
     writeFileSync(manifest, JSON.stringify(app, null, 4));

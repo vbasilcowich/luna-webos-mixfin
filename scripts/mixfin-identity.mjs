@@ -199,10 +199,12 @@ export async function failedLaunch({ page, entry, errors }) {
         await page.route('**/' + script, (route) => route.abort(), { times: 1 });
         await page.goto(entry);
         await page.locator('[role="alert"]').waitFor();
+        assert.equal(await page.locator('#mixfin-welcome .mixfin-pulse').isVisible(), false);
         assert.equal(page.url(), entry);
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
         assert.equal(new URL(page.url()).pathname, new URL(entry).pathname);
+        await page.waitForSelector('#mixfin-welcome', { state: 'detached' });
         assert.equal(await page.locator('[role="alert"]').count(), 0);
     }
     assert.deepEqual(errors, []);

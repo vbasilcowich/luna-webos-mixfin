@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <title>Mixfin</title>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#04071a"/>
+      <stop offset=".56" stop-color="#090e29"/>
+      <stop offset="1" stop-color="#080c24"/>
+    </linearGradient>
+    <radialGradient id="purple">
+      <stop stop-color="#783dc9" stop-opacity=".47"/>
+      <stop offset="1" stop-color="#672fc2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyan">
+      <stop stop-color="#037dd3" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#006aba" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#363da0" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#302d8d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="currents" gradientUnits="userSpaceOnUse" x1="0" x2="1920">
+      <stop stop-color="#be74fb"/>
+      <stop offset=".29" stop-color="#7347ea"/>
+      <stop offset=".52" stop-color="#444bee"/>
+      <stop offset=".76" stop-color="#258af8"/>
+      <stop offset="1" stop-color="#47eafa"/>
+    </linearGradient>
+    <linearGradient id="deep" x2="0" y2="1">
+      <stop stop-color="#050d27" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#03091e" stop-opacity=".95"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#night)"/>
+  <ellipse cx="960" cy="507" rx="830" ry="595" fill="url(#halo)"/>
+  <ellipse cx="-105" cy="877" rx="992" ry="763" fill="url(#purple)"/>
+  <ellipse cx="2000" cy="858" rx="1005" ry="755" fill="url(#cyan)"/>
+  <g fill="url(#currents)" stroke="url(#currents)">
+    <path d="M-5 608 C490 690 679 1175 1925 868 V1090 H-5Z" fill-opacity=".08" stroke-opacity=".23"/>
+    <path d="M-5 699 C567 707 810 1187 1925 797 V1090 H-5Z" fill-opacity=".11" stroke-opacity=".45" stroke-width="2"/>
+    <path d="M-5 818 C624 1097 1026 1174 1925 592 V1090 H-5Z" fill-opacity=".09" stroke-opacity=".36"/>
+    <path d="M-5 899 C619 1169 1428 646 1925 685 V1090 H-5Z" fill-opacity=".13" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M-5 781 C459 659 1077 1176 1925 941 V1090 H-5Z" fill-opacity=".17" stroke-opacity=".57" stroke-width="2"/>
+  </g>
+  <path d="M-5 784 C459 661 1077 1178 1925 943 V1090 H-5Z" fill="url(#deep)"/>
+  <path d="M-5 976 C654 1155 1162 779 1925 754 V1090 H-5Z" fill="url(#deep)"/>
+  <path d="M-5 830 C552 725 1165 1162 1925 1012 V1090 H-5Z" fill="url(#deep)"/>
+  <image xlink:href="wordmark.svg" x="660" y="418" width="600" height="135.37"/>
+</svg>

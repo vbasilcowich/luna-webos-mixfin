@@ -24,6 +24,11 @@ diff --git a/src/index.jsx b/src/index.jsx
 index f85177a..56cb114 100644
 --- a/src/index.jsx
 +++ b/src/index.jsx
+@@ -21,3 +21,4 @@
+ import { router } from './app/router.js'
++import { watchFirstScreen } from './mixfin/firstScreen.js'
+ import App from './App.jsx'
+ 
 @@ -32,5 +32,5 @@ import App from './App.jsx'
  //   a number  draw at that fraction of 1920x1080, for a set that doesn't report its panel.
  //             768 / 1080 fits a 1366x768 panel.
@@ -41,7 +46,7 @@ index f85177a..56cb114 100644
 @@ -190,4 +190,5 @@ const boot = async () => {
  
    render(() => <App />)
-+  window.mixfinStarted()
++  watchFirstScreen(renderer)
  
    // The watch party engine loads once the first screens have drawn.
 @@ -197,3 +198,3 @@ const boot = async () => {

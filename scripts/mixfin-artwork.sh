@@ -16,3 +16,6 @@ for size in 240 480; do
 done
 inkscape "$out/tide.svg" --export-filename=- --export-type=png |
     convert png:- -quality 96 "$out/tide.webp"
+# The native loading screen is a full-size, opaque PNG, independent of the JS bundle.
+node scripts/mixfin-splash.mjs | inkscape --pipe --export-png-use-dithering=false --export-type=png --export-filename=- |
+    convert png:- -strip -define png:compression-level=9 "PNG24:$out/splash.png"
