@@ -80,7 +80,15 @@ globalThis.document = createEventTarget({
 const { WebOSPlayer } = await import('../src/player/core/WebOSPlayer.js');
 
 const flush = () => new Promise((resolve) => globalThis.setImmediate(resolve));
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// The mock play() resolves on a timer. Its continuation then schedules a
+// separate notification. Run both turns even when the host event loop is busy.
+async function finishPlayTimers(t) {
+    await flush();
+    t.mock.timers.tick(PLAY_DELAY_MS);
+    await flush();
+    t.mock.timers.tick(1);
+    await flush();
+}
 
 // MKV whose default is English AAC; the user prefers the Japanese AC-3 track
 const options = {
@@ -105,7 +113,8 @@ function createPlayer(onEvent) {
     return player;
 }
 
-test('WebOSPlayer: the startup audiotrackswitchfailed arrives only after play() has resolved', async () => {
+test('WebOSPlayer: the startup audiotrackswitchfailed arrives only after play() has resolved', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
     let settled = false;
     const reports = [];
     const player = createPlayer((e, p) => {
@@ -125,13 +134,14 @@ test('WebOSPlayer: the startup audiotrackswitchfailed arrives only after play() 
     );
     await flush();
     player._videoElement.fire('canplay');
-    await wait(PLAY_DELAY_MS * 3);
+    await finishPlayTimers(t);
 
     assert.deepStrictEqual(reports, [{ settled: true, data: { listIndex: 1 } }]);
     assert.strictEqual(await outcome, 'resolved', 'the restart cancelled the first play()');
 });
 
-test('WebOSPlayer: a startup audio track failure of a play() cancelled before it resolved is not reported', async () => {
+test('WebOSPlayer: a startup audio track failure of a play() cancelled before it resolved is not reported', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
     const reports = [];
     const player = createPlayer((e) => {
         if (e.type === 'audiotrackswitchfailed') reports.push(e.data);
@@ -143,12 +153,13 @@ test('WebOSPlayer: a startup audio track failure of a play() cancelled before it
     player._videoElement.fire('canplay');
     await flush();
     await player.stop(); // Back while video.play() is still pending
-    await wait(PLAY_DELAY_MS * 3);
+    await finishPlayTimers(t);
 
     assert.deepStrictEqual(reports, []);
 });
 
-test('WebOSPlayer: the default track is not heard before the restart takes over', async () => {
+test('WebOSPlayer: the default track is not heard before the restart takes over', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
     const mutedAtEvent = [];
     const player = createPlayer((e, p) => {
         if (e.type !== 'audiotrackswitchfailed') return;
@@ -166,12 +177,13 @@ test('WebOSPlayer: the default track is not heard before the restart takes over'
     video.fire('playing');
     assert.strictEqual(video.muted, true, "unmuted at 'playing'");
 
-    await wait(PLAY_DELAY_MS * 3);
+    await finishPlayTimers(t);
     assert.deepStrictEqual(mutedAtEvent, [true]);
     assert.strictEqual(video.muted, false, "the restart's stop() left the element muted");
 });
 
-test('WebOSPlayer: a resume keeps the default track muted past playing until the restart', async () => {
+test('WebOSPlayer: a resume keeps the default track muted past playing until the restart', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
     let restarted = false;
     const player = createPlayer((e, p) => {
         if (e.type !== 'audiotrackswitchfailed') return;
@@ -190,7 +202,7 @@ test('WebOSPlayer: a resume keeps the default track muted past playing until the
     video.fire('playing');
     assert.strictEqual(video.muted, true, "the resume mute was lifted at 'playing'");
 
-    await wait(PLAY_DELAY_MS * 3);
+    await finishPlayTimers(t);
     assert.strictEqual(restarted, true);
     assert.strictEqual(video.muted, false);
 });

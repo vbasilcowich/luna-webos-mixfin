@@ -134,7 +134,17 @@ function runOneRafTurn() {
     return pending.length;
 }
 
-test('LazyLoader queues intersecting elements while scrolling and flushes them in rAF batches', async () => {
+function navigationClock(t) {
+    // Keep the quiet-window start and its timers on the same simulated clock.
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+    lazyLoader._lastInteractionAt = 0;
+    t.after(() => {
+        lazyLoader._lastInteractionAt = 0;
+    });
+}
+
+test('LazyLoader queues intersecting elements while scrolling and flushes them in rAF batches', (t) => {
+    navigationClock(t);
     assert.ok(ioCallback, 'LazyLoader must register a main IntersectionObserver');
 
     // Reset queue state cleanly before test
@@ -164,19 +174,19 @@ test('LazyLoader queues intersecting elements while scrolling and flushes them i
     eventBus.emit('scroll:finished');
 
     // Inside the quiet window, nothing may flush yet
-    await new Promise((resolve) => setTimeout(resolve, 120));
+    t.mock.timers.tick(120);
     assert.equal(scheduledRafs.length, 0, 'RAF slice must NOT schedule inside the settle window');
 
     // Simulate another keypress starting a scroll mid-window: must cancel the pending flush
     globalThis.window.__scrollController.isAnimating = true;
     eventBus.emit('scroll:started');
-    await new Promise((resolve) => setTimeout(resolve, 120));
+    t.mock.timers.tick(120);
     assert.equal(scheduledRafs.length, 0, 'scroll:started must cancel the pending flush timer');
 
     // Finish the second scroll and let the full quiet window elapse cleanly
     globalThis.window.__scrollController.isAnimating = false;
     eventBus.emit('scroll:finished');
-    await new Promise((resolve) => setTimeout(resolve, 380));
+    t.mock.timers.tick(380);
 
     // Frame slice must await rAF turn before mutating DOM
     const loadedAfterSettle = images.filter((img) => img.src !== '').length;
@@ -206,7 +216,8 @@ test('LazyLoader queues intersecting elements while scrolling and flushes them i
     assert.equal(lazyLoader._pendingElements.length, 0, 'Pending queue must be empty after flush');
 });
 
-test('LazyLoader: repeated D-pad keypresses extend the quiet window and never flush mid-navigation', async () => {
+test('LazyLoader: repeated D-pad keypresses extend the quiet window and never flush mid-navigation', (t) => {
+    navigationClock(t);
     lazyLoader._pendingElements = [];
     scheduledRafs.length = 0;
     globalThis.window.__scrollController.isAnimating = false;
@@ -225,19 +236,19 @@ test('LazyLoader: repeated D-pad keypresses extend the quiet window and never fl
 
     // Two key repeats 160ms apart (faster than the 280ms quiet window).
     // Each press must re-arm the settle window and prevent mid-navigation flushes.
-    await new Promise((resolve) => setTimeout(resolve, 160));
+    t.mock.timers.tick(160);
     keydownHandlers.forEach((fn) => fn());
     assert.equal(scheduledRafs.length, 0, 'No flush may start inside the D-pad repeat gap');
 
-    await new Promise((resolve) => setTimeout(resolve, 160));
+    t.mock.timers.tick(160);
     keydownHandlers.forEach((fn) => fn());
     assert.equal(scheduledRafs.length, 0, 'No flush may start inside the D-pad repeat gap');
 
-    await new Promise((resolve) => setTimeout(resolve, 160));
+    t.mock.timers.tick(160);
     assert.equal(scheduledRafs.length, 0, 'Keydown activity must re-arm the settle window past its original deadline');
 
     // After a full quiet window (280ms) the queued work drains.
-    await new Promise((resolve) => setTimeout(resolve, 380));
+    t.mock.timers.tick(380);
     runOneRafTurn();
     assert.notEqual(img.src, '', 'Queued image must load once the user stops navigating');
 });
