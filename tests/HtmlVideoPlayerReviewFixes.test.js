@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { stopWithMockClock } from './helpers/PlaybackClock.js';
 import { setImmediate } from 'node:timers';
 
 /**
@@ -205,7 +206,7 @@ test('HtmlVideoPlayer: stop() drops a Play queued behind a seek', async (t) => {
     video.paused = true;
     video.seeking = true;
     player.unpause(); // queued behind the seek
-    await player.stop(); // Back, or the next item, within 500 ms
+    await stopWithMockClock(t, player); // Back, or the next item, within 500 ms
 
     // The next item starts paused (SyncPlay starts items with autoPlay: false)
     await playAndStart(player, { url: 'http://srv/Videos/b/stream.mp4', mediaSource, autoPlay: false });

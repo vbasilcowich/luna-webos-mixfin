@@ -4,6 +4,8 @@ import test from 'node:test';
 globalThis.window = globalThis.window || { innerWidth: 1920, innerHeight: 1080 };
 globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.document = globalThis.document || {
+    addEventListener() {},
+    removeEventListener() {},
     documentElement: {},
     createElement: () => ({}),
     body: { appendChild() {} }

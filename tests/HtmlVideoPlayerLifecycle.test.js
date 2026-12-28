@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { stopWithMockClock } from './helpers/PlaybackClock.js';
 
 /**
  * ============================================================================
@@ -113,7 +114,7 @@ test('HtmlVideoPlayer: a direct-play seek check does not fire after stop()', asy
     await playAndStart(player, { url: 'http://srv/Videos/a/stream.mkv', mediaSource, item: { Type: 'Movie' } });
 
     player.seek(600 * 10000000); // user seeks to 10:00
-    await player.stop(); // ...and backs out / the next episode starts
+    await stopWithMockClock(t, player); // ...and backs out / the next episode starts
     player._videoElement.currentTime = 0;
 
     t.mock.timers.tick(3000);
@@ -136,8 +137,9 @@ test('HtmlVideoPlayer: a load abandoned by stop() rejects and never acts on the 
     const { player } = createPlayer();
     const playA = player.play({ url: 'http://srv/Videos/a/stream.mkv', mediaSource, playerStartPositionTicks: 6000000000 });
     await flush();
-    await player.stop();
-    await assert.rejects(playA, (err) => err.name === 'AbortError' && err.superseded === true);
+    // stop() aborts the load immediately, then waits for a paint frame.
+    const aborted = assert.rejects(playA, (err) => err.name === 'AbortError' && err.superseded === true);
+    await Promise.all([aborted, player.stop()]);
 
     await playAndStart(player, { url: 'http://srv/Videos/b/stream.mkv', mediaSource });
     const video = player._videoElement;
@@ -153,7 +155,7 @@ test('HtmlVideoPlayer: the resume follow-up check is cleared by stop()', async (
     player._currentPlayOptions = { mediaSource };
 
     player._applyPlaybackResume(video, { playerStartPositionTicks: 6000000000 });
-    await player.stop();
+    await stopWithMockClock(t, player);
     video.currentTime = 0;
     t.mock.timers.tick(3000);
 

@@ -2,6 +2,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+// Load the player before registering any tests so the runner sees the entire suite.
+globalThis.window = globalThis.window || { innerWidth: 1920, innerHeight: 1080 };
+globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.document = globalThis.document || {
+    addEventListener() {},
+    removeEventListener() {},
+    documentElement: {},
+    createElement: () => ({}),
+    body: { appendChild() {} }
+};
+
+const { TizenAVPlayer } = await import('../src/player/core/TizenAVPlayer.js');
+
 test('TizenAVPlayer: DirectPlay seek verification guard structure and integration', () => {
     const tizenSource = readFileSync(
         new URL('../src/player/core/TizenAVPlayer.js', import.meta.url),
@@ -63,16 +76,6 @@ test('TizenAVPlayer: DirectPlay seek verification guard structure and integratio
 // are mocked so the 1.5s first check, the 1s re-checks and the 3.5s settle
 // time can be stepped through.
 // ============================================================================
-globalThis.window = globalThis.window || { innerWidth: 1920, innerHeight: 1080 };
-globalThis.localStorage = globalThis.localStorage || { getItem: () => null, setItem() {}, removeItem() {} };
-globalThis.document = globalThis.document || {
-    documentElement: {},
-    createElement: () => ({}),
-    body: { appendChild() {} }
-};
-
-const { TizenAVPlayer } = await import('../src/player/core/TizenAVPlayer.js');
-
 const TICKS_PER_SECOND = 10000000;
 
 /**

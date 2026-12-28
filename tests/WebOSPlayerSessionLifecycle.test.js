@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { stopWithMockClock } from './helpers/PlaybackClock.js';
 
 /**
  * ============================================================================
@@ -174,8 +175,9 @@ test('WebOSPlayer: a load abandoned by stop() rejects with AbortError and never 
     // Item A never reaches 'canplay': the user backs out while it loads
     const playA = player.play({ tag: 'A', url: 'http://srv/Videos/a/stream.mkv', mediaSource });
     await flush();
-    await player.stop();
-    await assert.rejects(playA, (err) => err.name === 'AbortError' && err.superseded === true);
+    // stop() aborts the load immediately, then waits for a paint frame.
+    const aborted = assert.rejects(playA, (err) => err.name === 'AbortError' && err.superseded === true);
+    await Promise.all([aborted, player.stop()]);
 
     // Item B on the same <video>
     await playAndStart(player, { tag: 'B', url: 'http://srv/Videos/b/stream.mkv', mediaSource });
@@ -207,7 +209,7 @@ test('WebOSPlayer: the resume seek fallback of an abandoned item does not play t
     await flush();
     player._videoElement.fire('canplay');
     await flush();
-    await player.stop();
+    await stopWithMockClock(t, player);
 
     await playAndStart(player, { url: 'http://srv/Videos/b/stream.mkv', mediaSource });
     const video = player._videoElement;
@@ -267,7 +269,7 @@ test('WebOSPlayer: a user seek during the resume retry loop is not pulled back t
 test('WebOSPlayer: stop() ends a running resume retry loop', async (t) => {
     const { player, video, events } = startRetryLoop(t);
 
-    await player.stop();
+    await stopWithMockClock(t, player);
     t.mock.timers.tick(10000);
 
     assert.strictEqual(video.currentTime, 0);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { stopWithMockClock } from './helpers/PlaybackClock.js';
 
 /**
  * ============================================================================
@@ -270,7 +271,7 @@ test('WebOSPlayer: one TV video-window request at a time', async (t) => {
     await luna.replyAll();
     assert.strictEqual(luna.sent.length, 2);
     assert.strictEqual(luna.sent[1].uri, 'luna://com.webos.service.videooutput/display/setDisplayWindow');
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 test('WebOSPlayer: an accepted TV video window is refreshed every 30 s once settled', async (t) => {
@@ -290,7 +291,7 @@ test('WebOSPlayer: an accepted TV video window is refreshed every 30 s once sett
     // Was every 3 s for the whole playback: 20 Luna calls a minute
     assert.ok(luna.sent.length - sentAfterOneMinute <= 2, `${luna.sent.length - sentAfterOneMinute} refreshes in the second minute`);
     assert.ok(luna.sent.length >= 6, 'the first refreshes still come every 3 s');
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 test('WebOSPlayer: canPlayType is asked once per MIME type, not on every play', async () => {
@@ -340,7 +341,7 @@ test('WebOSPlayer: a direct-play seek backwards that does not land is retried', 
     video.currentTime = 102.5;
     t.mock.timers.tick(2500);
     assert.deepStrictEqual(retries, [100]);
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 function nativeTextTracks() {
@@ -399,7 +400,7 @@ test('WebOSPlayer: one rejected TV video window does not switch it off for later
         player._fitVideoBox();
         await luna.replyAll({ returnValue: false });
         assert.strictEqual(player._outputWindowState, 'failed');
-        await player.stop();
+        await stopWithMockClock(t, player);
     };
 
     await rejectedItem();
@@ -472,7 +473,7 @@ test('WebOSPlayer: a stalled download with a full buffer is not reported as buff
     video.readyState = 2;
     video.fire('stalled');
     assert.ok(events.includes('waiting'));
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 // ----------------------------------------------------------------------------
@@ -516,7 +517,7 @@ test('WebOSPlayer: Play after a seek that never reports seeked still starts play
     player.pause();
     t.mock.timers.tick(1000);
     assert.strictEqual(video.playCalls, plays + 3);
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 test('WebOSPlayer: a Pause that cancels a play queued behind a seek reports the pause', async (t) => {
@@ -540,7 +541,7 @@ test('WebOSPlayer: a Pause that cancels a play queued behind a seek reports the 
     events.length = 0;
     player.pause();
     assert.deepStrictEqual(events, []);
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 // ----------------------------------------------------------------------------
@@ -583,7 +584,7 @@ test('WebOSPlayer: a seek still pending 8 s into playback with no new data asks 
 
     advance(t, 30000);
     assert.strictEqual(stuck().length, 1, 'reported more than once');
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 test('WebOSPlayer: a paused seek, a seek receiving data and a seek that lands are not reported early', async (t) => {
@@ -618,7 +619,7 @@ test('WebOSPlayer: a paused seek, a seek receiving data and a seek that lands ar
     video.fire('seeked');
     advance(t, 60000);
     assert.strictEqual(stuck().length, 1);
-    await player.stop();
+    await stopWithMockClock(t, player);
 });
 
 test('WebOSPlayer: stop() ends the seek watch', async (t) => {
@@ -628,7 +629,7 @@ test('WebOSPlayer: stop() ends the seek watch', async (t) => {
     video.seeking = true;
     video.paused = false;
     video.fire('seeking');
-    await player.stop();
+    await stopWithMockClock(t, player);
     advance(t, 60000);
     assert.strictEqual(stuck().length, 0);
 });
