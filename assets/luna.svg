@@ -1,5 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="130" height="130" viewBox="0 0 130 130">
-<rect width="130" height="130" fill="#081328"/>
-<path fill="#59d9ff" d="M75 15a51 51 0 1 0 40 66A44 44 0 0 1 75 15"/>
-<path fill="#ffffff" d="M60 36L100 60L60 84Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1440 1440" role="img" aria-labelledby="title">
+  <title id="title">Mixfin</title>
+  <defs>
+    <linearGradient id="fins" gradientUnits="userSpaceOnUse" x1="309" y1="331" x2="1101" y2="1009">
+      <stop stop-color="#aa5cc3"/>
+      <stop offset=".31" stop-color="#885be2"/>
+      <stop offset=".57" stop-color="#596be9"/>
+      <stop offset="1" stop-color="#00a4dc"/>
+    </linearGradient>
+    <linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="100" y1="909" x2="957" y2="1098">
+      <stop stop-color="#9d58d2"/>
+      <stop offset=".35" stop-color="#7164e8"/>
+      <stop offset=".7" stop-color="#437fec"/>
+      <stop offset="1" stop-color="#2297ec"/>
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="1059" y1="839" x2="898" y2="907">
+      <stop stop-color="#1746b7" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#1746b7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="637" y1="911" x2="755" y2="1135">
+      <stop stop-color="#1944bd"/>
+      <stop offset="1" stop-color="#148fea" stop-opacity="0"/>
+    </linearGradient>
+    <path id="ribbon" d="M66 874 228 874 Q208 958 257 958
+      C461 958 804 702 1010 729 L1083 893
+      C973 773 613 1076 229 1076 H151 C27 1076 16 989 66 874Z"/>
+  </defs>
+  <g transform="translate(66 92)">
+    <path fill="url(#fins)" d="M66 874 342 241
+      C378 158 476 147 529 222 L654 399 779 222
+      C832 147 930 158 966 241 L1242 874 C1292 989 1281 1076 1157 1076 H1024
+      C832 1076 722 1049 544 1000 L706 908
+      Q873 958 1035 958 Q1115 958 1076 874
+      L870 420 Q850 374 819 410 L699 544
+      Q654 594 609 544 L489 410 Q458 374 438 420 L232 874
+      Q193 958 273 958 L140 1016Z"/>
+    <path fill="url(#tail)" d="M1024 1076 C832 1076 722 1049 544 1000 L706 908 Q873 958 1035 958Z"/>
+    <use xlink:href="#ribbon" fill="url(#wave)"/>
+    <use xlink:href="#ribbon" fill="url(#fold)"/>
+    <path fill="#00b6e8" d="M556 633 Q556 584 599 608 L737 686 Q778 710 737 734 L599 812 Q556 836 556 787Z"/>
+  </g>
 </svg>
