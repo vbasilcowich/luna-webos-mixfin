@@ -251,3 +251,33 @@ test('JellyfinPlayer: a restart without interruption still plays (guard)', async
     assert.deepStrictEqual(player.backendLoads, ['a']);
     assert.ok(player.events.includes('playbackstart'));
 });
+
+test('JellyfinPlayer: a delayed backend stop cannot clear or report a stop for the next item', async () => {
+    const player = createPlayer();
+    const first = player.play(playOptions('a'));
+    await flush();
+    player.infoRequests[0].resolve(playbackInfoFor('a'));
+    await first;
+
+    const release = deferred();
+    player._backend.stop = () => release.promise;
+    const stopping = player.stop();
+    const next = player.play(playOptions('b'));
+    await flush();
+    player.infoRequests[1].resolve(playbackInfoFor('b'));
+    assert.notEqual(await next, false);
+    player.events.length = 0;
+    release.resolve();
+    await stopping;
+
+    assert.equal(player._currentItem?.Id, 'b');
+    assert.equal(player._currentMediaSource?.Id, 'b');
+    assert.equal(player._currentPlayOptions?.itemId, 'b');
+    assert.equal(player._isPlaying, true);
+    assert.deepEqual(player.events, []);
+
+    await player.stop();
+    assert.equal(player._currentItem, null);
+    assert.equal(player._isPlaying, false);
+    assert.deepEqual(player.events, ['stop', 'playbackstop']);
+});

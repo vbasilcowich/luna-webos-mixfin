@@ -2955,9 +2955,9 @@ export class JellyfinPlayer extends EventEmitter {
         const item = this._currentItem;
         const positionTicks = this.getCurrentPositionTicks();
 
-        if (this._backend) {
-            await this._backend.stop();
-        }
+        // Release the outgoing state before yielding to the backend. A new
+        // play() can start while webOS waits for its compositor frame.
+        const stopping = this._backend?.stop();
 
         // Only clear state if NOT restarting
         if (!isRestartStop) {
@@ -2982,11 +2982,16 @@ export class JellyfinPlayer extends EventEmitter {
             this._seekFailsafeTimeout = null;
         }
 
-        // Only emit stop events if we are NOT restarting
         if (!isRestartStop) {
             this._manualBitrate = null;
             this._transcodingOffsetTicks = 0;
             this._playbackSpeed = 1; // Reset speed on stop
+        }
+
+        if (stopping) await stopping;
+        // A late STOP would dismiss the new item's player page.
+        if (this._playRequestId !== replacedRequest + 1) return;
+        if (!isRestartStop) {
             this.emit(PlayerEvent.STOP);
             this.emit(PlayerEvent.PLAYBACK_STOP, { item, positionTicks });
         } else {

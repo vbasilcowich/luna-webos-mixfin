@@ -2704,6 +2704,7 @@ export class WebOSPlayer {
         this._lastRecoveryKickTime = 0;
 
         const video = this._videoElement;
+        let surfaceRelease = null;
 
         if (this._resumeAudioSuppressed && video) {
             video.muted = false;
@@ -2755,7 +2756,7 @@ export class WebOSPlayer {
                 // Yield one paint frame (capped at 32ms if the tab is hidden and rAF pauses)
                 // so the embedded compositor gets a tick to reclaim the detached GPU surface
                 // before the next play() attaches a new source.
-                await new Promise((resolve) => {
+                surfaceRelease = new Promise((resolve) => {
                     let settled = false;
                     const done = () => {
                         if (settled) return;
@@ -2786,6 +2787,10 @@ export class WebOSPlayer {
         this._currentPlayOptions = null;
         this._started            = false;
         this._timeUpdated        = false;
+
+        // Finish detaching the old session before yielding. A new play() can
+        // take ownership of the element and its audio graph during this frame.
+        if (surfaceRelease) await surfaceRelease;
     }
 
     /**

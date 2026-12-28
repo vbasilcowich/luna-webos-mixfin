@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stopWithMockClock } from './helpers/PlaybackClock.js';
+import { registerStopRaceTests, stopWithMockClock } from './helpers/PlaybackClock.js';
 
 /**
  * ============================================================================
@@ -556,3 +556,5 @@ test('WebOSPlayer: the shared AudioContext is resumed for the next track and clo
     assert.strictEqual(mediaContexts()[0].closed, true);
     delete window.AudioContext;
 });
+
+registerStopRaceTests('WebOSPlayer', createPlayer, playAndStart, movie, track, StrictAudioContext);

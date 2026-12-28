@@ -1527,6 +1527,7 @@ export class HtmlVideoPlayer {
         this._destroyHlsPlayer();
 
         const video = this._videoElement;
+        let surfaceRelease = null;
 
         // ====================================================================
         // Clean Up Resume Audio Suppression:
@@ -1582,7 +1583,7 @@ export class HtmlVideoPlayer {
                 // Yield one paint frame (capped at 32ms if the tab is hidden and rAF pauses)
                 // so the embedded compositor gets a tick to reclaim the detached GPU surface
                 // before the next play() attaches a new source.
-                await new Promise((resolve) => {
+                surfaceRelease = new Promise((resolve) => {
                     let settled = false;
                     const done = () => {
                         if (settled) return;
@@ -1614,6 +1615,10 @@ export class HtmlVideoPlayer {
         this._started = false;
         this._timeUpdated = false;
         this._hlsManifestDuration = null;
+
+        // Finish detaching the old session before yielding. A new play() can
+        // take ownership of the element and its audio graph during this frame.
+        if (surfaceRelease) await surfaceRelease;
     }
 
     /**

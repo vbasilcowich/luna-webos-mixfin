@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stopWithMockClock } from './helpers/PlaybackClock.js';
+import { registerStopRaceTests, stopWithMockClock } from './helpers/PlaybackClock.js';
 
 /**
  * ============================================================================
@@ -695,3 +695,5 @@ test('HtmlVideoPlayer: native subtitle tracks are disabled when unselected, not 
 });
 
 
+
+registerStopRaceTests('HtmlVideoPlayer', createPlayer, playAndStart, movie, track, StrictAudioContext);
