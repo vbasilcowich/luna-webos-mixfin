@@ -60,3 +60,33 @@ export async function gallery({ page, entry, movies, capture, errors, library, p
     }
     assert.deepEqual(errors, []);
 }
+
+// Frost draws its tab icons as textures. Check the movie and episode against
+// identical chapter metadata, with a fresh page for each set of textures.
+export async function chapters({ page, entry, movies, capture, errors }) {
+    const loaded = new Set();
+    page.on('response', (r) => {
+        if (r.ok()) loaded.add(new URL(r.url()).pathname.split('/').pop());
+    });
+    for (const index of [1, 2, 3]) {
+        const { Type, Id } = movies[index];
+        const profile = { detailScreenStyle: 'v9' };
+        await page.goto(entry + '?profile=' + encodeURIComponent(JSON.stringify(profile)));
+        await page.waitForFunction(() => window.__moonfin?.getStore().libraries.length > 0);
+        loaded.clear();
+        const target = '/details/' + Id;
+        await page.evaluate((path) => window.__moonfin.router.to(path), target);
+        await page.waitForFunction((path) => window.__moonfin.router.state.path === path, target);
+        await page.waitForFunction(() =>
+            performance.getEntriesByType('resource').some((r) => r.name.endsWith('core_smart_display_outlined.webp'))
+        );
+        await capture('Details-' + Type);
+        const episodeList = loaded.has('core_format_list_bulleted.webp');
+        const chapterTab = loaded.has('cls_chapter.webp');
+        console.log(Type, { episodeList, chapterTab });
+        assert.equal(episodeList, Type !== 'Movie');
+        assert.equal(chapterTab, Type === 'Episode');
+    }
+    assert.deepEqual(errors, []);
+    console.log('OK: movie, episode and series tabs');
+}

@@ -100,7 +100,6 @@ for (const file of [
     'src/pages/Settings/settingsOptions.js',
     'src/theme/builtinThemes.js',
     'src/ui/components/account/keyboardStyles.js',
-    'src/pages/Details/Details.jsx',
     'src/pages/Home.jsx',
     'src/pages/Library/Library.jsx',
     'src/utils/setupWizardGate.js',
@@ -110,6 +109,15 @@ for (const file of [
 ]) {
     assert.ok(built(file) === source(file), file);
 }
+// The detail page only passes the media type to the section visibility filter.
+const details = 'src/pages/Details/Details.jsx';
+assert.equal(
+    built(details),
+    source(details).replace(
+        'const shown = sectionVisibility(s.hiddenDetailSectionsTv)',
+        'const shown = sectionVisibility(s.hiddenDetailSectionsTv, t)'
+    )
+);
 // The only wizard edits are a decorative mark and its inset in the progress bar.
 const wizard = 'src/pages/Shell/SetupWizard.jsx';
 assert.equal(
