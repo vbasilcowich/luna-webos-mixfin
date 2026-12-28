@@ -150,7 +150,7 @@ await page.addInitScript(
     ({ userId, direct, noHero, shell }) => {
         const url = 'http://jellyfin.test';
         if (shell) {
-            if (window !== window.top) return;
+            if (window !== window.top || location.pathname === '/index.html') return;
             const save = (k, v) => localStorage.setItem('mixfin_' + k, JSON.stringify(v));
             const options = new URL(location.href).searchParams;
             if (options.has('welcome')) {
@@ -313,8 +313,10 @@ async function press(key) {
         );
 }
 async function capture(name) {
+    // Give the canvas time to finish transitions even when screenshots are disabled.
+    if (shell) await page.waitForTimeout(2300);
     if (!process.env.CAPTURES) return;
-    await page.waitForTimeout(shell ? 2300 : 700);
+    if (!shell) await page.waitForTimeout(700);
     await page.screenshot({ path: resolve(process.env.CAPTURES, name + '.png') });
 }
 async function reach(selector, direction) {
@@ -338,7 +340,11 @@ try {
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
-        await exercise({ page, entry, movies, direct, press, capture, requests, selections, errors, library });
+        if (process.argv.includes('--boot') || process.argv.includes('--discovery')) {
+            const { boot, discovery } = await import('./mixfin-identity.mjs');
+            const check = process.argv.includes('--boot') ? boot : discovery;
+            await check({ page, entry, capture, errors });
+        } else await exercise({ page, entry, movies, direct, press, capture, requests, selections, errors, library });
     } else {
         await page.goto('http://luna.test/index.html');
         await visible('.home-page .media-card.focused');

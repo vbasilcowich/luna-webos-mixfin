@@ -37,7 +37,7 @@ ui_dir=$(node --input-type=module -e 'import { prepare } from "./scripts/mixfin-
 (cd "$ui_dir" && node scripts/checks.mjs)
 ```
 
-Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your executable differs from /usr/bin/chromium. The checks use a synthetic server and library. CAPTURES saves the images and provides time for visual inspection.
+Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your executable differs from /usr/bin/chromium. The checks use a synthetic server and library. CAPTURES saves the images. The shell checks allow time for transitions with or without image capture.
 
 ```bash
 tools_dir="$(mktemp -d)"
@@ -47,7 +47,7 @@ dpkg-deb -x Luna-CX-2.13.0-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
-for flag in --tracks --aac --setup --identity --tour --gallery; do
+for flag in --boot --discovery --tracks --aac --setup --identity --tour --gallery; do
     mkdir -p "$tools_dir/$flag"
     CAPTURES="$tools_dir/$flag" node scripts/luna-smoke.mjs --shell "$flag" || exit 1
 done
@@ -61,6 +61,8 @@ node scripts/luna-smoke.mjs
 The [seven-phase report](documentations/mixfin/README.md) records the source inventory, outcomes and visual samples. The production IPK was built from [46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949). Later test and documentation changes do not affect its app code. SHA-256 `0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d`.
 
 The [Alpha 1 launcher update](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.0-alpha.1/Mixfin-2.13.0-webOS5-44096271.ipk) was built from [44096271](https://github.com/vbasilcowich/luna-webos-mixfin/tree/440962713c7481900364f9cc3a0d1bb072096728). It keeps the original package ID and version. The original tag points to the first build. Use the revision in each package’s `SOURCE.txt` for the matching sources. Updated IPK SHA-256 `66773b2e6349e2db9033a6b0ca51a60cb778f4af546e7c9e414d38bc2a59989c`.
+
+The [Mixfin identity report](documentations/mixfin/IDENTIDAD.es.md) records the later test build from 41a84432, including the mock discovery check, screenshots, package checksum and regression comparison.
 
 Cloud tests used Node.js 24.22.3, Chromium 156 at 1920 × 1080 with a webOS Chrome 68 user agent, software WebGL and Playwright 1.62.1. The managed browser blocked direct file navigation. Playwright served the extracted files at a simulated origin. LG file loading, WebGL allocation, DB8, decoder access from the player frame, Magic Remote behavior, long sessions and real HDMI output remain device checks. TV hardware tests require the owner's approval.
 
