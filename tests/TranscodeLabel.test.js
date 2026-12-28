@@ -27,6 +27,25 @@ globalThis.localStorage = globalThis.localStorage || {
 
 const { MediaHelper } = await import('../src/player/core/MediaHelper.js');
 
+for (const [flags, video, audio, method] of [
+    ['allowVideoStreamCopy=false&allowAudioStreamCopy=false', false, false, 'Transcode'],
+    ['AllowVideoStreamCopy=False', false, true, 'Transcode'],
+    ['allowAudioStreamCopy=false', true, false, 'DirectStream'],
+    ['allowVideoStreamCopy=true&allowAudioStreamCopy=true', true, true, 'Remux']
+]) {
+    test('MediaHelper: same-codec conversion respects ' + flags, () => {
+        const media = source('TranscodeReasons=DirectPlayError&' + flags);
+        assert.deepEqual(MediaHelper.getTranscodeStatus(media), { isVideoDirect: video, isAudioDirect: audio });
+        assert.equal(MediaHelper.getPlayMethod(media), method);
+    });
+}
+
+test('MediaHelper: session information takes priority over an earlier stream-copy policy', () => {
+    const media = source('TranscodeReasons=DirectPlayError&allowVideoStreamCopy=false');
+    media.TranscodingInfo = { VideoCodec: 'hevc', IsVideoDirect: true, IsAudioDirect: false };
+    assert.equal(MediaHelper.getPlayMethod(media), 'DirectStream');
+});
+
 /** 4K HEVC source at 45 Mbps with E-AC-3 audio. */
 function source(query, video = {}) {
     return {

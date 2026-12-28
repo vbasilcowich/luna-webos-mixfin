@@ -338,8 +338,12 @@ export const MediaHelper = {
             'AudioProfileNotSupported'
         ]);
 
-        let isVideoDirect = !reasonList.some(r => VIDEO_REASONS.has(r));
-        let isAudioDirect = !reasonList.some(r => AUDIO_ONLY_REASONS.has(r));
+        // Jellyfin can re-encode H.264 to H.264 and AAC to AAC. Explicit copy
+        // restrictions still apply when the only reason is DirectPlayError.
+        let isVideoDirect = !/[?&]allowVideoStreamCopy=false(?:&|$)/i.test(transcodeUrl) &&
+            !reasonList.some(r => VIDEO_REASONS.has(r));
+        let isAudioDirect = !/[?&]allowAudioStreamCopy=false(?:&|$)/i.test(transcodeUrl) &&
+            !reasonList.some(r => AUDIO_ONLY_REASONS.has(r));
 
         // Generic reasons like DirectPlayError or ContainerNotSupported don't explicitly declare 
         // which stream is being re-encoded. To guarantee accuracy, we manually check if the 

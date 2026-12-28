@@ -22,6 +22,7 @@ const fromDisk = process.argv.includes('--file');
 const shell = process.argv.includes('--shell');
 const direct = process.argv.includes('--aac');
 const trueHdDirect = process.argv.includes('--truehd-direct');
+const forceConversion = process.argv.includes('--force-transcode');
 const trueHd = trueHdDirect || process.argv.includes('--truehd');
 const clients = new Set();
 const offers = [];
@@ -314,6 +315,10 @@ await page.route('**/*', async (route) => {
     if (p.endsWith('/PlaybackInfo')) {
         const data = route.request().postDataJSON() || {};
         selections.push([data.AudioStreamIndex, data.SubtitleStreamIndex]);
+        if (forceConversion) {
+            offers.push(data);
+            return route.fulfill({ headers, json: { MediaSources: [], PlaySessionId: 'mock' } });
+        }
         if (trueHd && data.AudioStreamIndex === 2) {
             offers.push(data);
             if (!trueHdDirect) return route.fulfill({ headers, json: { MediaSources: [], PlaySessionId: 'mock' } });
@@ -429,6 +434,27 @@ try {
         } else if (process.argv.includes('--canvas')) {
             const { canvas } = await import('./mixfin-identity.mjs');
             await canvas({ page, entry, press, capture, errors });
+        } else if (forceConversion) {
+            await page.goto(entry);
+            await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
+            await page.evaluate(
+                (id) => window.__moonfin.router.to('/player/' + id, {
+                    mediaSourceId: id, audioStreamIndex: 1, subtitleStreamIndex: -1, forceTranscode: true
+                }),
+                movies[1].Id
+            );
+            for (let i = 0; i < 120 && !offers.length; i++) await page.waitForTimeout(100);
+            const body = offers.find((request) => request.AudioStreamIndex === 1);
+            assert.ok(body, 'Expected a playback request for the selected AAC track');
+            assert.equal(body.SubtitleStreamIndex, -1);
+            assert.equal(body.EnableTranscoding, true);
+            assert.equal(body.EnableDirectPlay, false);
+            assert.equal(body.EnableDirectStream, false);
+            assert.equal(body.AllowVideoStreamCopy, false);
+            assert.equal(body.AllowAudioStreamCopy, false);
+            assert.equal(await page.evaluate(() => localStorage.getItem('player:forceTranscode')), null);
+            assert.deepEqual(errors, []);
+            console.log('OK: forced conversion with selected AAC applies only to the current session');
         } else if (trueHd) {
             await page.goto(entry);
             await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
