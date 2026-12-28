@@ -7,7 +7,7 @@
 | Topic | English | Español |
 | --- | --- | --- |
 | Installation and remote tests | [LG guide](LG-TESTING.md) | [Guía para LG](PRUEBAS-LG.es.md) |
-| Beta readiness | [Proposed checks](BETA.md) | [Pruebas propuestas](BETA.es.md) |
+| Beta 1 | [LG checklist](BETA.md) · [2.13.9 results](BETA-1-RESULTS.md) | [Pruebas en LG](BETA.es.md) · [Resultados de 2.13.9](BETA-1-RESULTS.es.md) |
 | Performance and LG results | [Startup times](STARTUP-TIMES.md) | [Tiempo de arranque](TIEMPO-ARRANQUE.es.md) |
 | Launch and recovery | [Startup](STARTUP.md) | [Arranque](ARRANQUE.es.md) |
 | Loading artwork | [Splash screen](SPLASH.md) | [Pantalla de carga](CARGA.es.md) |

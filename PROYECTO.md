@@ -2,6 +2,15 @@
 
 Track progress in the [webOS 5 validation milestone](https://github.com/vbasilcowich/luna-webos-mixfin/milestone/1). Reports in English and Spanish are welcome.
 
+## Preparing Beta 1
+
+The [2.13.9 report](documentations/mixfin/BETA-1-RESULTS.md) covers the experimental IPK, including isolated Jellyfin 10.11.6 playback. Record [hardware results](documentations/mixfin/BETA.md) separately for each build. Beta 1 is pending.
+
+- [x] Handle a single Down press before Home has a selectable row. Test cancellation on Canvas and WebGL.
+- [x] Test upgrades from Alpha 4 and 5, PIN enforcement, expired sessions and offline recovery in Chromium.
+- [x] Preserve unanswered setup steps after a slow profile response and retain explicit settings.
+- [x] Fix forced transcoding with an explicit track and identify conversions that keep the same codec. Verify actual FFmpeg decisions.
+
 ## [Alpha 5 for webOS 5](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5)
 
 Version **2.13.8** comes from `experimental/webos-playback`. Use the [LG install and test guide](documentations/mixfin/LG-TESTING.md) to update in place. The [Beta 1 proposal](documentations/mixfin/BETA.md) separates the LG owner's results from pending hardware checks.
@@ -35,7 +44,7 @@ Version **2.13.8** comes from `experimental/webos-playback`. Use the [LG install
 ## Before Beta 1
 
 - [ ] Verify coexistence, file loading, DB8, memory pressure, lifecycle, player frame access and Magic Remote on LG CX.
-- [ ] Validate audio, subtitle switching and Jellyfin playback decisions against a real server.
+- [ ] On LG, verify audible track changes, visible subtitle switching and the active Jellyfin playback method, including a long session.
 - [ ] Record DTS core, DTS-HD and receiver output independently. Leave unobserved modes unconfirmed.
 - [ ] Check session and preference recovery on a physical LG after an in-place update. Verify player settings separately from the active profile.
 - [ ] Recheck source availability, applicable dependency licenses and package contents for the exact release revision.

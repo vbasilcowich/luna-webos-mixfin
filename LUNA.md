@@ -56,7 +56,7 @@ Use Chromium with WebGL and FFmpeg with libx264 and AAC. Set CHROMIUM if your ex
 tools_dir="$(mktemp -d)"
 npm install --prefix "$tools_dir" playwright@1.62.1
 export NODE_PATH="$tools_dir/node_modules"
-dpkg-deb -x Mixfin-2.13.8-webOS-Normal.ipk "$tools_dir/package"
+dpkg-deb -x Mixfin-2.13.9-webOS-Normal.ipk "$tools_dir/package"
 export LUNA_ROOT="$tools_dir/package/usr/palm/applications/io.github.vbasilcowich.luna"
 cat "$LUNA_ROOT/appinfo.json" "$LUNA_ROOT/SOURCE.txt"
 node scripts/mixfin-package-check.mjs
@@ -74,6 +74,30 @@ node scripts/luna-smoke.mjs --no-hero
 node scripts/luna-smoke.mjs --aac
 node scripts/luna-smoke.mjs
 ```
+
+### Beta 1 regression checks
+
+Use the 2.13.9 package as `LUNA_ROOT` in the commands above. Extract Alpha 5 separately to `$tools_dir/alpha5` for the upgrade check. Both packages run on the same simulated origin with synthetic data. The test only seeds the old version. Use WebGL for an Alpha 4 baseline.
+
+```bash
+node --test --test-concurrency=1 tests/*.test.js
+npm run lint
+node scripts/check-locale.js --all -u
+export MIXFIN_PREVIOUS_ROOT="$tools_dir/alpha5/usr/palm/applications/io.github.vbasilcowich.luna"
+for renderer in --no-webgl ""; do
+    for mode in --access --upgrade --deferred-setup; do
+        node scripts/luna-smoke.mjs --shell $renderer "$mode" || exit 1
+    done
+    node scripts/luna-smoke.mjs --shell $renderer --aac --remote || exit 1
+    node scripts/luna-smoke.mjs --shell $renderer --advanced || exit 1
+done
+node scripts/luna-smoke.mjs --shell --no-webgl --force-transcode
+```
+
+- `--remote` goes from Home to the second title, starts the AAC clip and uses webOS Back twice. Enter must reopen the same title.
+- `--access` covers the PIN prompt, a rejected session, offline recovery and a subsequent relaunch.
+- `--deferred-setup` holds the server profile for 4.4 seconds on a first launch with an explicit theme and sidebar. The second launch must offer the remaining choices. After Skip the third launch must open Home.
+- `--force-transcode` checks the PlaybackInfo request and temporary setting. `--advanced` holds OK over Play and selects the 2 Mbit/s option from the actual quality menu. The separate [Jellyfin experiment](documentations/mixfin/BETA-1-RESULTS.md) also inspected the active server session and FFmpeg.
 
 ## Timing the first focus move
 
@@ -115,12 +139,18 @@ All times are in milliseconds. `home` records the first visible focusable elemen
 
 Run `node scripts/luna-smoke.mjs --shell --startup-context` on the extracted package with WebGL enabled. The [context check](scripts/mixfin-context-check.mjs) holds the synthetic user response, dispatches a relaunch and counts main frame navigations. It then uses `WEBGL_lose_context` on the app canvas. The failure must stay visible after Home data arrives. Only OK should reload the page. See the [black screen investigation](documentations/mixfin/STARTUP.md#black-screen-in-2134).
 
-The single-key `--splash` check releases a nonempty Resume row. Use `--launch-time` with `--slow-latest` to leave Resume empty and add 1,200 ms to each request for the latest titles. The timer includes unsuccessful Down presses. The output shows their total including the successful press in `attempts`.
+The single-key `--splash` check releases a nonempty Resume row. Use `--launch-time` with `--slow-latest` to leave Resume empty and add 1,200 ms to each request for the latest titles. The default is one Down press. `--cancel-down` sends Up immediately afterwards and verifies that the late row leaves the navigation selection alone. `--double-down` checks two distinct moves and the two corresponding Up presses. Use `--repeat-down` only to reproduce older timing runs. It sends a new key on each poll, which can move beyond the first row as it arrives.
 
 ```bash
 for db in local 150; do
     MIXFIN_DB="$db" MIXFIN_SERVER_MS=60 MIXFIN_LIMIT_MS=10000 \
         node scripts/luna-smoke.mjs --shell --launch-time --no-webgl --no-plugin --saved-device --migrated-settings --slow-latest
+done
+for renderer in --no-webgl ""; do
+    MIXFIN_DB=local MIXFIN_SERVER_MS=0 node scripts/luna-smoke.mjs --shell $renderer --launch-time --slow-latest --cancel-down
+done
+for db in silent probe; do
+    MIXFIN_DB="$db" MIXFIN_SERVER_MS=60 node scripts/luna-smoke.mjs --shell --no-webgl --launch-time --no-plugin --saved-device --double-down
 done
 ```
 
@@ -146,6 +176,10 @@ For baseline timings on 2.13.7, omit the two limits `MIXFIN_BROWSE_READS` and `M
 ## Validation scope
 
 The [TrueHD investigation and LG test plan](documentations/mixfin/TRUEHD-WEBOS.md) covers the experimental audio changes. See [settings and profile recovery](documentations/mixfin/STORAGE.md) for update behavior on both branches. The published Alpha 1 predates these changes.
+
+### Beta 1 preparation · 2.13.9
+
+See the [2.13.9 test report](documentations/mixfin/BETA-1-RESULTS.md) for the exact IPK revision, startup samples, upgrade checks and isolated server results. The [LG checklist](documentations/mixfin/BETA.md) tracks the outstanding hardware work.
 
 ### Alpha 5 · 2.13.8
 

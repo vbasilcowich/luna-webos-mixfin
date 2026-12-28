@@ -10,6 +10,8 @@ Mixfin is an independent fork of [Litefin](https://github.com/MoazSalem/litefin)
 
 **[Download Alpha 5 for webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/Mixfin-2.13.8-Alpha-5-webOS5.ipk)** · [Release notes](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5) · [SHA-256](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/SHA256SUMS) · [Install and test](documentations/mixfin/LG-TESTING.md)
 
+**Testing for Beta 1** · This branch builds 2.13.9. See the [test report](documentations/mixfin/BETA-1-RESULTS.md) and [LG checklist](documentations/mixfin/BETA.md). Alpha 5 remains the published download.
+
 ## Alpha 5 · 2.13.8
 
 The [LG CX owner](documentations/mixfin/STARTUP-TIMES.md#lg-cx-result) reported that the loading screen appeared correctly, startup took **under ten seconds** and Dolby Vision and Dolby Atmos played without noticeable delay. The [receiver input format](documentations/mixfin/TRUEHD-WEBOS.md) remains unconfirmed. See the [proposed Beta 1 checklist](documentations/mixfin/BETA.md).
@@ -50,7 +52,7 @@ npm ci
 npm run package:webos-normal
 ```
 
-The output is `Mixfin-2.13.8-webOS-Normal.ipk`. The app ID remains `io.github.vbasilcowich.luna`. Packaging never installs the app.
+The output is `Mixfin-2.13.9-webOS-Normal.ipk`. The app ID remains `io.github.vbasilcowich.luna`. Packaging never installs the app.
 
 ## Using the remote
 

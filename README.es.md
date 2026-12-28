@@ -10,6 +10,8 @@ Mixfin es un fork independiente de [Litefin](https://github.com/MoazSalem/litefi
 
 **[Descargar Alpha 5 para webOS 5 (.ipk)](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/Mixfin-2.13.8-Alpha-5-webOS5.ipk)** · [Notas de la versión](https://github.com/vbasilcowich/luna-webos-mixfin/releases/tag/v2.13.8-alpha.5) · [SHA-256](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.8-alpha.5/SHA256SUMS) · [Instalación y pruebas](documentations/mixfin/PRUEBAS-LG.es.md)
 
+**Pruebas previas a Beta 1** · Esta rama genera la 2.13.9. Consulta los [resultados](documentations/mixfin/BETA-1-RESULTS.es.md) y la [lista de pruebas en LG](documentations/mixfin/BETA.es.md). La descarga publicada sigue siendo Alpha 5.
+
 ## Alpha 5 · 2.13.8
 
 El [propietario de una LG CX](documentations/mixfin/TIEMPO-ARRANQUE.es.md#resultado-en-la-lg-cx) confirmó que la pantalla de carga aparece correctamente, la aplicación carga **en menos de diez segundos** y Dolby Vision y Dolby Atmos funcionan sin retraso perceptible. El [formato recibido por la barra](documentations/mixfin/TRUEHD-WEBOS.es.md) sigue sin confirmar. Consulta la [propuesta para Beta 1](documentations/mixfin/BETA.es.md).
@@ -50,7 +52,7 @@ npm ci
 npm run package:webos-normal
 ```
 
-El resultado es `Mixfin-2.13.8-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
+El resultado es `Mixfin-2.13.9-webOS-Normal.ipk`. El ID sigue siendo `io.github.vbasilcowich.luna`. Compilar no instala nada en la TV.
 
 ## Uso con mando
 
