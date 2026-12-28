@@ -18,6 +18,15 @@ export async function launchTime({ page, entry, errors }) {
             await route.fallback();
         });
     }
+    const hangGames = process.argv.includes('--stall-games');
+    let waiting = 0;
+    if (hangGames) {
+        await page.route('http://jellyfin.test/Moonfin/Games/Libraries', (route) => {
+            if (route.request().method() !== 'GET') return route.fallback();
+            // The browser keeps waiting until its own timeout or context close.
+            waiting++;
+        });
+    }
     await page.addInitScript((mode) => {
         if (window !== window.top) return;
         const stats = { calls: 0, finds: 0, cancels: 0 };
@@ -77,7 +86,7 @@ export async function launchTime({ page, entry, errors }) {
         return true;
     });
     let ready;
-    for (let attempt = 0; attempt < 75 && !ready; attempt++) {
+    for (let attempt = 0; attempt < (hangGames ? 350 : 75) && !ready; attempt++) {
         await page.keyboard.press('ArrowDown');
         ready = await page.evaluate(async () => {
             // Let the renderer present the changed selection.
@@ -91,13 +100,17 @@ export async function launchTime({ page, entry, errors }) {
         });
         if (!ready) await page.waitForTimeout(100);
     }
-    assert.ok(ready, 'The D-pad did not move focus into Home');
+    if (!ready) {
+        const elapsed = await page.evaluate(() => Math.round(performance.now()));
+        assert.fail('No visible focus change by ' + elapsed + ' ms. Games requests: ' + waiting);
+    }
     const result = await page.evaluate(() => {
         const { home, calls, finds, cancels } = window.mixfinBench;
         const renderer = window.__moonfin.renderer.stage.renderer.mode;
         return { renderer, home, calls, finds, cancels };
     });
-    console.log(JSON.stringify({ db, cpu, server, ...result, ready }));
+    console.log(JSON.stringify({ db, cpu, server, ...result, ready, waiting }));
+    if (hangGames) assert.ok(waiting > 0);
     await page.keyboard.press('ArrowUp');
     await page.waitForFunction(() => window.__moonfin.activeElement() === window.mixfinBench.hero);
     assert.equal(await page.evaluate(() => window.__moonfin.router.state.path), '/home');

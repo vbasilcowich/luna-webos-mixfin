@@ -134,3 +134,64 @@ diff --git a/src/platform/webos/storage.js b/src/platform/webos/storage.js
  	await durable.drain();
  	localStorageSave('pendingReset', true);
  
+diff --git a/src/utils/gameLibrary.js b/src/utils/gameLibrary.js
+--- a/src/utils/gameLibrary.js
++++ b/src/utils/gameLibrary.js
+@@ -4,7 +4,9 @@
+ // auto-detect does.
+ 
+ import * as gamesApi from '../services/gamesApi';
+-import {getApiKey, getServerUrl} from '../services/jellyfinApi';
++import {isWebOS} from '../platform.js';
++import {whenHomeShown} from './homeReady.js';
++import {getApiKey, getServerUrl, getServerType} from '../services/jellyfinApi';
+ import {sharePending} from './sharePending';
+ 
+ const GAME_NAME = /game|rom|emulat/i;
+@@ -17,12 +19,22 @@
+ 
+ // Signing in and Home both ask within a second or two at launch, so they share one request.
+ const SHARE_MS = 10000;
+-const readLibraries = sharePending(() => `${getServerUrl()}|${getApiKey()}`, () => gamesApi.getLibraries(), SHARE_MS);
++const owner = () => `${getServerUrl()}|${getApiKey()}`;
++const readLibraries = sharePending(owner, () => gamesApi.getLibraries(), SHARE_MS);
++
++// The optional plugin can take 20 seconds to time out. Share one startup
++// wait across sign-in and the first rows, leaving the request running.
++const initialWait = new WeakMap();
++let starting = true;
++whenHomeShown().then(() => { starting = false; });
+ 
+ // A failed refresh keeps whatever was already cached so routing stays stable.
+-export const refreshGameLibraries = () =>
+-	readLibraries()
++export const refreshGameLibraries = () => {
++	const account = owner();
++	const request = readLibraries();
++	const update = request
+ 		.then((libs) => {
++			if (account !== owner()) return;
+ 			registry.clear();
+ 			(libs || []).forEach((lib) => {
+ 				if (lib?.id) registry.set(String(lib.id), lib);
+@@ -33,6 +45,20 @@
+ 			registryLoaded = (libs || []).length === 0 || registry.size > 0;
+ 		})
+ 		.catch(() => {});
++
++	if (!starting || !isWebOS() || getServerType() !== 'jellyfin') return update;
++	if (!initialWait.has(request)) {
++		const wait = new Promise((resolve) => {
++			const timer = setTimeout(resolve, 1200);
++			update.then(() => {
++				clearTimeout(timer);
++				resolve();
++			});
++		});
++		initialWait.set(request, wait);
++	}
++	return initialWait.get(request);
++};
+ 
+ const sameName = (a, b) =>
+ 	Boolean(a) && Boolean(b) && String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
