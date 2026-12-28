@@ -87,7 +87,7 @@ export async function tour({ page, entry, press, capture, errors }) {
 }
 
 // Hold the bundle so the red button can be tested reliably on fast desktops.
-export async function boot({ page, entry, capture, errors, slow }) {
+export async function boot({ page, entry, capture, errors, slow, expectedRenderer }) {
     let resume;
     const hold = new Promise((resolve) => {
         resume = resolve;
@@ -113,7 +113,7 @@ export async function boot({ page, entry, capture, errors, slow }) {
     await page.waitForFunction(() => window.__moonfin?.router.state.path === '/login');
     await page.waitForSelector('#mixfin-welcome', { state: 'detached' });
     assert.equal(new URL(page.url()).pathname, new URL(entry).pathname);
-    assert.equal(await page.evaluate(() => window.__moonfin.renderer.stage.renderer.mode), 'webgl');
+    assert.equal(await page.evaluate(() => window.__moonfin.renderer.stage.renderer.mode), expectedRenderer);
     await capture('Welcome');
     assert.deepEqual(errors, []);
     console.log('OK: the red key during startup preserves the main sign-in');

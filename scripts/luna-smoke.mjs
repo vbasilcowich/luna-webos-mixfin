@@ -476,7 +476,11 @@ try {
         } else if (process.argv.includes('--boot') || process.argv.includes('--discovery')) {
             const { boot, discovery } = await import('./mixfin-identity.mjs');
             const check = process.argv.includes('--boot') ? boot : discovery;
-            await check({ page, entry, capture, errors, slow: process.argv.includes('--slow') });
+            await check({
+                page, entry, capture, errors,
+                slow: process.argv.includes('--slow'),
+                expectedRenderer: process.argv.includes('--no-webgl') ? 'canvas' : 'webgl'
+            });
         } else await exercise({ page, entry, movies, direct, press, capture, requests, selections, errors, library });
     } else {
         // Exercise the standalone player markup in the test server only.
