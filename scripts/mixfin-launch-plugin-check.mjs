@@ -37,6 +37,33 @@ const { refreshGameLibraries, isGameLibrary } = await import(new URL('utils/game
 const { markHomeReady } = await import(new URL('utils/homeReady.js', root));
 mock.timers.enable({ apis: ['setTimeout'] });
 try {
+    const realRead = session.getLibraries;
+    const rejected = [];
+    let status = 404;
+    session.getLibraries = async () => {
+        rejected.push(session.user);
+        throw Object.assign(new Error('synthetic HTTP response'), { status });
+    };
+    session.user = 'missing';
+    await refreshGameLibraries();
+    await refreshGameLibraries();
+    await refreshGameLibraries();
+    assert.deepEqual(rejected, ['missing']);
+    assert.ok(isGameLibrary('roms', 'mixed', 'Games'));
+    mock.timers.tick(10000);
+    await refreshGameLibraries();
+    assert.deepEqual(rejected, ['missing', 'missing']);
+    session.user = 'next';
+    await refreshGameLibraries();
+    assert.equal(rejected.length, 3);
+    for (status of [401, 403, 500]) {
+        session.user = 'error-' + status;
+        await refreshGameLibraries();
+        await refreshGameLibraries();
+        assert.equal(rejected.filter((user) => user === session.user).length, 2);
+    }
+    session.getLibraries = realRead;
+    session.user = 'one';
     const first = refreshGameLibraries();
     let done = false;
     first.then(() => {
@@ -73,6 +100,11 @@ try {
         session.type = other === 'plex' ? 'plex' : 'jellyfin';
         session.platform = other === 'tizen' ? 'tizen' : 'webos';
         if (other === 'after-home') {
+            session.getLibraries = async () => {
+                throw Object.assign(new Error('synthetic 404'), { status: 404 });
+            };
+            await refreshGameLibraries();
+            session.getLibraries = realRead;
             markHomeReady();
             await setImmediate();
         }
@@ -91,5 +123,5 @@ try {
     mock.timers.reset();
 }
 console.log(
-    'OK: one wait for optional discovery, fast and late replies, account isolation and normal access after Home'
+    'OK: one wait for optional discovery, absence, retries, account isolation and normal access after Home'
 );

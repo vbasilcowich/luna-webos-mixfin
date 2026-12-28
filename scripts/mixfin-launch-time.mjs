@@ -19,12 +19,14 @@ export async function launchTime({ page, entry, errors }) {
         });
     }
     const hangGames = process.argv.includes('--stall-games');
-    let waiting = 0;
+    let indexReads = 0;
+    page.on('request', (request) => {
+        if (request.method() === 'GET' && request.url() === 'http://jellyfin.test/Moonfin/Games/Libraries') indexReads++;
+    });
     if (hangGames) {
         await page.route('http://jellyfin.test/Moonfin/Games/Libraries', (route) => {
             if (route.request().method() !== 'GET') return route.fallback();
             // The browser keeps waiting until its own timeout or context close.
-            waiting++;
         });
     }
     await page.addInitScript((mode) => {
@@ -102,15 +104,16 @@ export async function launchTime({ page, entry, errors }) {
     }
     if (!ready) {
         const elapsed = await page.evaluate(() => Math.round(performance.now()));
-        assert.fail('No visible focus change by ' + elapsed + ' ms. Games requests: ' + waiting);
+        assert.fail('No visible focus change by ' + elapsed + ' ms. Games requests: ' + indexReads);
     }
     const result = await page.evaluate(() => {
         const { home, calls, finds, cancels } = window.mixfinBench;
         const renderer = window.__moonfin.renderer.stage.renderer.mode;
         return { renderer, home, calls, finds, cancels };
     });
-    console.log(JSON.stringify({ db, cpu, server, ...result, ready, waiting }));
-    if (hangGames) assert.ok(waiting > 0);
+    console.log(JSON.stringify({ db, cpu, server, ...result, ready, indexReads }));
+    if (hangGames || process.argv.includes('--no-plugin')) assert.ok(indexReads > 0);
+    if (process.env.MIXFIN_INDEX_READS) assert.equal(indexReads, Number(process.env.MIXFIN_INDEX_READS));
     await page.keyboard.press('ArrowUp');
     await page.waitForFunction(() => window.__moonfin.activeElement() === window.mixfinBench.hero);
     assert.equal(await page.evaluate(() => window.__moonfin.router.state.path), '/home');

@@ -33,18 +33,19 @@ export function startupReads(durable) {
                 '_deviceId',
                 'jellyfin_servers',
                 'jellyfin_active_server',
-                'jellyfin_active_user'
+                'jellyfin_active_user',
+                'setupWizard'
             ]) {
                 fetchOnce(key);
             }
         },
         async read(key) {
             if (!open) return durable.read(key);
-            if (key === 'setupWizard') {
-                finish();
-                return durable.read(key);
-            }
-            const value = await fetchOnce(key);
+            // The wizard still checks the current account after sign-in and PIN.
+            // Only the stored answers are read ahead, like the other profile keys.
+            const pending = fetchOnce(key);
+            if (key === 'setupWizard') finish();
+            const value = await pending;
             // Consumers can edit the server map before saving it. Never share a mutable object.
             return value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value;
         },

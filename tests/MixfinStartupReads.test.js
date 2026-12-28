@@ -51,8 +51,25 @@ test('repeated profile queries share one DB read per key and give callers indepe
         'jellyfin_active_server',
         'jellyfin_active_user',
         'jellyfin_servers',
-        'settings'
+        'settings',
+        'setupWizard'
     ]);
+});
+
+test('the wizard consumes its prefetched answers only once and rechecks after a write', async (t) => {
+    const { boot, rows, finds } = setup(t);
+    rows.set('setupWizard', { one: 1 });
+    boot.start();
+    await boot.read('settings');
+    assert.equal(finds.filter((key) => key === 'setupWizard').length, 1);
+    assert.deepEqual(await boot.read('setupWizard'), { one: 1 });
+    assert.equal(finds.filter((key) => key === 'setupWizard').length, 1);
+    boot.start();
+    await boot.save('setupWizard', { two: 1 });
+    assert.deepEqual(await boot.read('setupWizard'), { two: 1 });
+    boot.start();
+    await boot.save('setupWizard', null);
+    assert.equal(await boot.read('setupWizard'), null);
 });
 
 test('saves and sign-outs invalidate the corresponding read even during prefetch', async (t) => {

@@ -286,6 +286,8 @@ await page.route('**/*', async (route) => {
         'Access-Control-Allow-Methods': '*'
     };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ headers, status: 204 });
+    if (process.argv.includes('--no-plugin') && p.startsWith('/Moonfin/'))
+        return route.fulfill({ status: 404, headers });
     const movie = movies.find((item) => p.includes(item.Id));
     if (p.includes('/Images/')) {
         const lib = libraries.find((item) => p.includes(item.Id));

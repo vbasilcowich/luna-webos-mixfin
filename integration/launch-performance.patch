@@ -148,7 +148,7 @@ diff --git a/src/utils/gameLibrary.js b/src/utils/gameLibrary.js
  import {sharePending} from './sharePending';
  
  const GAME_NAME = /game|rom|emulat/i;
-@@ -17,12 +19,22 @@
+@@ -17,12 +19,30 @@
  
  // Signing in and Home both ask within a second or two at launch, so they share one request.
  const SHARE_MS = 10000;
@@ -160,13 +160,21 @@ diff --git a/src/utils/gameLibrary.js b/src/utils/gameLibrary.js
 +// wait across sign-in and the first rows, leaving the request running.
 +const initialWait = new WeakMap();
 +let starting = true;
-+whenHomeShown().then(() => { starting = false; });
++// A plain Jellyfin server answers 404. Do not retry the same absent
++// endpoint during sign-in, library loading and the first Home rows.
++let missing = null;
++whenHomeShown().then(() => {
++	starting = false;
++	missing = null;
++});
  
  // A failed refresh keeps whatever was already cached so routing stays stable.
 -export const refreshGameLibraries = () =>
 -	readLibraries()
 +export const refreshGameLibraries = () => {
 +	const account = owner();
++	const atLaunch = starting && isWebOS() && getServerType() === 'jellyfin';
++	if (atLaunch && missing === account) return Promise.resolve();
 +	const request = readLibraries();
 +	const update = request
  		.then((libs) => {
@@ -174,12 +182,21 @@ diff --git a/src/utils/gameLibrary.js b/src/utils/gameLibrary.js
  			registry.clear();
  			(libs || []).forEach((lib) => {
  				if (lib?.id) registry.set(String(lib.id), lib);
-@@ -33,6 +45,20 @@
+@@ -32,7 +52,28 @@
+ 			// than locking every library to a not-a-game-library answer.
  			registryLoaded = (libs || []).length === 0 || registry.size > 0;
  		})
- 		.catch(() => {});
+-		.catch(() => {});
++		.catch((err) => {
++			// A missing plugin is not an authoritative empty game list. Preserve
++			// the existing registry and name matching. Other failures can retry.
++			if (atLaunch && starting && err?.status === 404 && account === owner()) {
++				missing = account;
++				setTimeout(() => { if (missing === account) missing = null; }, SHARE_MS);
++			}
++		});
 +
-+	if (!starting || !isWebOS() || getServerType() !== 'jellyfin') return update;
++	if (!atLaunch) return update;
 +	if (!initialWait.has(request)) {
 +		const wait = new Promise((resolve) => {
 +			const timer = setTimeout(resolve, 1200);
