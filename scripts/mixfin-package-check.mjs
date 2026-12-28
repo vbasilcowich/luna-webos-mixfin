@@ -1,5 +1,5 @@
 // MPL-2.0. Validate the extracted Normal package against the checked-out sources.
-import { readFileSync as get, readdirSync } from 'node:fs';
+import { existsSync, readFileSync as get, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { join } from 'node:path';
 import * as acorn from 'acorn';
@@ -13,7 +13,16 @@ assert.equal(manifest.title, 'Mixfin');
 assert.equal(manifest.main, 'interface/index.html');
 assert.match(read(manifest.main).toString(), /mixfin-welcome/);
 assert.match(read('index.html').toString(), /<title>Mixfin<\/title>/);
-assert.match(read('index.html').toString(), /assets\/mixfin\/shell.css/);
+assert.ok(read('index.html').toString().includes('location.replace("./interface/index.html")'));
+const launcher = get('integration/launch.js', 'utf8');
+acorn.parse(launcher, { ecmaVersion: 5 });
+assert.ok(read(manifest.main).toString().includes(launcher));
+const player = read('interface/mixfin-player.js').toString();
+assert.match(player, /^window[.]mixfinPlayerDocument=/);
+assert.doesNotMatch(player, /mixfin-recovery|classic[.]html/);
+assert.match(player, /assets\/mixfin\/shell.css/);
+assert.equal(existsSync(join(process.env.LUNA_ROOT, 'classic.html')), false);
+assert.match(read(manifest.main).toString(), /window[.]mixfinLoad[(][)]/);
 assert.equal(read('SOURCE.txt').toString().trim().split('\n').length, 1);
 for (const filename of [
     'LICENSE',

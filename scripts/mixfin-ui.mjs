@@ -27,6 +27,8 @@ export function prepare() {
         'scripts/mixfin-ui.mjs',
         'src/utils/Mixfin.js',
         'integration/branding.patch',
+        'integration/startup.patch',
+        'integration/moonfin/renderer.js',
         'integration/moonfin.patch',
         'integration/identity.patch',
         'integration/details.patch',
@@ -76,6 +78,7 @@ export function prepare() {
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/details.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/persistence.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/branding.patch')]);
+    run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/startup.patch')]);
     cpSync('integration/moonfin', join(scratch, 'src/mixfin'), { recursive: true });
     cpSync('src/utils/Mixfin.js', join(scratch, 'src/mixfin/Mixfin.js'));
     localizeInterface(join(scratch, 'public/resources'));
@@ -169,20 +172,31 @@ export function stageInterface(target, source) {
     });
     cpSync(join(ui, 'icons/settings/closed_caption_outlined.webp'), join(ui, 'icons/settings/closed_caption.webp'));
     stageBrand(target, ui);
-    const html = read(join(target, 'index.html')).replace('<head>', '<head><base href="../">');
+    const root = join(target, 'index.html');
+    const html = read(root).replace('<head>', '<head><base href="../">');
+    // Launchers that open the package root must land on the same UI as appinfo.main.
+    // Keep the frame markup independent of both top-level entry points.
+    writeFileSync(
+        root,
+        '<!doctype html><meta charset="utf-8"><title>Mixfin</title>' +
+            '<body style="background:#081328"><script>location.replace("./interface/index.html")</script></body>'
+    );
     // Keep all markup static. Only the single-use in-memory frame callback supplies the session.
     writeFileSync(
         join(ui, 'mixfin-player.js'),
-        'window.mixfinPlayerDocument=' + JSON.stringify(html) + ';\n' + read('integration/launch.js')
+        'window.mixfinPlayerDocument=' + JSON.stringify(html) + ';\n'
     );
     const entry = join(ui, 'index.html');
+    const loader = "System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))";
+    const page = read(entry);
+    if (!page.includes(loader)) throw new Error('Missing webOS entry script');
     writeFileSync(
         entry,
-        read(entry)
+        page.replace(loader, 'window.mixfinLoad()')
             .replace(/ crossorigin/g, '')
             .replace(
                 '<body>',
-                '<body><script src="./mixfin-player.js"></script>' +
+                '<body><script src="./mixfin-player.js"></script><script>' + read('integration/launch.js') + '</script>' +
                     '<div id="mixfin-welcome" aria-hidden="true" style="position:fixed;inset:0;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;' +
                     'background:url(./resources/logo-and-text.webp) center/26% auto no-repeat,url(./resources/mixfin-tide.webp) center/cover #081328"></div>'
             )

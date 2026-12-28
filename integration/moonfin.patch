@@ -48,7 +48,7 @@ index f85177a..56cb114 100644
  }
  
 -boot()
-+boot().catch(() => window.mixfinFallback())
++boot().catch(() => window.mixfinStartupFailed())
 diff --git a/src/pages/Settings/settingsSchema.js b/src/pages/Settings/settingsSchema.js
 index a2b5821..48df0cc 100644
 --- a/src/pages/Settings/settingsSchema.js

@@ -87,7 +87,7 @@ export async function tour({ page, entry, press, capture, errors }) {
 }
 
 // Hold the bundle so the red button can be tested reliably on fast desktops.
-export async function boot({ page, entry, capture }) {
+export async function boot({ page, entry, capture, errors, slow }) {
     let resume;
     const hold = new Promise((resolve) => {
         resume = resolve;
@@ -103,15 +103,20 @@ export async function boot({ page, entry, capture }) {
         await page.evaluate(() =>
             document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, keyCode: 403 }))
         );
+        await page.keyboard.press('r');
+        // Cross Alpha 4's former 45-second cutoff with the main bundle held.
+        if (slow) await page.waitForTimeout(46000);
+        assert.equal(page.url(), entry + '?welcome');
     } finally {
         resume();
     }
-    await page.waitForURL(new URL('../index.html', entry).href);
-    await page.locator('.login-logo-container img[alt=Mixfin]').waitFor();
-    await page.waitForFunction(() => document.title.endsWith('Mixfin'));
-    assert.match(await page.title(), /Mixfin$/);
-    await capture('Alternate');
-    console.log('OK: boot, red button, alternate sign-in');
+    await page.waitForFunction(() => window.__moonfin?.router.state.path === '/login');
+    await page.waitForSelector('#mixfin-welcome', { state: 'detached' });
+    assert.equal(new URL(page.url()).pathname, new URL(entry).pathname);
+    assert.equal(await page.evaluate(() => window.__moonfin.renderer.stage.renderer.mode), 'webgl');
+    await capture('Welcome');
+    assert.deepEqual(errors, []);
+    console.log('OK: the red key during startup preserves the main sign-in');
 }
 
 // Simulate one public Jellyfin response without seeding a server, user or session.
@@ -139,4 +144,67 @@ export async function discovery({ page, entry, capture, errors }) {
     assert.equal(await page.evaluate(() => localStorage.getItem('mixfin_jellyfin_active_user')), null);
     assert.deepEqual(errors, []);
     console.log('OK: simulated public discovery without a saved user or login');
+}
+
+// No WebGL context, no server credentials. Both launch paths must open the customizable UI.
+export async function canvas({ page, entry, press, capture, errors }) {
+    const route = (path) => page.waitForFunction((p) => window.__moonfin?.router.state.path === p, path);
+    const mode = () => page.evaluate(() => window.__moonfin.renderer.stage.renderer.mode);
+    const root = new URL('../index.html', entry).href;
+    await page.goto(entry + '?welcome');
+    await route('/login');
+    assert.equal(await mode(), 'canvas');
+    // A successful route can hide a blank canvas. Sample the logo and, later,
+    // the inside of the preview frame where the mask used to erase the scene.
+    const painted = (region) =>
+        page.waitForFunction(
+            ([x, y, w, h]) => {
+                const surface = document.querySelector('#app canvas');
+                if (!surface) return false;
+                const pixels = surface.getContext('2d').getImageData(x, y, w, h).data;
+                let bright = 0;
+                for (let i = 0; i < pixels.length; i += 40) {
+                    if (pixels[i] > 140 && pixels[i + 1] > 130 && pixels[i + 3] > 100) bright++;
+                }
+                return bright > 100;
+            },
+            region,
+            { polling: 500 }
+        );
+    await painted([600, 80, 720, 160]);
+    await capture('Welcome2D');
+    await page.goto(root);
+    await route('/home');
+    assert.equal(new URL(page.url()).pathname, new URL(entry).pathname);
+    assert.equal(await mode(), 'canvas');
+    await page.waitForFunction(() => window.__moonfin.getStore().libraries.length > 0);
+    await page.waitForTimeout(3600);
+    await painted([60, 30, 1800, 980]);
+    await capture('Home2D');
+    await page.evaluate(() => window.__moonfin.router.to('/settings'));
+    await route('/settings');
+    await page.waitForTimeout(1500);
+    await press('ArrowRight');
+    await press('ArrowRight');
+    await page.waitForTimeout(4800);
+    await painted([960, 310, 800, 360]);
+    await capture('Appearance2D');
+    assert.deepEqual(errors, []);
+    console.log('OK: 2D main sign-in, root launch, home and settings without WebGL');
+}
+
+// Simulate an interrupted launch. The main bundle remains intact on retry.
+export async function failedLaunch({ page, entry, errors }) {
+    for (const script of ['polyfills-legacy-*.js', 'index-legacy-*.js', 'mixfin-player.js']) {
+        await page.route('**/' + script, (route) => route.abort(), { times: 1 });
+        await page.goto(entry);
+        await page.locator('[role="alert"]').waitFor();
+        assert.equal(page.url(), entry);
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
+        assert.equal(new URL(page.url()).pathname, new URL(entry).pathname);
+        assert.equal(await page.locator('[role="alert"]').count(), 0);
+    }
+    assert.deepEqual(errors, []);
+    console.log('OK: interrupted startup scripts retry the same app');
 }

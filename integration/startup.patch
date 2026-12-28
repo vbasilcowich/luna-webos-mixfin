@@ -1,0 +1,99 @@
+diff --git a/src/index.jsx b/src/index.jsx
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -1,7 +1,8 @@
+ import './polyfills.js'
+ import './fetchFix.js'
+ import { Config, ElementNode, activeElement, createRenderer, loadFonts, registerDefaultShaders } from '@solidtv/solid'
+-import { WebGlRenderer, SdfTextRenderer } from '@solidtv/renderer/webgl'
++import { MixfinRenderer, configureCanvas } from './mixfin/renderer.js'
++import { SdfTextRenderer } from '@solidtv/renderer/webgl'
+ import { CanvasTextRenderer } from '@solidtv/renderer/canvas'
+ import { FONTS, fontOnDemand, rendererFonts, themeFonts } from './ui/fonts.js'
+ import { installColorProps } from './ui/color.js'
+@@ -145,7 +146,7 @@
+     devicePhysicalPixelRatio: await renderScale(),
+     // Transparent, so video can play under the canvas.
+     clearColor: 0x00000000,
+-    renderEngine: WebGlRenderer,
++    renderEngine: MixfinRenderer,
+     fontEngines: [SdfTextRenderer, CanvasTextRenderer],
+     // Text hangs from its line box (half the leading, then the ascender), which every text offset in
+     // ui/text.js (cssShift, normalShift) assumes. The renderer's default centers the glyphs instead.
+@@ -172,13 +173,18 @@
+   }
+   const { renderer, render } = createRenderer(undefined, 'app')
+   if (Config.rendererOptions.createImageBitmapSupport === 'auto') keepBitmapSupport(renderer.stage.txManager)
+-  registerDefaultShaders(renderer.stage.shManager)
++  const canvas = renderer.stage.renderer.mode === 'canvas'
++  if (canvas) {
++    await loadFonts(configureCanvas(renderer.stage, FONTS))
++  } else {
++    registerDefaultShaders(renderer.stage.shManager)
++  }
+   renderer.stage.renderer.textDefer = TEXT_DEFER
+-  loadFonts(rendererFonts(isWebOS()))
+-  onThemeFonts((name) => loadFonts(themeFonts(name)).catch((e) => console.warn('[boot] theme fonts', e)))
++  if (!canvas) loadFonts(rendererFonts(isWebOS()))
++  if (!canvas) onThemeFonts((name) => loadFonts(themeFonts(name)).catch((e) => console.warn('[boot] theme fonts', e)))
+   // The renderer asks for a font launch skipped when text first uses it (scripts/patch-renderer.mjs).
+   const askedFonts = {}
+-  renderer.stage.loadFontOnDemand = (family) => {
++  if (!canvas) renderer.stage.loadFontOnDemand = (family) => {
+     if (askedFonts[family]) return
+     askedFonts[family] = true
+     const font = fontOnDemand(family)
+diff --git a/src/pages/Details/frost/softArt.js b/src/pages/Details/frost/softArt.js
+--- a/src/pages/Details/frost/softArt.js
++++ b/src/pages/Details/frost/softArt.js
+@@ -1,3 +1,4 @@
++import { Blur as CanvasEffect } from '@solidtv/renderer/canvas/shaders'
+ import { getRenderer } from '@solidtv/solid'
+ import { Blur } from '@solidtv/renderer/webgl/shaders'
+ 
+@@ -14,7 +15,8 @@
+ 
+ export const softBlur = () => {
+   if (!registered) {
+-    getRenderer().stage.shManager.registerShaderType('frostBlur', Blur)
++    const stage = getRenderer().stage
++    stage.shManager.registerShaderType('frostBlur', stage.renderer.mode === 'canvas' ? CanvasEffect : Blur)
+     registered = true
+   }
+   return ['frostBlur', { amount: 80 }]
+diff --git a/src/ui/components/home/zoomShader.js b/src/ui/components/home/zoomShader.js
+--- a/src/ui/components/home/zoomShader.js
++++ b/src/ui/components/home/zoomShader.js
+@@ -1,3 +1,4 @@
++import { Rounded as CanvasEffect } from '@solidtv/renderer/canvas/shaders'
+ import { getRenderer } from '@solidtv/solid'
+ import { Rounded } from '@solidtv/renderer/webgl/shaders'
+ 
+@@ -24,7 +25,8 @@
+ // The shader's name, registered on first use (the renderer has to exist by then).
+ export const roundedZoom = () => {
+   if (!registered) {
+-    getRenderer().stage.shManager.registerShaderType('roundedZoom', RoundedZoom)
++    const stage = getRenderer().stage
++    stage.shManager.registerShaderType('roundedZoom', stage.renderer.mode === 'canvas' ? CanvasEffect : RoundedZoom)
+     registered = true
+   }
+   return 'roundedZoom'
+diff --git a/src/ui/components/previews/cornerMask.js b/src/ui/components/previews/cornerMask.js
+--- a/src/ui/components/previews/cornerMask.js
++++ b/src/ui/components/previews/cornerMask.js
+@@ -1,3 +1,4 @@
++import { CanvasCornerMask as CanvasEffect } from '../../../mixfin/renderer.js'
+ import { getRenderer } from '@solidtv/solid'
+ import { HolePunch } from '@solidtv/renderer/webgl/shaders'
+ 
+@@ -15,7 +16,8 @@
+ // the hole's { x, y, w, h, radius } in the node's own units.
+ export const cornerMask = () => {
+   if (!registered) {
+-    getRenderer().stage.shManager.registerShaderType('cornerMask', CornerMask)
++    const stage = getRenderer().stage
++    stage.shManager.registerShaderType('cornerMask', stage.renderer.mode === 'canvas' ? CanvasEffect : CornerMask)
+     registered = true
+   }
+   return 'cornerMask'

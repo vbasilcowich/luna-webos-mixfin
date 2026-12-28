@@ -173,6 +173,16 @@ page.on('pageerror', (err) => {
     console.error(err.message.slice(0, 160));
 });
 await page.routeWebSocket('**/*', (ws) => ws.onMessage(() => {}));
+if (process.argv.includes('--no-webgl') || process.argv.includes('--canvas')) {
+    await page.addInitScript(() => {
+        // webOS 5 predates native rounded rectangles.
+        delete CanvasRenderingContext2D.prototype.roundRect;
+        const get = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+            return /webgl/i.test(type) ? null : get.call(this, type, ...args);
+        };
+    });
+}
 if (simulateAc3) {
     await page.addInitScript(() => {
         const original = HTMLMediaElement.prototype.canPlayType;
@@ -187,7 +197,7 @@ await page.addInitScript(
     ({ userId, direct, noHero, shell, trueHdDirect }) => {
         const url = 'http://jellyfin.test';
         if (shell) {
-            if (window !== window.top || location.pathname === '/index.html') return;
+            if (window !== window.top || !location.pathname.endsWith('/interface/index.html')) return;
             const save = (k, v) => localStorage.setItem('mixfin_' + k, JSON.stringify(v));
             const options = new URL(location.href).searchParams;
             if (options.has('welcome')) {
@@ -391,7 +401,13 @@ try {
         const entry = fromDisk
             ? pathToFileURL(resolve(root, 'interface/index.html')).href
             : 'http://luna.test/interface/index.html';
-        if (trueHd) {
+        if (process.argv.includes('--startup-errors')) {
+            const { failedLaunch } = await import('./mixfin-identity.mjs');
+            await failedLaunch({ page, entry, errors });
+        } else if (process.argv.includes('--canvas')) {
+            const { canvas } = await import('./mixfin-identity.mjs');
+            await canvas({ page, entry, press, capture, errors });
+        } else if (trueHd) {
             await page.goto(entry);
             await page.waitForFunction(() => window.__moonfin?.router.state.path === '/home');
             await page.evaluate(
@@ -438,10 +454,19 @@ try {
         } else if (process.argv.includes('--boot') || process.argv.includes('--discovery')) {
             const { boot, discovery } = await import('./mixfin-identity.mjs');
             const check = process.argv.includes('--boot') ? boot : discovery;
-            await check({ page, entry, capture, errors });
+            await check({ page, entry, capture, errors, slow: process.argv.includes('--slow') });
         } else await exercise({ page, entry, movies, direct, press, capture, requests, selections, errors, library });
     } else {
-        await page.goto('http://luna.test/index.html');
+        // Exercise the standalone player markup in the test server only.
+        const frame = resolve(root, 'interface/mixfin-player.js');
+        if (existsSync(frame)) {
+            const template = readFileSync(frame, 'utf8').trim();
+            const body = JSON.parse(template.slice('window.mixfinPlayerDocument='.length, -1));
+            await page.route('http://luna.test/test-player.html', (route) =>
+                route.fulfill({ contentType: 'text/html', body })
+            );
+        }
+        await page.goto('http://luna.test/' + (existsSync(frame) ? 'test-player.html' : 'index.html'));
         await visible('.home-page .media-card.focused');
         if (!noHero) await visible('.hero-item.active');
         await page.waitForTimeout(1400);
