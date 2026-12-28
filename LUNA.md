@@ -61,6 +61,8 @@ node scripts/luna-smoke.mjs
 
 ## Validation scope
 
+See the [experimental webOS report](documentations/mixfin/REPRODUCCION-EXPERIMENTAL.es.md) for the playback fixes, chapter visibility comparison and package checks.
+
 The [seven-phase report](documentations/mixfin/README.md) records the source inventory, outcomes and visual samples. The production IPK was built from [46eafdd9](https://github.com/vbasilcowich/luna-webos-mixfin/tree/46eafdd9ba41966a49378230ac3ef8eac6698949). Later test and documentation changes do not affect its app code. SHA-256 `0afb87460dcd944858781ee66965b63459f7562b81568442f43b7ca5b8a67a0d`.
 
 The [Alpha 1 launcher update](https://github.com/vbasilcowich/luna-webos-mixfin/releases/download/v2.13.0-alpha.1/Mixfin-2.13.0-webOS5-44096271.ipk) was built from [44096271](https://github.com/vbasilcowich/luna-webos-mixfin/tree/440962713c7481900364f9cc3a0d1bb072096728). It keeps the original package ID and version. The original tag points to the first build. Use the revision in each package’s `SOURCE.txt` for the matching sources. Updated IPK SHA-256 `66773b2e6349e2db9033a6b0ca51a60cb778f4af546e7c9e414d38bc2a59989c`.
