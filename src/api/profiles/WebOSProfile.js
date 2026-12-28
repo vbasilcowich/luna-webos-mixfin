@@ -455,9 +455,8 @@ export function buildJellyfinProfile(options = {}) {
     // In Auto, keep the fallback channel cap for the other codecs.
     const userMaxChannels = PlayerSettings.get('allowedAudioChannels');
     const useNativeEac3Channels = !isHtml5 && !(userMaxChannels > 0);
-    // Allow an eight-channel candidate for the original stream. This is
-    // independent of the transcode ceiling and the actual receiver output.
-    const defaultMaxChannels = enableDts || enableTrueHd ? 8 : caps.maxAudioChannels;
+    // Preserve the HTML5 policy. On native webOS, allow 7.1 per codec below.
+    const defaultMaxChannels = isHtml5 && enableDts ? 8 : caps.maxAudioChannels;
     const maxAudioChannels = userMaxChannels && userMaxChannels > 0 ? userMaxChannels : defaultMaxChannels;
 
     // ProfileCondition.Value is always a string in Jellyfin's schema, so we keep
@@ -540,9 +539,12 @@ export function buildJellyfinProfile(options = {}) {
     if (caps.webosVersion >= 4) {
         audioCodecs.push('opus');
     }
-    if (enableDts) audioCodecs.push('dts', 'dca', 'dtshd', 'dts-hd', 'dts-ma', 'dts-x');
+    const dtsCodecs = enableDts ? ['dts', 'dca', 'dtshd', 'dts-hd', 'dts-ma', 'dts-x'] : [];
+    const trueHdCodecs = enableTrueHd ? ['truehd', 'mlp'] : [];
+    const bitstreamCodecs = [...dtsCodecs, ...trueHdCodecs];
+    audioCodecs.push(...dtsCodecs);
     const withoutTrueHd = audioCodecs.join(',');
-    if (enableTrueHd) audioCodecs.push('truehd', 'mlp');
+    audioCodecs.push(...trueHdCodecs);
 
     const audioCodecString = audioCodecs.join(',');
 
@@ -772,8 +774,7 @@ export function buildJellyfinProfile(options = {}) {
     // A progressive MKV proposal does not guarantee that the server uses
     // that container or that the TV outputs the original bitstream.
     const directAudioCodecsArr = ['aac', 'ac3', 'eac3', 'mp3', 'flac'];
-    if (enableDts) directAudioCodecsArr.push('dts', 'dca', 'dtshd', 'dts-hd', 'dts-ma', 'dts-x');
-    if (enableTrueHd) directAudioCodecsArr.push('truehd', 'mlp');
+    directAudioCodecsArr.push(...bitstreamCodecs);
     const directAudioCodecs = directAudioCodecsArr.join(',');
 
     /*
@@ -1058,7 +1059,9 @@ export function buildJellyfinProfile(options = {}) {
         // ---------------------------------------------------------------------
         {
             Type: 'VideoAudio',
-            ...(useNativeEac3Channels && { Codec: audioCodecs.filter((codec) => codec !== 'eac3').join(',') }),
+            ...(useNativeEac3Channels && {
+                Codec: audioCodecs.filter((codec) => codec !== 'eac3' && !bitstreamCodecs.includes(codec)).join(',')
+            }),
             Conditions: [
                 {
                     Condition: 'LessThanEqual',
@@ -1075,7 +1078,9 @@ export function buildJellyfinProfile(options = {}) {
         {
             Type: 'Audio',
             ...(useNativeEac3Channels && {
-                Codec: directAudioCodecsArr.filter((codec) => codec !== 'eac3').join(',')
+                Codec: directAudioCodecsArr
+                    .filter((codec) => codec !== 'eac3' && !bitstreamCodecs.includes(codec))
+                    .join(',')
             }),
             Conditions: [
                 {
@@ -1279,6 +1284,22 @@ export function buildJellyfinProfile(options = {}) {
                 }
             ]
         });
+    }
+
+    // A user limit already covers all codecs through the unscoped condition.
+    // Keep standalone DTS support. TrueHD is only offered inside video.
+    if (useNativeEac3Channels) {
+        for (const [type, codecs] of [
+            ['VideoAudio', bitstreamCodecs],
+            ['Audio', dtsCodecs]
+        ]) {
+            if (!codecs.length) continue;
+            codecProfiles.push({
+                Type: type,
+                Codec: codecs.join(','),
+                Conditions: [{ Condition: 'LessThanEqual', Property: 'AudioChannels', Value: '8', IsRequired: false }]
+            });
+        }
     }
 
     // WebOS natively fails to decode FLAC with more than 2 channels

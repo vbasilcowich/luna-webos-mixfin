@@ -131,3 +131,26 @@ test('webOS manual TrueHD candidate respects the backend, transport and explicit
     PlayerSettings.set('enableTrueHd', 'auto');
     assert.equal(doesAudioTrackRequireDirectStream(source, 1, 'webos'), true);
 });
+
+test('webOS: a previous AC-3 conversion does not veto fresh negotiation of an opted-in MKV track', () => {
+    for (const Codec of ['truehd', 'mlp']) {
+        const track = { Index: 2, Type: 'Audio', Codec, Channels: 8, Language: 'eng' };
+        const source = {
+            Container: 'mkv',
+            MediaStreams: [{ Index: 0, Type: 'Video', Codec: 'hevc' }, mediaSource.MediaStreams[0], track],
+            TranscodingUrl: '/master.m3u8?AudioStreamIndex=2&AudioCodec=ac3&TranscodeReasons=AudioCodecNotSupported'
+        };
+        PlayerSettings.set('enableTrueHd', 'enable');
+        PlayerSettings.set('allowedAudioChannels', -1);
+        assert.equal(isAudioTrackNativelyPlayable(track, source, 'webos'), false, 'current delivery is converted');
+        assert.equal(doesAudioTrackRequireDirectStream(source, 2, 'webos'), false, 'fresh request offers MKV');
+        assert.equal(doesAudioTrackRequireDirectStream(source, 2, 'html5'), true);
+        assert.equal(doesAudioTrackRequireDirectStream({ ...source, IsHls: true }, 2, 'webos'), true);
+        assert.ok(source.TranscodingUrl);
+        PlayerSettings.set('allowedAudioChannels', 6);
+        assert.equal(doesAudioTrackRequireDirectStream(source, 2, 'webos'), true);
+        PlayerSettings.set('allowedAudioChannels', -1);
+        PlayerSettings.set('enableTrueHd', 'auto');
+        assert.equal(doesAudioTrackRequireDirectStream(source, 2, 'webos'), true);
+    }
+});

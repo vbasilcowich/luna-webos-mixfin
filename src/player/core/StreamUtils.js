@@ -111,9 +111,10 @@ export function isAudioOnlyMediaSource(mediaSource) {
  * @param {Object} track - Jellyfin MediaStream object for an audio track
  * @param {Object|string} [mediaSource] - Optional parent MediaSource or backendType string
  * @param {string} [backendType] - Active backend ('tizen', 'webos', 'html5', 'avplay')
+ * @param {boolean} [renegotiate] Evaluate the original MKV for a new PlaybackInfo request.
  * @returns {boolean} True if the track direct plays natively; false if it requires transcoding
  */
-export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendType = null) {
+export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendType = null, renegotiate = false) {
     // -------------------------------------------------------------------------
     // 0. Signature Flexibility & Argument Normalization
     // -------------------------------------------------------------------------
@@ -152,7 +153,12 @@ export function isAudioTrackNativelyPlayable(track, mediaSource = null, backendT
     // When mediaSource contains an active TranscodingUrl, an HLS or progressive
     // session is actively streaming. We inspect session-specific constraints while
     // ensuring we do not misapply one track's transcode target parameters to others.
-    if (mediaSource?.TranscodingUrl && !isAdvancedBackend) {
+    // A cached HLS URL describes a previous delivery, not a limitation of
+    // the original MKV. Keep reporting that conversion in the active OSD.
+    const originalTrueHd = renegotiate && backendType === 'webos' &&
+        /^(truehd|mlp)$/.test(codec) && PlayerSettings.get('enableTrueHd') === 'enable' &&
+        /^(mkv|matroska)$/i.test(mediaSource?.Container) && !mediaSource.IsHls;
+    if (mediaSource?.TranscodingUrl && !isAdvancedBackend && !originalTrueHd) {
         const { isVideoDirect, isAudioDirect } = MediaHelper.getTranscodeStatus(mediaSource);
 
         // Resolve which audio stream index this TranscodingUrl was constructed for.
@@ -929,7 +935,7 @@ export function doesAudioTrackRequireDirectStream(mediaSource, audioStreamIndex,
         return false;
     }
 
-    if (!isAudioTrackNativelyPlayable(targetStream, mediaSource, backendType)) {
+    if (!isAudioTrackNativelyPlayable(targetStream, mediaSource, backendType, true)) {
         return true;
     }
 

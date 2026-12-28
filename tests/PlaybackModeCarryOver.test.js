@@ -49,7 +49,7 @@ const METHODS = [
 /** Items whose audio track the stub reports as needing a server remux. */
 const NEEDS_REMUX = new Set(['dtsx']);
 
-function createPlayer() {
+function createPlayer(settings = {}) {
     // Playback mode of each device profile play() built
     const profileModes = [];
     const context = vm.createContext({
@@ -59,7 +59,7 @@ function createPlayer() {
         Object,
         Number,
         log: { info() {}, debug() {}, warn() {}, error() {} },
-        PlayerSettings: { get: () => undefined },
+        PlayerSettings: { get: (key) => settings[key] },
         TizenAVPlayer: class {},
         HtmlVideoPlayer: class {},
         platformInfo: {},
@@ -106,7 +106,7 @@ function createPlayer() {
         async _getPlaybackInfo(options) {
             return {
                 PlaySessionId: `session-${options.itemId}`,
-                MediaSources: [{ Id: options.itemId, RunTimeTicks: 600000000, MediaStreams: [], SupportsDirectPlay: true }]
+                MediaSources: [{ Id: options.mediaSourceId || options.itemId, RunTimeTicks: 600000000, MediaStreams: [], SupportsDirectPlay: true }]
             };
         },
         _resolveForcedRemuxPlayMethod: (ms, method) => method,
@@ -183,4 +183,28 @@ test('JellyfinPlayer: a restart of the remuxed item still reports the user mode'
 
     assert.strictEqual(player._playbackMode, 'remux');
     assert.strictEqual(player.getPlaybackMode(), 'auto');
+});
+
+test('webOS: keep audio recovery on retry, renegotiate after changing TrueHD, source or track', async () => {
+    for (const change of ['setting', 'track', 'source']) {
+        const settings = { enableTrueHd: 'enable' };
+        const player = createPlayer(settings);
+        player._backend.supportsNativeAudioTracks = () => true;
+        const options = () => {
+            const opts = pageOptions(player, 'feature');
+            opts.item.MediaSources[0].MediaStreams.push({ Index: 2, Type: 'Audio', Codec: 'truehd', Channels: 8 });
+            return { ...opts, audioStreamIndex: 2 };
+        };
+        player._isRestarting = true;
+        await player.play({ ...options(), playbackMode: 'transcodeAudio' });
+        player._isRestarting = false;
+        await player.play(options());
+        assert.equal(player.profileModes.at(-1), 'transcodeAudio');
+        const next = options();
+        if (change === 'setting') settings.enableTrueHd = 'auto';
+        if (change === 'track') next.audioStreamIndex = 1;
+        if (change === 'source') next.mediaSourceId = next.item.MediaSources[0].Id = 'alternate';
+        await player.play(next);
+        assert.equal(player.profileModes.at(-1), 'auto', change);
+    }
 });

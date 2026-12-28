@@ -4,7 +4,7 @@ import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { resolve, sep } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -21,7 +21,9 @@ const library = {
 const fromDisk = process.argv.includes('--file');
 const shell = process.argv.includes('--shell');
 const direct = process.argv.includes('--aac');
-const trueHd = process.argv.includes('--truehd');
+const trueHdDirect = process.argv.includes('--truehd-direct');
+const trueHd = trueHdDirect || process.argv.includes('--truehd');
+const clients = new Set();
 const offers = [];
 const simulateAc3 = trueHd && process.argv.includes('--ac3-probe');
 const noHero = process.argv.includes('--no-hero');
@@ -61,7 +63,7 @@ const streams = [
     }
 ];
 // Simulate the input metadata and capture the actual client request. There
-// is no TrueHD media or receiver in this test, so stop at negotiation.
+// is no TrueHD media or receiver. The opt-in case also checks the static GET.
 if (trueHd) Object.assign(streams[2], { Codec: 'truehd', Profile: 'TrueHD', DisplayTitle: 'TrueHD 7.1' });
 const movies = [
     'Horizonte polar',
@@ -182,7 +184,7 @@ if (simulateAc3) {
     });
 }
 await page.addInitScript(
-    ({ userId, direct, noHero, shell }) => {
+    ({ userId, direct, noHero, shell, trueHdDirect }) => {
         const url = 'http://jellyfin.test';
         if (shell) {
             if (window !== window.top || location.pathname === '/index.html') return;
@@ -193,6 +195,7 @@ await page.addInitScript(
                 save('settings', { uiLanguage: 'es', updateNotificationsEnabled: false });
                 return;
             }
+            if (trueHdDirect) localStorage.setItem('player:enableTrueHd', 'enable');
             save('jellyfin_servers', {
                 local: {
                     name: 'Mock',
@@ -228,7 +231,7 @@ await page.addInitScript(
             JSON.stringify({ [url]: [{ userId, accessToken: 'mock', userName: 'Luna' }] })
         );
     },
-    { userId, direct, noHero, shell }
+    { userId, direct, noHero, shell, trueHdDirect }
 );
 // The canvas renderer decodes bitmaps. Use raster fixtures in that mode.
 const art = shell
@@ -287,12 +290,19 @@ await page.route('**/*', async (route) => {
             body: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><defs><linearGradient id="a" x2="0.35" y2="1"><stop stop-color="#081528"/><stop offset="1" stop-color="hsl(${hue},67%,55%)"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#a)"/><circle cx="${950 + i * 24}" cy="408" r="217" fill="#ffedce" opacity=".8"/><path fill="#183352" d="M0 400L360 563L550 350L1050 670L1220 427L1600 600V1000H0Z"/><path fill="#0c1a31" d="M0 660L700 790L1470 510L1600 600V1000H0Z"/><text x="800" y="730" text-anchor="middle" fill="white" font-family="sans-serif" font-size="66">${label}</text></svg>`
         });
     }
+    if (trueHdDirect) {
+        const headers = route.request().headers();
+        const auth = headers.authorization || headers['x-emby-authorization'] || '';
+        const name = /Client="([\w ]+)"/.exec(auth)?.[1];
+        const version = /Version="([\d.]+)"/.exec(auth)?.[1];
+        if (name && version) clients.add(name + ' ' + version);
+    }
     if (p.endsWith('/PlaybackInfo')) {
         const data = route.request().postDataJSON() || {};
         selections.push([data.AudioStreamIndex, data.SubtitleStreamIndex]);
         if (trueHd && data.AudioStreamIndex === 2) {
             offers.push(data);
-            return route.fulfill({ headers, json: { MediaSources: [], PlaySessionId: 'mock' } });
+            if (!trueHdDirect) return route.fulfill({ headers, json: { MediaSources: [], PlaySessionId: 'mock' } });
         }
     }
     if (p.includes('/stream.')) {
@@ -396,7 +406,17 @@ try {
             assert.equal(body.SubtitleStreamIndex, -1);
             const profile = body.DeviceProfile;
             assert.match(profile.Name, /webos/i);
-            assert.equal(profile.DirectPlayProfiles.length, 0);
+            if (trueHdDirect) {
+                assert.equal(body.EnableDirectPlay, true);
+                const mkv = profile.DirectPlayProfiles.find((p) => p.Container === 'mkv');
+                assert.match(mkv?.AudioCodec, /truehd/);
+                for (let i = 0; i < 50 && !requests.length; i++) await page.waitForTimeout(100);
+                assert.equal(requests[0]?.path, '/Videos/' + movies[1].Id + '/stream.mkv');
+                assert.equal(requests[0]?.static?.toLowerCase(), 'true');
+                const manifest = JSON.parse(readFileSync(resolve(root, 'appinfo.json'), 'utf8'));
+                assert.ok(clients.has('Litefin ' + manifest.version), 'unexpected embedded player version');
+                console.log('Mock clients', [...clients]);
+            } else assert.equal(profile.DirectPlayProfiles.length, 0);
             const hls = profile.TranscodingProfiles.filter((row) => row.Protocol === 'hls');
             assert.ok(hls.length);
             for (const row of hls) assert.doesNotMatch(row.AudioCodec, /truehd|mlp/i);
@@ -405,7 +425,10 @@ try {
                 assert.equal(ac3?.MaxAudioChannels, 6);
                 assert.ok(!hls.some((row) => row.AudioCodec.split(',').includes('eac3')));
             }
-            console.log('OK: TrueHD Auto PlaybackInfo, subtitles off, HLS candidates', hls.map((row) => row.AudioCodec));
+            console.log(
+                'OK: TrueHD', trueHdDirect ? 'native MKV' : 'Auto',
+                'PlaybackInfo, subtitles off, HLS candidates', hls.map((row) => row.AudioCodec)
+            );
         } else if (checkChapters) {
             const { chapters } = await import('./mixfin-gallery.mjs');
             await chapters({ page, entry, movies, capture, errors });

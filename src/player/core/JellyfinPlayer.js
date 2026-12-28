@@ -1866,10 +1866,22 @@ export class JellyfinPlayer extends EventEmitter {
             // again instead of the direct play that failed. Any other item
             // starts without it.
             // ────────────────────────────────────────────────────────────────
+            // A retry can reuse a fallback for the same audio selection. A
+            // different source, track or TrueHD preference needs fresh negotiation.
+            const audioPolicy = this._backendType === 'webos'
+                ? JSON.stringify([
+                    options.mediaSourceId,
+                    options.audioStreamIndex == null ? null : Number(options.audioStreamIndex),
+                    PlayerSettings.get('enableTrueHd')
+                ])
+                : null;
             if (!this._isRestarting) {
                 const requestedMode = this._playbackMode;
                 const fallback = this._itemFallbackMode;
-                if (fallback && fallback.itemId === options.itemId && requestedMode === this._userPlaybackMode) {
+                if (
+                    fallback && fallback.itemId === options.itemId &&
+                    fallback.audioPolicy === audioPolicy && requestedMode === this._userPlaybackMode
+                ) {
                     this._playbackMode = options.playbackMode = fallback.mode;
                 } else {
                     this._itemFallbackMode = null;
@@ -1882,7 +1894,7 @@ export class JellyfinPlayer extends EventEmitter {
                     this._playbackSpeed = options.playbackSpeed;
                 }
             } else {
-                this._itemFallbackMode = { itemId: options.itemId, mode: this._playbackMode };
+                this._itemFallbackMode = { itemId: options.itemId, mode: this._playbackMode, audioPolicy };
             }
 
             // Determine if we need to force a remux for audio tracks on HTML5
@@ -4812,7 +4824,10 @@ export class JellyfinPlayer extends EventEmitter {
             try {
                 const prewarmedData = await prewarmedPromise;
                 if (prewarmedData && prewarmedData.MediaSources?.length) {
-                    const firstSource = prewarmedData.MediaSources[0];
+                    const firstSource = this._backendType === 'webos' && options.mediaSourceId
+                        ? prewarmedData.MediaSources.find((source) => source.Id === options.mediaSourceId)
+                        : prewarmedData.MediaSources[0];
+                    if (!firstSource) throw new Error('Prewarm omitted the requested media source');
 
                     // =================================================================
                     // Safeguard Against Audio-Transcode Induced Prewarm Corruption
@@ -4824,9 +4839,8 @@ export class JellyfinPlayer extends EventEmitter {
                     // would force server HLS transcoding and break Dolby Vision dynamic metadata.
                     // Discard this prewarmed data immediately and fall back to a fresh request.
                     // =================================================================
-                    const isAudioCodecError =
-                        firstSource.TranscodingUrl &&
-                        firstSource.TranscodingUrl.includes('TranscodeReasons=AudioCodecNotSupported');
+                    const reasons = /[?&]TranscodeReasons=([^&#]*)/i.exec(firstSource.TranscodingUrl || '')?.[1];
+                    const isAudioCodecError = (reasons || '').split(/,|%2c/i).includes('AudioCodecNotSupported');
 
                     // =================================================================
                     // Safeguard Against Prewarmed DirectPlay with Active MKV Remux
@@ -4854,7 +4868,7 @@ export class JellyfinPlayer extends EventEmitter {
                         (s) => s.Type === 'Audio' && s.Index === Number(options.audioStreamIndex)
                     );
                     const isActiveAudioPlayable = activeAudioTrack
-                        ? isAudioTrackNativelyPlayable(activeAudioTrack, firstSource, this._backendType)
+                        ? isAudioTrackNativelyPlayable(activeAudioTrack, firstSource, this._backendType, true)
                         : true;
 
                     // =================================================================
@@ -4901,7 +4915,7 @@ export class JellyfinPlayer extends EventEmitter {
                             '[Prewarm] Prewarmed PlaybackInfo requires full Transcode, but Force Direct Play (video) is active. ' +
                             'Discarding in favor of fresh direct-play request.'
                         );
-                    } else if (isAudioDirectPlayForced && firstSource.TranscodingUrl && firstSource.TranscodingUrl.includes('TranscodeReasons=AudioCodecNotSupported')) {
+                    } else if (isAudioDirectPlayForced && isAudioCodecError) {
                         log.warn(
                             '[Prewarm] Prewarmed PlaybackInfo transcodes audio, but Force Direct Play (audio) is active. ' +
                             'Discarding in favor of fresh direct-play request.'

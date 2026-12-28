@@ -237,3 +237,24 @@ test('webOS 5: only explicit native video trials offer TrueHD, respecting channe
         assert.ok(!directPlayAudioCodecs(html).has('truehd'));
     }
 });
+
+test('webOS 5: reserve 7.1 for opted-in bitstreams without raising AAC, AC-3 or HLS limits', async () => {
+    for (const dts of ['disable', 'enable']) {
+        const { buildJellyfinProfile } = await loadProfile({
+            webosVersion: 5,
+            answer: answers({ 'ec-3': 'probably', 'ac-3': 'probably' }),
+            settings: { enableTrueHd: 'enable', enableDts: dts, allowedAudioChannels: -1, transcodeMaxAudioChannels: -1 }
+        });
+        const profile = buildJellyfinProfile({ backend: 'webos' });
+        const limits = (codec) => profile.CodecProfiles
+            .filter((p) => p.Type === 'VideoAudio' && (!p.Codec || p.Codec.split(',').includes(codec)))
+            .flatMap((p) => p.Conditions.filter((c) => c.Property === 'AudioChannels').map((c) => c.Value));
+        for (const codec of ['truehd', 'mlp']) assert.deepEqual(limits(codec), ['8']);
+        for (const codec of ['aac', 'ac3']) assert.deepEqual(limits(codec), ['6']);
+        assert.deepEqual(limits('eac3'), []);
+        if (dts === 'enable') {
+            for (const codec of ['dts', 'dca', 'dtshd', 'dts-hd']) assert.deepEqual(limits(codec), ['8']);
+        }
+        assert.deepEqual([...transcodingAudioChannels(profile)], [6]);
+    }
+});

@@ -118,7 +118,7 @@ function extractMethod(signature) {
     return jellyfinSource.slice(start + 1, end + 6);
 }
 
-function createPlaybackInfoPlayer(prewarmedSource) {
+function createPlaybackInfoPlayer(prewarmedSource, settings = {}, playable = () => true) {
     const consumed = [];
     const fetches = [];
     const timeoutConstant = jellyfinSource.match(/\nconst PLAYBACK_INFO_TIMEOUT_MS = [^;]+;/);
@@ -134,15 +134,15 @@ function createPlaybackInfoPlayer(prewarmedSource) {
         Promise,
         log: quietLog,
         MediaHelper,
-        PlayerSettings: { get: () => undefined },
-        isAudioTrackNativelyPlayable: () => true,
+        PlayerSettings: { get: (key) => settings[key] },
+        isAudioTrackNativelyPlayable: playable,
         isTrueHdSupported: () => false,
         isDtsSupported: () => false,
         doesAudioTrackRequireDirectStream: () => false,
         prewarmManager: {
             consumePlaybackInfo(itemId, options) {
                 consumed.push(options);
-                return Promise.resolve({ PlaySessionId: 'prewarmed', MediaSources: [prewarmedSource] });
+                return Promise.resolve({ PlaySessionId: 'prewarmed', MediaSources: [].concat(prewarmedSource) });
             }
         },
         buildJellyfinProfile: () => ({}),
@@ -258,4 +258,33 @@ test('webOS PlaybackInfo preserves explicit track indexes and never promotes Tru
             assert.equal(body.AllowVideoStreamCopy, true);
         }
     }
+});
+
+test('webOS: renegotiate a stale audio conversion for the requested MKV only, preserving indexes and position', async () => {
+    const raw = { Id: 'other', SupportsDirectPlay: true, MediaStreams: [] };
+    const source = {
+        Id: 'selected',
+        Container: 'mkv',
+        MediaStreams: [{ Type: 'Audio', Index: 2, Codec: 'truehd', Channels: 8 }],
+        TranscodingUrl: '/master.m3u8?AudioStreamIndex=2&TranscodeReasons=AudioChannelsNotSupported%2CAudioCodecNotSupported'
+    };
+    const settings = { enableTrueHd: 'enable' };
+    const profile = { DirectPlayProfiles: [{ Type: 'Video', Container: 'mkv', AudioCodec: 'truehd,eac3' }] };
+    const opts = { ...playOptions(90000000), audioStreamIndex: 2, subtitleStreamIndex: 3, mediaSourceId: source.Id };
+    const playable = (track, ms, backend, fresh) => ms === source && track.Index === 2 && backend === 'webos' && fresh;
+    const run = createPlaybackInfoPlayer([raw, source], settings, playable);
+    const info = await run.player._getPlaybackInfo(opts, profile);
+    assert.equal(info.PlaySessionId, 'fresh');
+    assert.equal(run.fetches.length, 1);
+    const [body] = run.fetches;
+    assert.equal(body.MediaSourceId, source.Id);
+    assert.equal(body.AudioStreamIndex, 2);
+    assert.equal(body.SubtitleStreamIndex, 3);
+    assert.equal(body.StartTimeTicks, 90000000);
+    assert.equal(body.EnableDirectPlay, true);
+    assert.equal(body.DeviceProfile.DirectPlayProfiles[0].AudioCodec, 'truehd,eac3');
+    const blocked = createPlaybackInfoPlayer([raw, source], settings, () => false);
+    assert.equal((await blocked.player._getPlaybackInfo(opts, profile)).PlaySessionId, 'prewarmed');
+    const other = createPlaybackInfoPlayer([source, raw], settings, playable);
+    assert.equal((await other.player._getPlaybackInfo({ ...opts, mediaSourceId: raw.Id }, profile)).PlaySessionId, 'prewarmed');
 });
