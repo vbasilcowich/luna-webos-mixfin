@@ -30,7 +30,7 @@ export async function about({ page, entry, press, capture, errors }) {
     console.log('OK: About navigation. Check the captured QR codes against the project links.');
 }
 
-export async function fallbackAbout({ page, capture, errors }) {
+export async function playerDocumentAbout({ page, capture, errors }) {
     await page.evaluate(() => {
         location.hash = '#/settings';
     });
@@ -38,7 +38,7 @@ export async function fallbackAbout({ page, capture, errors }) {
     await page.locator('#btn-about-github').waitFor();
     assert.equal(await page.locator('.about-credits').innerText(), origins('es'));
     assert.equal(await page.locator('.about-action-card').count(), 4);
-    await capture('AboutFallback');
+    await capture('PlayerDocumentAbout');
     for (const [id, targets] of [
         ['github', [links.repo, links.issues]],
         ['legal', [links.notices, links.privacy]]
@@ -54,5 +54,5 @@ export async function fallbackAbout({ page, capture, errors }) {
         await page.waitForTimeout(650);
     }
     assert.deepEqual(errors, []);
-    console.log('OK: fallback About, project links and QR dialogs');
+    console.log('OK: player document About, project links and QR dialogs');
 }

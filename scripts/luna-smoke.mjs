@@ -461,7 +461,11 @@ try {
         const frame = resolve(root, 'interface/mixfin-player.js');
         if (existsSync(frame)) {
             const template = readFileSync(frame, 'utf8').trim();
-            const body = JSON.parse(template.slice('window.mixfinPlayerDocument='.length, -1));
+            // The test document lives at the root, so hash links must resolve against it.
+            const body = JSON.parse(template.slice('window.mixfinPlayerDocument='.length, -1)).replace(
+                '<base href="../">',
+                ''
+            );
             await page.route('http://luna.test/test-player.html', (route) =>
                 route.fulfill({ contentType: 'text/html', body })
             );
@@ -472,8 +476,8 @@ try {
         await page.waitForTimeout(1400);
         assert.equal(await page.locator('html').getAttribute('data-platform'), 'webos');
         if (process.argv.includes('--about')) {
-            const { fallbackAbout } = await import('./mixfin-about.mjs');
-            await fallbackAbout({ page, capture, errors });
+            const { playerDocumentAbout } = await import('./mixfin-about.mjs');
+            await playerDocumentAbout({ page, capture, errors });
         } else if (noHero) {
             await press('ArrowUp');
             await visible('.luna-nav .focused');
