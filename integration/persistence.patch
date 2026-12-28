@@ -1,0 +1,277 @@
+diff --git a/src/pages/Login.jsx b/src/pages/Login.jsx
+index a283a4f..c1214b1 100644
+--- a/src/pages/Login.jsx
++++ b/src/pages/Login.jsx
+@@ -29,7 +29,7 @@ import * as plexTv from '../services/plexTv.js'
+ import { probeSiloOrNull } from '../services/siloApi.js'
+ import * as multiServerManager from '../services/multiServerManager.js'
+ import { discoverLocalServers } from '../services/serverDiscovery.js'
+-import { saveToStorage } from '../services/storage.js'
++import { recentServers, rememberServer, forgetServer } from '../mixfin/discoveryCache.js'
+ import { generateCandidates, normalizeServerBaseUrl, quickConnectApprovalUrl } from '../utils/serverUrl.js'
+ import {
+   classifyError, detectServerType, getConnectionMessage, getSignInMessage, isSignInForbidden, isVersionSupported,
+@@ -98,7 +98,6 @@ const tokenSignIn = async (url, result, options) => {
+   if (options.serverFields || options.userFields) {
+     await multiServerManager.updateServer(saved.serverId, options.serverFields, result.User.Id, options.userFields)
+   }
+-  await saveToStorage('auth', { serverUrl: url, userId: result.User.Id, token: result.AccessToken, user: result.User })
+   if (!(await auth.switchUser(saved.serverId, result.User.Id))) throw new Error('sign-in failed')
+   return result
+ }
+@@ -286,7 +285,7 @@ export default function Login(props) {
+       y: 46.36 + i * (TILE_H + TILE_GAP),
+       serverType: f.serverType,
+       name: f.name,
+-      detail: f.address,
++      detail: f.cached ? '◷ ' + f.address : f.address,
+     })),
+   )
+   const serverName = () => (s.server && s.server.name) || ''
+@@ -567,9 +566,9 @@ export default function Login(props) {
+ 
+   const startDiscovery = () => {
+     if (cancelDiscovery) return
+-    s.discovered = []
+     s.isDiscovering = true
+     const saved = s.uniqueServers.map((e) => normalizeServerBaseUrl(e.url).toLowerCase())
++    s.discovered = recentServers(s.uniqueServers.map((entry) => entry.url))
+     cancelDiscovery = discoverLocalServers({
+       onFound: (f) => {
+         // A saved Plex server may have been reached through the relay, so the next start tries this address first,
+@@ -583,7 +582,9 @@ export default function Login(props) {
+           }
+         }
+         if (saved.indexOf(normalizeServerBaseUrl(f.address).toLowerCase()) >= 0) return
+-        s.discovered = s.discovered.concat([f])
++        rememberServer(f)
++        const same = (item) => normalizeServerBaseUrl(item.address) === normalizeServerBaseUrl(f.address)
++        s.discovered = s.discovered.some(same) ? s.discovered.map((item) => same(item) ? f : item) : s.discovered.concat([f])
+       },
+       onDone: () => {
+         s.isDiscovering = false
+@@ -1447,6 +1448,11 @@ export default function Login(props) {
+     s.dialog = null
+     if (removing) return
+     if (!target) return focusLater('add-server-btn')
++    if (target.cached) {
++      forgetServer(target.address)
++      s.discovered = s.discovered.filter((item) => item.address !== target.address)
++      return focusLater('add-server-btn')
++    }
+     removing = true
+     try {
+       const { wasActive } = await auth.removeSavedServer(target.serverId)
+@@ -1705,7 +1711,8 @@ export default function Login(props) {
+     holdRequiresRepeat: false,
+     onEnter: () => activate(heldId),
+     onHold: () => {
+-      const entry = s.uniqueServers[Number(heldId.slice(6))]
++      const entry = heldId.startsWith('saved-') ? s.uniqueServers[Number(heldId.slice(6))] : listedDiscovered()[Number(heldId.slice(11))]
++      if (!heldId.startsWith('saved-') && !entry?.cached) return
+       if (!entry) return
+       s.dialog = { kind: 'remove', server: entry }
+       later(applyFocus, 100)
+@@ -1766,7 +1773,7 @@ export default function Login(props) {
+       onEnter={(...args) => {
+         if (removing || wake()) return true
+         const id = s.focusId
+-        if (/^saved-/.test(id)) {
++        if (/^saved-/.test(id) || (/^discovered-/.test(id) && listedDiscovered()[Number(id.slice(11))]?.cached)) {
+           if (!args[0] || !args[0].repeat) heldId = id
+           return holdSaved(...args)
+         }
+@@ -1774,7 +1781,7 @@ export default function Login(props) {
+         return true
+       }}
+       onEnterRelease={(...args) => {
+-        if (!removing && /^saved-/.test(heldId)) releaseSaved(...args)
++        if (!removing && /^(saved|discovered)-/.test(heldId)) releaseSaved(...args)
+         return true
+       }}
+       onBack={() => {
+diff --git a/src/platform/webos/storage.js b/src/platform/webos/storage.js
+index 3ec8ee1..8b18a6d 100644
+--- a/src/platform/webos/storage.js
++++ b/src/platform/webos/storage.js
+@@ -1,3 +1,5 @@
++import {persistentStorage} from '../../mixfin/persistence.js';
++
+ let LS2Request = null;
+ 
+ const loadLS2Request = async () => {
+@@ -94,9 +96,36 @@ const ls2WithTimeout = (LS2, options, timeoutMs) => {
+ 	});
+ };
+ 
++const request = (method, parameters, onSuccess, fallback = false) => {
++	if (!LS2Request || !dbServiceUri || useLocalStorage) return Promise.resolve(fallback);
++	return ls2WithTimeout(LS2Request, {service: dbServiceUri, method, parameters, onSuccess, fallback}, LS2_TIMEOUT_MS);
++};
++
++const queryFor = (key) => ({query: {from: DB_KIND, where: [{prop: 'key', op: '=', val: key}]}});
++const database = {
++	// null means unavailable, {} means an empty result.
++	find: (key) => request('find', queryFor(key), (res) => res.results?.[0] || {}, null),
++	remove: (key) => request('del', queryFor(key), () => true),
++	async write(key, value, row) {
++		if (!dbServiceUri || useLocalStorage) return false;
++		if (row === undefined) row = await database.find(key);
++		if (row === null) return false;
++		const record = {_kind: DB_KIND, key, value};
++		if (row._id) {
++			record._id = row._id;
++			record._rev = row._rev;
++		}
++		return request('put', {objects: [record]}, () => true);
++	}
++};
++const durable = persistentStorage({read: localStorageGet, write: localStorageSave, remove: localStorageRemove}, database);
++const resetDatabase = () => request('del', {query: {from: DB_KIND}}, () => true);
++
+ export const initStorage = async () => {
+ 	if (storageInitialized) return true;
+ 
++	// Older builds wrote an unused duplicate of the active token.
++	localStorageRemove('auth');
+ 	const LS2 = await loadLS2Request();
+ 	if (!LS2) {
+ 		useLocalStorage = true;
+@@ -142,6 +171,12 @@ export const initStorage = async () => {
+ 				return true;
+ 			}
+ 
++			if (localStorageGet('pendingReset')) {
++				if (await resetDatabase()) localStorageRemove('pendingReset');
++				else useLocalStorage = true;
++			} else {
++				await database.remove('auth');
++			}
+ 			storageInitialized = true;
+ 			if (initResolve) initResolve();
+ 			return true;
+@@ -157,6 +192,7 @@ export const initStorage = async () => {
+ 
+ export const getFromStorage = async (key) => {
+ 	await waitForInit();
++	if (durable.handles(key)) return durable.read(key);
+ 	const LS2 = await loadLS2Request();
+ 
+ 	if (!LS2 || useLocalStorage) {
+@@ -181,6 +217,7 @@ export const getFromStorage = async (key) => {
+ 
+ export const saveToStorage = async (key, value) => {
+ 	await waitForInit();
++	if (durable.handles(key)) return durable.save(key, value);
+ 	const LS2 = await loadLS2Request();
+ 
+ 	if (!LS2 || useLocalStorage) {
+@@ -219,6 +256,7 @@ export const saveToStorage = async (key, value) => {
+ 
+ export const removeFromStorage = async (key) => {
+ 	await waitForInit();
++	if (durable.handles(key)) return durable.save(key, null);
+ 	const LS2 = await loadLS2Request();
+ 
+ 	if (!LS2 || useLocalStorage) {
+@@ -242,25 +280,14 @@ export const removeFromStorage = async (key) => {
+ 
+ export const clearAllStorage = async () => {
+ 	await waitForInit();
+-	const LS2 = await loadLS2Request();
+-
+-	if (LS2 && !useLocalStorage && dbServiceUri) {
+-		await ls2WithTimeout(LS2, {
+-			service: dbServiceUri,
+-			method: 'del',
+-			parameters: {
+-				query: {from: DB_KIND}
+-			},
+-			onSuccess: () => true,
+-			fallback: false
+-		}, LS2_TIMEOUT_MS);
+-	}
++	await durable.drain();
++	localStorageSave('pendingReset', true);
+ 
+ 	try {
+ 		const keysToRemove = [];
+ 		for (let i = 0; i < localStorage.length; i++) {
+ 			const key = localStorage.key(i);
+-			if (key && key.indexOf(LS_PREFIX) === 0) {
++			if (key && key !== LS_PREFIX + 'pendingReset' && key.indexOf(LS_PREFIX) === 0) {
+ 				keysToRemove.push(key);
+ 			}
+ 		}
+@@ -269,5 +296,7 @@ export const clearAllStorage = async () => {
+ 		}
+ 	} catch (e) { /* ignore */ }
+ 
++	if (await resetDatabase()) localStorageRemove('pendingReset');
++	else useLocalStorage = true;
+ 	return true;
+ };
+diff --git a/src/services/multiServerManager.js b/src/services/multiServerManager.js
+index b63be50..f8a2bfb 100644
+--- a/src/services/multiServerManager.js
++++ b/src/services/multiServerManager.js
+@@ -1,3 +1,4 @@
++import {forgetServer} from '../mixfin/discoveryCache.js';
+ import {getFromStorage, saveToStorage, removeFromStorage} from './storage';
+ import {platformFetch} from './secureFetch';
+ import {detectServerType} from '../utils/connectionErrors';
+@@ -205,6 +206,7 @@ export const setServerWithoutUser = async (serverId) => {
+ export const getActiveServerId = () => getFromStorage(ACTIVE_SERVER_KEY);
+ 
+ export const addServer = async (serverUrl, serverName, userId, username, accessToken, primaryImageTag, serverType = null, serverVersion = null) => {
++	forgetServer(serverUrl);
+ 	const servers = await getAllServers();
+ 
+ 	let existingServerId = null;
+diff --git a/src/state/auth.js b/src/state/auth.js
+index 24cd238..9eeea43 100644
+--- a/src/state/auth.js
++++ b/src/state/auth.js
+@@ -2,7 +2,7 @@
+ import $L from '../services/i18n.js'
+ import * as jellyfinApi from '../services/jellyfinApi.js'
+ import * as multiServerManager from '../services/multiServerManager.js'
+-import { initStorage, getFromStorage, saveToStorage, removeFromStorage } from '../services/storage.js'
++import { initStorage, getFromStorage, removeFromStorage } from '../services/storage.js'
+ import { clearAnimeMarkerCache } from '../services/animeMarkersApi.js'
+ import { clearPosterBadges } from '../services/posterBadgesApi.js'
+ import { resetLibraryScope } from '../services/libraryScope.js'
+@@ -220,7 +220,6 @@ export const finishSignIn = async (server, result, options = {}) => {
+     return { ...result, pickOnServer: saved.serverId }
+   }
+   await multiServerManager.setActiveServer(saved.serverId, result.User.Id)
+-  await saveToStorage('auth', { serverUrl: server, userId: result.User.Id, token: result.AccessToken, user: result.User })
+   loadServers()
+   setSignedIn({ url: server, name, type: serverType, user: result.User })
+   return result
+diff --git a/src/state/settings.js b/src/state/settings.js
+index 3272dc0..ad95222 100644
+--- a/src/state/settings.js
++++ b/src/state/settings.js
+@@ -66,9 +66,20 @@ export const all = () => {
+   return settings
+ }
+ 
++const flushSettings = () => {
++  if (saveTimer === null) return
++  clearTimeout(saveTimer)
++  saveTimer = null
++  return saveToStorage('settings', settings)
++}
++if (typeof window !== 'undefined') window.addEventListener?.('pagehide', flushSettings)
++if (typeof document !== 'undefined') document.addEventListener?.('visibilitychange', () => {
++  if (document.visibilityState === 'hidden') flushSettings()
++})
++
+ const persist = () => {
+   clearTimeout(saveTimer)
+-  saveTimer = setTimeout(() => saveToStorage('settings', settings), 300)
++  saveTimer = setTimeout(flushSettings, 300)
+ }
+ 
+ export const set = (key, value, options) => {

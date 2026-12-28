@@ -32,6 +32,7 @@ import { layoutManager } from '../ui/LayoutManager.js';
 import { imageService } from '../utils/ImageService.js';
 import { pinManager } from '../utils/PinManager.js';
 import { pinDialog } from '../ui/PinDialog.js';
+import { clearRecentServers, recentServers, rememberServer } from '../../integration/moonfin/discoveryCache.js';
 import { platformInfo } from '../utils/PlatformInfo.js';
 import { customHeadersDialog } from '../ui/CustomHeadersDialog.js';
 import { customHeaders } from '../utils/CustomHeaders.js';
@@ -1644,6 +1645,7 @@ class LoginPage extends Page {
                     this._probeServer(serverObj);
                 });
             }
+            this._loadRecentServers();
             this._renderDiscoveredServers();
             this._updateRefreshButtonIcon();
             return;
@@ -1674,6 +1676,7 @@ class LoginPage extends Page {
                 this._probeServer(serverObj);
             });
         }
+        this._loadRecentServers();
         this._renderDiscoveredServers();
 
         try {
@@ -1764,10 +1767,17 @@ class LoginPage extends Page {
      * Clear all saved servers and stored sessions, then refresh the server list UI.
      * @private
      */
+    _loadRecentServers() {
+        if (!platformInfo.isWebOS) return;
+        const saved = this._discoveredServers.map((server) => server.address);
+        this._discoveredServers.push(...recentServers(saved));
+    }
+
     _clearSavedServers() {
+        if (platformInfo.isWebOS) clearRecentServers();
         auth.clearSavedServers();
         // Remove saved entries from the in-memory list while preserving any non-saved LAN results
-        this._discoveredServers = this._discoveredServers.filter((s) => !s.isSaved);
+        this._discoveredServers = this._discoveredServers.filter((s) => !s.isSaved && !s.cached);
         this._renderDiscoveredServers();
 
         // Move focus away from the now-hidden clear button so spatial nav stays on a visible control
@@ -1851,6 +1861,10 @@ class LoginPage extends Page {
 
                 // Mark verified live status
                 server.isLive = true;
+                if (platformInfo.isWebOS && !server.isSaved && this._discoveredServers.includes(server)) {
+                    server.cached = false;
+                    rememberServer({ address: server.address, name: info.name || server.name });
+                }
 
                 // Update server version tag if returned by the endpoint
                 if (info.version) {
@@ -1911,7 +1925,7 @@ class LoginPage extends Page {
         // Show the clear-saved-servers button only when at least one saved server exists
         const clearSavedBtn = this.$('#clear-saved-servers');
         if (clearSavedBtn) {
-            clearSavedBtn.classList.toggle('hidden', savedServers.length === 0);
+            clearSavedBtn.classList.toggle('hidden', !this._discoveredServers.some((s) => s.isSaved || s.cached));
         }
 
         // Update discovery status indicator visibility based on discovery state
@@ -1959,7 +1973,7 @@ class LoginPage extends Page {
                                     </div>
                                     <div class="server-info">
                                         <div class="name-row">
-                                            <span class="server-name">${escapeHtml(server.name)}</span>
+                                            <span class="server-name">${server.cached ? '◷ ' : ''}${escapeHtml(server.name)}</span>
                                             <span class="server-badge" data-i18n="SavedBadge">${i18n.t('SavedBadge') || 'Saved'}</span>
                                             ${server.version ? `<span class="server-version">v${escapeHtml(server.version)}</span>` : ''}
                                         </div>
@@ -1983,7 +1997,7 @@ class LoginPage extends Page {
                                     </div>
                                     <div class="server-info">
                                         <div class="name-row">
-                                            <span class="server-name">${escapeHtml(server.name)}</span>
+                                            <span class="server-name">${server.cached ? '◷ ' : ''}${escapeHtml(server.name)}</span>
                                             ${server.version ? `<span class="server-version">v${escapeHtml(server.version)}</span>` : ''}
                                         </div>
                                         <span class="server-address">${escapeHtml(server.address)}</span>
@@ -2004,7 +2018,7 @@ class LoginPage extends Page {
                     return `
                     <li class="server-item ${server.isLive ? 'is-live' : ''}" data-server-index="${index}" tabindex="0">
                         ${server.isLive ? '<span class="status-dot"></span>' : ''}
-                        <span class="server-name">${escapeHtml(server.name)}</span>
+                        <span class="server-name">${server.cached ? '◷ ' : ''}${escapeHtml(server.name)}</span>
                         <span class="server-badge" data-i18n="SavedBadge">Saved</span>
                         <span class="server-address">${escapeHtml(server.address)}</span>
                         ${server.version ? `<span class="server-version">v${escapeHtml(server.version)}</span>` : ''}
@@ -2028,7 +2042,7 @@ class LoginPage extends Page {
                         return `
                         <li class="server-item ${server.isLive ? 'is-live' : ''}" data-server-index="${index}" tabindex="0">
                             ${server.isLive ? '<span class="status-dot"></span>' : ''}
-                            <span class="server-name">${escapeHtml(server.name)}</span>
+                            <span class="server-name">${server.cached ? '◷ ' : ''}${escapeHtml(server.name)}</span>
                             <span class="server-address">${escapeHtml(server.address)}</span>
                             ${server.version ? `<span class="server-version">v${escapeHtml(server.version)}</span>` : ''}
                         </li>

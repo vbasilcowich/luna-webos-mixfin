@@ -27,6 +27,9 @@ export function prepare() {
         'integration/moonfin.patch',
         'integration/identity.patch',
         'integration/details.patch',
+        'integration/persistence.patch',
+        'integration/moonfin/discoveryCache.js',
+        'integration/moonfin/persistence.js',
         'integration/moonfin/themes.js',
         'integration/moonfin/Player.jsx',
         'integration/moonfin/request.mjs'
@@ -69,6 +72,7 @@ export function prepare() {
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/moonfin.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/identity.patch')]);
     run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/details.patch')]);
+    run(scratch, 'git', ['apply', '--whitespace=nowarn', resolve('integration/persistence.patch')]);
     cpSync('integration/moonfin', join(scratch, 'src/mixfin'), { recursive: true });
     const vite = join(scratch, 'vite.config.js');
     const config = read(vite);
